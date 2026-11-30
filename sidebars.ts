@@ -42,6 +42,7 @@ const sidebars: SidebarsConfig = {
         'core/lookup-files',
         'core/contract-analysis',
         'core/contract-analysis-playbooks',
+        'core/contract-review',
         'core/playbook-evaluation',
         'core/workbook-normalization',
         'core/batch-processing',            // NEW: Multi-document batch processing

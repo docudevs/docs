@@ -1,0 +1,53 @@
+---
+title: Contract review
+description: Check contracts against a published playbook in the DocuDevs web app, follow the checks and remove them.
+sidebar_position: 7
+---
+
+# Contract review
+
+**Contract review** in the web app is where you check contracts against a published [playbook](./contract-analysis-playbooks.md) and keep track of the checks. Each check is a `published` contract-analysis run, so everything here is also available through the API, the SDKs and the CLI (see [Contract analysis](./contract-analysis.md)).
+
+Open it from **Contract review** in the **Contracts** group of the sidebar.
+
+## The list of checks
+
+The list shows one row per check, newest first. Each row names the contract, the playbook and its revision, the status, how many clauses are flagged, mixed or AI unsure, who started the check (**You**, **A team member** or **API key**), when it started, and how many findings have been reviewed. Choose the contract name to open the check. Draft test runs of a playbook are not listed.
+
+You can filter the list by playbook, status, date range, client reference, and checks you started yourself. The dates are days in your own time zone. The list shows 10, 25, 50 or 100 checks per page, and it refreshes by itself while a listed check is still running.
+
+## Checking a contract
+
+Choose **Check a contract**. The page has three parts.
+
+1. **Contract.** Upload the files of the contract, or choose a contract already uploaded to the playbook. Up to 32 files make up one contract. With several files, choose the main document; the others are attachments.
+2. **Playbook.** Choose a playbook. Only playbooks with a published revision are offered, each with its revision.
+3. **Deal facts (optional).** This part appears when the playbook asks for facts.
+
+Choose **Check contract**. The page uploads the files, waits until they have been read, starts the check and opens it. If a file cannot be read, nothing is started and the page names the file.
+
+You can also start from elsewhere:
+
+- On a playbook page, **Check a contract** opens the page with that playbook chosen.
+- On the **Jobs** page, **Analyze contract** opens the page with that document as the contract.
+- In an ordinary case, a document that has been read has a **Check contract** button that does the same.
+
+A contract chosen from a job or an ordinary case is not copied. It stays where it is and counts only there.
+
+## Stated deal facts
+
+A playbook can ask for facts about the deal, such as the governing law. A fact you state on the **Check a contract** page is used instead of what is read from the contract. Facts you leave empty are read from the contract as usual. Choosing another playbook clears the facts you stated.
+
+## Removing checks
+
+Select one or more rows and choose **Remove**. When every row on the page is selected, you can also select all checks that match the filters. You are asked to confirm before anything is removed.
+
+Removing a check removes its findings and its reviews. Contracts uploaded for the check are removed too, unless another check or a test case uses them. Contracts held in other cases are kept. A check that is still running is kept, and the result says how many checks were removed and how many were kept. Removal cannot be undone.
+
+## Contracts with no check
+
+Files uploaded on the **Check a contract** page stay in the playbook's case even when the check is never started, for example when you leave the page or choose another playbook before the check starts. When the list is filtered to one playbook, it says how many of that playbook's uploaded contracts no check uses, and **Remove them** removes them after you confirm. Contracts uploaded in the last 15 minutes are not counted, because a check may be about to use them.
+
+## The 200-file limit
+
+A playbook's case holds at most 200 files, counting its guidelines, test contracts and checked contracts together (see [Limits and quotas](../reference/limits-quotas.md)). When the case is full, the upload is refused, no check is started, and the message links to the list filtered to that playbook, where you can remove checks or contracts with no check to make room.

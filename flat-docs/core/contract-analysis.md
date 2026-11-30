@@ -709,5 +709,5 @@ The CLI covers the run lifecycle and most of the setup: run `docudevs knowledge-
 ## In the web app
 
 - **Playbooks** in the sidebar; the steps are in [What is available](./contract-analysis-playbooks.md#what-is-available).
-- On the **Jobs** page, a completed document job has an **Analyze contract** button. The dialog asks for a **Playbook**, and only playbooks with a published revision can be chosen. It also lets you select further documents for the analysis (up to 32 documents and 32 MiB of captured source) and name an **Expected but unavailable document**. **Analyze contract** creates a `published` run and opens its page.
+- **Contract review** in the sidebar lists the `published` runs, starts new ones and removes them; see [Contract review](./contract-review.md). On the **Jobs** page, a completed document job has an **Analyze contract** link that opens **Check a contract** with that document chosen.
 - A run opens at `/app/contract-analysis/runs/{runId}`: the run ID, its status and mode, and the findings by clause. For a `draft_trial` run the page says that the result is for review and does not change the published playbook. Each finding offers **Agree**, **Correct** and **Dismiss**; **Correct** asks for a verdict, and **Correct** and **Dismiss** need a reason. **Save review** records the disposition.
