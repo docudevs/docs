@@ -537,6 +537,10 @@ docudevs knowledge-base contract-analysis run-create 42 \
 To analyze a package of several documents against the published playbook, see
 [Analyze a package of documents](./contract-analysis.md#analyze-a-package-of-documents).
 
+To tag a run with your own reference, pin a published revision, state deal facts, list runs or remove one, see
+[Describe a run](./contract-analysis.md#describe-a-run), [List runs](./contract-analysis.md#list-runs) and
+[Remove a run](./contract-analysis.md#remove-a-run).
+
 The response includes a `runId`. Use `GET /contract-analysis/runs/{runId}` for
 status and `GET /contract-analysis/runs/{runId}/result` for the result.
 

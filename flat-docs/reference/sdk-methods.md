@@ -1615,14 +1615,35 @@ submission = await client.submit_operation_with_parameters(
 
 ### create_contract_analysis_run
 
-Create an immutable, multi-document contract-analysis run and return its run identity. `mode` is `"published"` (default) or `"draft_trial"`.
+Create an immutable, multi-document contract-analysis run and return its run identity. `mode` is `"published"` (default) or `"draft_trial"`. Optional `client_reference`, `metadata`, `profile_revision` and `stated_facts` describe the run, pin a published playbook revision and state deal facts; a field you leave out is not sent.
 
 ```python
 run = await client.create_contract_analysis_run(
     anchor_job_guid,
     knowledge_base_id=knowledge_base_id,
     idempotency_key="run-1",
+    client_reference="deal-17",
 )
+```
+
+### list_contract_analysis_runs
+
+List the contract-analysis runs you may read, newest first. The filters are optional: `knowledge_base_id`, `status`, `mode` (`"published"` by default), `from_`, `to`, `client_reference` and `anchor_job_guid`; `page` starts at 0 and `size` defaults to 25 (at most 100). The response body is `{runs, page, size, total}`.
+
+```python
+response = await client.list_contract_analysis_runs(
+    knowledge_base_id=knowledge_base_id,
+    client_reference="deal-17",
+)
+runs = response.parsed.get("runs", [])
+```
+
+### delete_contract_analysis_run
+
+Remove a run with its result, its finding reviews and its captured contract text. With `remove_contract=True` it also removes the checked contract documents in the playbook's case that no other run uses. It raises when the run is still in progress.
+
+```python
+await client.delete_contract_analysis_run(run_id, remove_contract=True)
 ```
 
 ### get_contract_analysis_run

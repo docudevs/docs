@@ -1,0 +1,71 @@
+---
+id: delete-contract-analysis-run
+title: "deleteContractAnalysisRun"
+description: "deleteContractAnalysisRun"
+sidebar_label: "deleteContractAnalysisRun"
+hide_title: true
+hide_table_of_contents: true
+api: eJztWE1vIkcQ/SuluiSRZrGTbA7LbQSzKxQWLAxOopWFyjMF07tN92x/YCM0/z2qGRizNskluS0XDF3Vr+vj9Wur9hho7bH/CXNrgqM8vCFDeueVf+Oi8XifoK3YUVDWjArsY8GaAw8O3unBeRYNJliRow0HdoK4R0Mbxj66KDsTVAb7WFEoMUHHX6NyXGA/uMgJ+rzkDWF/j2FXySYfnDJrrOvkGYc3dtudfAT8GtntMEF+qrQtGPsr0v4c4oO1mknCLHhFUYeDa13fSzy+ssazlw2/XL+VPwX73KlKMsc+zqJJQAUPjn3UAcgUzc+VMoUya3C8VfwoZomywDrBt9fXr3FSKBytAgT2AVw0oLo98KhC2YAGp0hj0jSFTRAUqiqt8qYPV5+9QO1PcqycdCmoNoENe09rPlNOgSxODJ+OlgRN1Fra/W24jrekVdGcuzx2rQ8EVXw4xtPEbaPUBChIYlwAP3EeG2tuzUqtY8sh2EQf4IGhA+aiB9nHm/lfy9ts3hcMscTW27PmXOCMbSuWk2ffg/lslI6Xs8VkMpp8kHA6x84LfFBaQ0keqC0oKAOVs2vH3vdglqW308lyPp0ux9MWpO2Mpy3DWj4IHJO3BrQ1a3YQSjLw2/U15CUJB9n5Hiwmv0+mf0yW79PBvIkkSE6wojyAMFeOb36EkqHStHuw9gsUlj0YG6CkLfdgNLlLx6NhA7K8S8eL7CWU1ISFLNInsO4ZYaVabHH7wR8cpb3ilZdW5U3FSgYbSnYgDBDOfeY8SGnYhzc+qsDATxXnoa18KOk5/lxT9A2ek3g0rf8hGyEsKSOe0ctWA9H4WFXWSSZbdoXKQ/IMY2PI7YYT2aE24kYm555caBM3QtCzDMQEj3UfjNPFbXayMMuGy/fj9AMmeCzrXTYbjgbzk5Wj03K6mA+mH7MT0+jjzXQ2TycDWRwubsajQTrPltmfN9lgns5H0wkm2DEWE/yGjJjgC2adhCbtPTnpudty8Uhr+0gPmu+kg/47yr2uT1+ET51+3ScYVNAiYGcenMw562YH4ca6rhvJPS/d7UWx0RQN04S8OWnNDja0a5lbkllzo75HWl8E+CLAFwH+XkToIsD/jwC/ey3AQv3Dv7qtJpzowEVkLyJ7EdnvRWguIvvfRbZ+qV7/NpLZcCjt89ymGdKEEvt49WrgcyUDn6t9M66pm/HKyjYaeghuaPM45K2H9GaEL2PojPJlwyaIBuXsvcxG0ptRDzLySlTrkXYQrNyhLbsAOxvllrebvFgKCoQJbtn5Fvvn3q+9a1H1yvqwoeZROMyE2qzgmDsck4c2+29i7J6JwE/hqtKkjIBGp5u3pSnLmTmYTKtkEpZgv51k3SdYWh/Eeb9/IM8Lp+talttZlIy+CuWF40U3jvrCu3MjrEbGsI8oQ6gtOSW7ziO8yKV7NPHH2YFUPwEm53M8LJLZnZ7ZRdWkVd/XCZZMBbsmgNaW5jlXp5G+eqEl8o5lw2yczTOs678B2SzQ2A==
+sidebar_class_name: "delete api-method"
+info_path: docs/openapi/docudevs-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"deleteContractAnalysisRun"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"delete"}
+  path={"/contract-analysis/runs/{runId}"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+deleteContractAnalysisRun
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"runId","in":"path","required":true,"schema":{"type":"string"}},{"name":"removeContract","in":"query","explode":false,"schema":{"type":"boolean","default":false}}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"204":{"description":"Run, its result and its finding reviews removed"},"400":{"description":"A draft test run is removed with its trial","content":{"application/json":{"schema":{"properties":{"message":{"type":"string"},"code":{"type":["string","null"],"description":"revalidation_required: a publication without an attested execution configuration must be revalidated. EMPTY_SET: an evaluation selected no test cases. TRIAL_RUNNING: a selected test case still has a trial in progress. REASON_TOO_LONG: a draft save gave a reason longer than 500 characters. UNKNOWN_FACT: a stated fact names a fact the playbook does not have. INVALID_FACT_VALUE: a stated fact value is null or does not fit the fact's value type or choices. The other codes reject a test-suite expectation that names a clause or red flag the playbook does not contain or uses an unsupported verdict, red flag outcome, or importance.","enum":["revalidation_required","UNKNOWN_CLAUSE","UNKNOWN_RED_FLAG","INVALID_VERDICT","INVALID_RED_FLAG_OUTCOME","INVALID_IMPORTANCE","DUPLICATE_EXPECTATION","EMPTY_SET","TRIAL_RUNNING","REASON_TOO_LONG","UNKNOWN_FACT","INVALID_FACT_VALUE"],"allowableValues":["revalidation_required","UNKNOWN_CLAUSE","UNKNOWN_RED_FLAG","INVALID_VERDICT","INVALID_RED_FLAG_OUTCOME","INVALID_IMPORTANCE","DUPLICATE_EXPECTATION","EMPTY_SET","TRIAL_RUNNING","REASON_TOO_LONG","UNKNOWN_FACT","INVALID_FACT_VALUE"]}},"required":["message"],"title":"ContractAnalysisRunErrorResponse"}}}},"404":{"description":"Run not found, or the caller may not change its playbook","content":{"application/json":{"schema":{"properties":{"message":{"type":"string"},"code":{"type":["string","null"],"description":"revalidation_required: a publication without an attested execution configuration must be revalidated. EMPTY_SET: an evaluation selected no test cases. TRIAL_RUNNING: a selected test case still has a trial in progress. REASON_TOO_LONG: a draft save gave a reason longer than 500 characters. UNKNOWN_FACT: a stated fact names a fact the playbook does not have. INVALID_FACT_VALUE: a stated fact value is null or does not fit the fact's value type or choices. The other codes reject a test-suite expectation that names a clause or red flag the playbook does not contain or uses an unsupported verdict, red flag outcome, or importance.","enum":["revalidation_required","UNKNOWN_CLAUSE","UNKNOWN_RED_FLAG","INVALID_VERDICT","INVALID_RED_FLAG_OUTCOME","INVALID_IMPORTANCE","DUPLICATE_EXPECTATION","EMPTY_SET","TRIAL_RUNNING","REASON_TOO_LONG","UNKNOWN_FACT","INVALID_FACT_VALUE"],"allowableValues":["revalidation_required","UNKNOWN_CLAUSE","UNKNOWN_RED_FLAG","INVALID_VERDICT","INVALID_RED_FLAG_OUTCOME","INVALID_IMPORTANCE","DUPLICATE_EXPECTATION","EMPTY_SET","TRIAL_RUNNING","REASON_TOO_LONG","UNKNOWN_FACT","INVALID_FACT_VALUE"]}},"required":["message"],"title":"ContractAnalysisRunErrorResponse"}}}},"409":{"description":"The run is still in progress","content":{"application/json":{"schema":{"properties":{"message":{"type":"string"},"code":{"type":["string","null"],"description":"revalidation_required: a publication without an attested execution configuration must be revalidated. EMPTY_SET: an evaluation selected no test cases. TRIAL_RUNNING: a selected test case still has a trial in progress. REASON_TOO_LONG: a draft save gave a reason longer than 500 characters. UNKNOWN_FACT: a stated fact names a fact the playbook does not have. INVALID_FACT_VALUE: a stated fact value is null or does not fit the fact's value type or choices. The other codes reject a test-suite expectation that names a clause or red flag the playbook does not contain or uses an unsupported verdict, red flag outcome, or importance.","enum":["revalidation_required","UNKNOWN_CLAUSE","UNKNOWN_RED_FLAG","INVALID_VERDICT","INVALID_RED_FLAG_OUTCOME","INVALID_IMPORTANCE","DUPLICATE_EXPECTATION","EMPTY_SET","TRIAL_RUNNING","REASON_TOO_LONG","UNKNOWN_FACT","INVALID_FACT_VALUE"],"allowableValues":["revalidation_required","UNKNOWN_CLAUSE","UNKNOWN_RED_FLAG","INVALID_VERDICT","INVALID_RED_FLAG_OUTCOME","INVALID_IMPORTANCE","DUPLICATE_EXPECTATION","EMPTY_SET","TRIAL_RUNNING","REASON_TOO_LONG","UNKNOWN_FACT","INVALID_FACT_VALUE"]}},"required":["message"],"title":"ContractAnalysisRunErrorResponse"}}}}}}
+>
+  
+</StatusCodes>
+
+
+      

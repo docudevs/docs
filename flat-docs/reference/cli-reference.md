@@ -679,6 +679,38 @@ docudevs knowledge-base contract-analysis run-create KNOWLEDGE_BASE_ID \
 - `--package-members PATH`: JSON array of selected `{jobGuid, role}` documents (maximum 32)
 - `--expected-missing PATH`: JSON array of unavailable expected package documents
 - `--excluded-documents PATH`: JSON array of explicitly excluded package documents
+- `--client-reference TEXT`: Your own reference for the check (up to 200 characters)
+- `--metadata KEY=VALUE`: Run metadata; repeat for several entries (up to 20)
+- `--profile-revision INTEGER`: Pin a published playbook revision
+- `--stated-facts TEXT`: JSON object of deal facts by fact id, or `@file.json`
+
+### `knowledge-base contract-analysis run-list`
+
+List contract-analysis runs, newest first.
+
+```bash
+docudevs knowledge-base contract-analysis run-list --knowledge-base-id 42 --client-reference deal-17
+```
+
+- `--knowledge-base-id INTEGER`: Only runs of this playbook's case
+- `--status TEXT`: Only runs in this status
+- `--mode [published|draft_trial]`: Run mode (default: `published`)
+- `--from TEXT`: Only runs created at or after this ISO 8601 time
+- `--to TEXT`: Only runs created at or before this ISO 8601 time
+- `--client-reference TEXT`: Only runs created with this client reference
+- `--anchor-job-guid TEXT`: Only runs whose anchor document is this job
+- `--page INTEGER`: Zero-based page (default: `0`)
+- `--size INTEGER`: Page size (default: `25`, at most `100`)
+
+### `knowledge-base contract-analysis run-delete`
+
+Remove a run with its result, finding reviews and captured contract text.
+
+```bash
+docudevs knowledge-base contract-analysis run-delete RUN_ID
+```
+
+- `--remove-contract`: Also remove the checked contract documents no other run uses
 
 ### `knowledge-base contract-analysis run-get`
 

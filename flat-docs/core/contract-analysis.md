@@ -20,6 +20,8 @@ Contract analysis is an information-extraction and review aid. It does not provi
 | Create a run, read its findings and review them | [Analyze a contract](./contract-analysis-playbooks.md#analyze-a-contract) |
 | Analyze one document with the published playbook in a single call | [Analyze one document](#analyze-one-document) |
 | Analyze a package of several documents | [Analyze a package of documents](#analyze-a-package-of-documents) |
+| Tag a run, pin a playbook revision or state deal facts | [Describe a run](#describe-a-run) |
+| Read a run's verdict counts, list runs or remove one | [Read a run's summary](#read-a-runs-summary), [List runs](#list-runs), [Remove a run](#remove-a-run) |
 | Record which guideline documents are policy, and read that record | [Source authority](#source-authority) |
 
 A run needs a playbook in the current format (`profileVersion` `2026-11`). A run against a playbook in any other format is refused with `400` and the message "unsupported contract analysis profile version".
@@ -199,6 +201,239 @@ docudevs knowledge-base contract-analysis run-create "$CASE_ID" \
 ```
 
 The run is created in `published` mode here. Read its status and result, and review its findings, as described in [Analyze a contract](./contract-analysis-playbooks.md#analyze-a-contract).
+
+## Describe a run
+
+A run can carry a description that you set when you create it. All four fields are optional, and a request that sends none of them behaves as before.
+
+- `clientReference`: your own reference for the check, up to 200 characters. Use it to find the run again, for example a deal or ticket number.
+- `metadata`: a map of string values, up to 20 entries; a key is at most 64 characters and a value at most 500.
+- `profileRevision`: the published playbook revision to run against. Without it the latest published revision is used. A revision that was never published is refused with `400`, and the field applies only to `published` runs.
+- `statedFacts`: deal facts you already know, as a map from the playbook's fact id to a value, at most 100 entries. A stated fact wins over the value read from the contract. A fact id the playbook does not have is refused with `400` and the code `UNKNOWN_FACT`; a value that is null or does not fit the fact's value type or choices is refused with `400` and the code `INVALID_FACT_VALUE`. In the result, each fact carries a `source` of `extracted` or `stated`.
+
+Replaying a create with the same idempotency key but a different `clientReference`, `metadata`, `profileRevision` or `statedFacts` returns `409` instead of replaying the earlier run.
+
+**cURL**
+
+```bash
+curl -s -S -f -X POST "https://api.docudevs.ai/contract-analysis/runs" \
+  -H "Authorization: $API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "anchorJobGuid": "<agreement-job>",
+    "knowledgeBaseId": 42,
+    "mode": "published",
+    "idempotencyKey": "request-2",
+    "clientReference": "deal-17",
+    "metadata": {"region": "nordics"},
+    "profileRevision": 4,
+    "statedFacts": {"governingLaw": "Finland"}
+  }' | jq .
+```
+
+**Python**
+
+```python
+created = await client.create_contract_analysis_run(
+    "<agreement-job>",
+    knowledge_base_id=42,
+    idempotency_key="request-2",
+    mode="published",
+    client_reference="deal-17",
+    metadata={"region": "nordics"},
+    profile_revision=4,
+    stated_facts={"governingLaw": "Finland"},
+)
+print(f"Run ID: {created.parsed['runId']}")
+```
+
+**Java**
+
+```java
+import ai.docudevs.client.generated.model.ContractAnalysisRunRequest;
+import ai.docudevs.client.generated.model.ContractPackageMemberRequest;
+import com.fasterxml.jackson.databind.JsonNode;
+import java.util.Map;
+
+ContractAnalysisRunRequest request = new ContractAnalysisRunRequest()
+        .anchorJobGuid("<agreement-job>")
+        .knowledgeBaseId(42L)
+        .mode("published")
+        .idempotencyKey("request-2")
+        .clientReference("deal-17")
+        .metadata(Map.of("region", "nordics"))
+        .profileRevision(4L)
+        .statedFacts(Map.of("governingLaw", "Finland"))
+        .addPackageMembersItem(new ContractPackageMemberRequest().jobGuid("<agreement-job>").role("agreement"));
+
+JsonNode created = client.createContractAnalysisRun(request);
+System.out.println("Run ID: " + created.path("runId").asText());
+```
+
+**CLI**
+
+```bash
+CASE_ID=42  # id of the case that holds the playbook documents
+
+echo '{"governingLaw": "Finland"}' > facts.json
+
+docudevs knowledge-base contract-analysis run-create "$CASE_ID" \
+  --anchor-job-guid "<agreement-job>" \
+  --idempotency-key request-2 \
+  --mode published \
+  --client-reference deal-17 \
+  --metadata region=nordics \
+  --profile-revision 4 \
+  --stated-facts @facts.json
+```
+
+## Read a run's summary
+
+`GET /contract-analysis/runs/{runId}` returns the status of one run. Besides `runId`, `status`, `mode` and `knowledgeBaseId`, it carries:
+
+- `profileRevision`, `clientReference` and `metadata`: the playbook revision the run used and the description you set;
+- `contractDocuments`: the `jobGuid` and `filename` of each contract document the run checked, the anchor first;
+- `actorId`: who created the run;
+- `createdAt`: when the run was created;
+- `reviewedFindings`: the number of findings with a recorded review;
+- `summary`, once the run has completed.
+
+The summary counts the findings by verdict and says whether the contract needs a person's attention:
+
+```json
+{
+  "satisfactory": 9,
+  "mixed": 1,
+  "flagged": 2,
+  "aiUnsure": 0,
+  "notFound": 1,
+  "doesNotApply": 3,
+  "needsAttention": true
+}
+```
+
+`needsAttention` is `true` when at least one finding is `flagged`, `mixed` or `ai_unsure`. A run that is not completed, or whose result cannot be read, has no `summary`.
+
+## List runs
+
+`GET /contract-analysis/runs` lists the runs you may read, newest first, as `{runs, page, size, total}`. Each entry has the fields of a single run status. All filters are optional:
+
+| Query parameter | Meaning |
+| --- | --- |
+| `knowledgeBaseId` | Only runs of this playbook's case. |
+| `status` | Only runs in this status, for example `COMPLETED`. |
+| `mode` | `published` (the default) or `draft_trial`. |
+| `from`, `to` | Only runs created at or after `from` and at or before `to`, as ISO 8601 times. `from` later than `to` is refused with `400`. |
+| `clientReference` | Only runs created with this client reference. |
+| `anchorJobGuid` | Only runs whose anchor document is this job. |
+| `page` | The zero-based page. The default is `0`. |
+| `size` | The page size. The default is `25` and the largest is `100`; a larger value is reduced to `100`. |
+
+A filter that matches nothing returns an empty page. A run that holds a contract kept in another case is listed only for callers who can read that case. An organization API key is not restricted this way.
+
+**cURL**
+
+```bash
+curl -s -S -f -G "https://api.docudevs.ai/contract-analysis/runs" \
+  -H "Authorization: $API_KEY" \
+  --data-urlencode "knowledgeBaseId=42" \
+  --data-urlencode "status=COMPLETED" \
+  --data-urlencode "clientReference=deal-17" \
+  --data-urlencode "size=10" | jq -r '(.runs // [])[] | "\(.runId)  \(.clientReference // "-")  needs attention: \(.summary.needsAttention // "n/a")"'
+```
+
+**Python**
+
+```python
+response = await client.list_contract_analysis_runs(
+    knowledge_base_id=42,
+    status="COMPLETED",
+    client_reference="deal-17",
+    size=10,
+)
+page = response.parsed or {}
+
+print(f"Runs found: {page.get('total', 0)}")
+for run in page.get("runs", []):
+    summary = run.get("summary") or {}
+    print(run["runId"], run.get("clientReference"), summary.get("needsAttention"))
+```
+
+**Java**
+
+```java
+import ai.docudevs.client.ContractAnalysisRunListOptions;
+import com.fasterxml.jackson.databind.JsonNode;
+
+JsonNode page = client.listContractAnalysisRuns(ContractAnalysisRunListOptions.builder()
+        .knowledgeBaseId(42L)
+        .status("COMPLETED")
+        .clientReference("deal-17")
+        .size(10)
+        .build());
+
+System.out.println("Runs found: " + page.path("total").asLong());
+for (JsonNode run : page.path("runs")) {
+    System.out.println(run.path("runId").asText() + " " + run.path("clientReference").asText("-")
+            + " " + run.path("summary").path("needsAttention").asText("n/a"));
+}
+```
+
+**CLI**
+
+```bash
+docudevs knowledge-base contract-analysis run-list \
+  --knowledge-base-id 42 \
+  --status COMPLETED \
+  --client-reference deal-17 \
+  --size 10
+```
+
+## Remove a run
+
+`DELETE /contract-analysis/runs/{runId}` removes a run together with its result, its finding reviews and the contract text it captured, and answers `204`. A run that is still in progress cannot be removed (`409`), and neither can a `draft_trial` run, which is removed with its trial (`400`). A run that does not exist, or whose playbook or contract case you cannot access, answers `404`.
+
+With `removeContract=true` the request also removes the checked contract documents of the run that sit in the playbook's case and that no other run uses. A document in an ordinary case, a test contract, and a document that another run uses all stay.
+
+**cURL**
+
+```bash
+RUN_ID="<run-id>"  # runId returned when the run was created
+
+curl -s -S -f -X DELETE "https://api.docudevs.ai/contract-analysis/runs/$RUN_ID?removeContract=true" \
+  -H "Authorization: $API_KEY"
+echo "Run removed"
+```
+
+**Python**
+
+```python
+run_id = "<run-id>"  # runId returned when the run was created
+await client.delete_contract_analysis_run(run_id, remove_contract=True)
+print("Run removed")
+```
+
+**Java**
+
+```java
+String runId = "<run-id>"; // runId returned when the run was created
+client.deleteContractAnalysisRun(runId, true);
+System.out.println("Run removed");
+```
+
+**CLI**
+
+```bash
+RUN_ID="<run-id>"  # runId returned when the run was created
+
+docudevs knowledge-base contract-analysis run-delete "$RUN_ID" --remove-contract
+```
+
+## Checked contracts
+
+A checked contract is a contract that you check against a playbook and keep in the playbook's case. Upload it like a test contract (see [Test contracts](./contract-analysis-playbooks.md#test-contracts)), with `datasetType=contract`. A checked contract is never a guideline source and is never indexed for case search. It stays in the case until you remove it, either with `DELETE /cases/{caseId}/documents/{documentId}` or by removing a run with `removeContract=true`.
+
+A checked contract counts toward the case's limit of 200 documents, like guidelines and test contracts. When the case holds 200 documents, an upload is refused with `409` and the body `{"code": "CASE_DOCUMENT_LIMIT", "message": "This case holds the maximum of 200 documents. Remove documents to upload more."}`. An organization API key can upload to a playbook case that a user created.
 
 ## Read a playbook
 
@@ -452,8 +687,10 @@ The example gives every document the role `policy`; set the role of each documen
 | `attestContractAnalysisTrial(caseId, trialId, reportId, reason)` | Record the attestation of a passing report. |
 | `submitContractAnalysis(jobGuid, knowledgeBaseId)` | Submit the `contract-analysis` operation. |
 | `submitAndWaitForContractAnalysis(jobGuid, knowledgeBaseId[, waitOptions])` | Submit and poll the operation to completion. |
-| `createContractAnalysisRun(anchorJobGuid, knowledgeBaseId, idempotencyKey)` / `createContractAnalysisRun(anchorJobGuid, knowledgeBaseId, mode, draftRevision, idempotencyKey[, model, configurationFingerprint])` / `createContractAnalysisRun(ContractAnalysisRunRequest request)` | Create a run; the last overload accepts the full generated request model, including package members. |
+| `createContractAnalysisRun(anchorJobGuid, knowledgeBaseId, idempotencyKey)` / `createContractAnalysisRun(anchorJobGuid, knowledgeBaseId, mode, draftRevision, idempotencyKey[, model, configurationFingerprint])` / `createContractAnalysisRun(ContractAnalysisRunRequest request)` | Create a run; the last overload accepts the full generated request model, including package members, `clientReference`, `metadata`, `profileRevision` and `statedFacts`. |
 | `getContractAnalysisRun(runId)` | Read run status. |
+| `listContractAnalysisRuns(ContractAnalysisRunListOptions options)` | List runs with filters and paging. |
+| `deleteContractAnalysisRun(runId, removeContract)` | Remove a run, and optionally the checked contracts no other run uses. |
 | `getContractAnalysisRunResult(runId)` | Read the immutable run result. |
 | `getContractAnalysisRunReviews(runId)` | Read the current dispositions for a run. |
 | `putContractAnalysisRunReview(runId, clauseId, review)` | Record a disposition for one clause. |
@@ -462,7 +699,8 @@ The example gives every document the role `policy`; set the role of each documen
 
 The CLI covers the run lifecycle and most of the setup: run `docudevs knowledge-base contract-analysis --help` for every command, and see the [CLI reference](../reference/cli-reference.md#contract-analysis).
 
-- `run-create` accepts optional JSON files through `--package-members`, `--expected-missing` and `--excluded-documents`; include the anchor in the member list.
+- `run-create` accepts optional JSON files through `--package-members`, `--expected-missing` and `--excluded-documents`; include the anchor in the member list. It also takes `--client-reference`, `--metadata KEY=VALUE` (repeat for several entries), `--profile-revision` and `--stated-facts`, a JSON object or `@file.json`.
+- `run-list` lists runs with the filters of the list call; `run-delete RUN_ID [--remove-contract]` removes a run.
 - `publish` takes `--trial-attestation-id` for the attestation of a scored trial.
 - Submit the one-document operation with `docudevs operations submit --type contract-analysis --parameter knowledgeBaseId=<id>`; add `--wait` to wait for completion. The `--llm-type` option is refused for this operation.
 - There is no command for source authority.

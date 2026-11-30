@@ -654,6 +654,12 @@ const sidebar: SidebarsConfig = {
       items: [
         {
           type: "doc",
+          id: "openapi/list-contract-analysis-runs",
+          label: "listContractAnalysisRuns",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
           id: "openapi/create-contract-analysis-run",
           label: "createContractAnalysisRun",
           className: "api-method post",
@@ -663,6 +669,12 @@ const sidebar: SidebarsConfig = {
           id: "openapi/get-contract-analysis-run",
           label: "getContractAnalysisRun",
           className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "openapi/delete-contract-analysis-run",
+          label: "deleteContractAnalysisRun",
+          className: "api-method delete",
         },
         {
           type: "doc",

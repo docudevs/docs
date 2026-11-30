@@ -1102,7 +1102,13 @@ paths:
         required: true
       responses:
         "409":
-          description: A records case does not accept documents; import records instead
+          description: A records case does not accept documents; import records instead.
+            Document upload conflicts with an active review run. The case already
+            holds the maximum number of documents (code CASE_DOCUMENT_LIMIT).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaseDocumentLimitResponse"
         "503":
           description: Document upload admission is unavailable
         "201":
@@ -2878,6 +2884,89 @@ paths:
         "200":
           description: deleteLookupFile 200 response
   /contract-analysis/runs:
+    get:
+      tags:
+      - contract-analysis-runs
+      operationId: listContractAnalysisRuns
+      parameters:
+      - name: knowledgeBaseId
+        in: query
+        explode: false
+        schema:
+          type:
+          - integer
+          - "null"
+          format: int64
+      - name: status
+        in: query
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
+      - name: mode
+        in: query
+        explode: false
+        schema:
+          type: string
+          default: published
+      - name: from
+        in: query
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
+          format: date-time
+      - name: to
+        in: query
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
+          format: date-time
+      - name: clientReference
+        in: query
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
+      - name: anchorJobGuid
+        in: query
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
+      - name: page
+        in: query
+        explode: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        explode: false
+        schema:
+          type: integer
+          format: int32
+          default: 25
+      responses:
+        "200":
+          description: "Runs the caller may read, newest first"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunListResponse"
+        "400":
+          description: "Unsupported mode, or from is later than to"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
     post:
       tags:
       - contract-analysis-runs
@@ -2922,6 +3011,43 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ContractAnalysisRunStatusResponse"
+    delete:
+      tags:
+      - contract-analysis-runs
+      operationId: deleteContractAnalysisRun
+      parameters:
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: removeContract
+        in: query
+        explode: false
+        schema:
+          type: boolean
+          default: false
+      responses:
+        "204":
+          description: "Run, its result and its finding reviews removed"
+        "400":
+          description: A draft test run is removed with its trial
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
+        "404":
+          description: "Run not found, or the caller may not change its playbook"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
+        "409":
+          description: The run is still in progress
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
   /contract-analysis/runs/{runId}/result:
     get:
       tags:
@@ -7468,7 +7594,7 @@ paths:
           format: uuid
       responses:
         "200":
-          description: Verified immutable workbook
+          description: Verified immutable document attachment
           content:
             application/octet-stream:
               schema:
@@ -8462,6 +8588,15 @@ components:
       - filename
       - organizationId
       - processingStatus
+    CaseDocumentLimitResponse:
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+      required:
+      - code
+      - message
     CaseEmbeddingStatusDto:
       properties:
         caseId:
@@ -9627,6 +9762,15 @@ components:
       - reviewRevision
       - runId
       - timestamp
+    ContractAnalysisRunDocument:
+      properties:
+        jobGuid:
+          type: string
+        filename:
+          type: string
+      required:
+      - filename
+      - jobGuid
     ContractAnalysisRunErrorResponse:
       properties:
         message:
@@ -9639,9 +9783,11 @@ components:
             \ configuration must be revalidated. EMPTY_SET: an evaluation selected\
             \ no test cases. TRIAL_RUNNING: a selected test case still has a trial\
             \ in progress. REASON_TOO_LONG: a draft save gave a reason longer than\
-            \ 500 characters. The other codes reject a test-suite expectation that\
-            \ names a clause or red flag the playbook does not contain or uses an\
-            \ unsupported verdict, red flag outcome, or importance."
+            \ 500 characters. UNKNOWN_FACT: a stated fact names a fact the playbook\
+            \ does not have. INVALID_FACT_VALUE: a stated fact value is null or does\
+            \ not fit the fact's value type or choices. The other codes reject a test-suite\
+            \ expectation that names a clause or red flag the playbook does not contain\
+            \ or uses an unsupported verdict, red flag outcome, or importance."
           enum:
           - revalidation_required
           - UNKNOWN_CLAUSE
@@ -9653,6 +9799,8 @@ components:
           - EMPTY_SET
           - TRIAL_RUNNING
           - REASON_TOO_LONG
+          - UNKNOWN_FACT
+          - INVALID_FACT_VALUE
           allowableValues:
           - revalidation_required
           - UNKNOWN_CLAUSE
@@ -9664,8 +9812,30 @@ components:
           - EMPTY_SET
           - TRIAL_RUNNING
           - REASON_TOO_LONG
+          - UNKNOWN_FACT
+          - INVALID_FACT_VALUE
       required:
       - message
+    ContractAnalysisRunListResponse:
+      properties:
+        runs:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContractAnalysisRunStatusResponse"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+      required:
+      - page
+      - runs
+      - size
+      - total
     ContractAnalysisRunRequest:
       properties:
         anchorJobGuid:
@@ -9723,6 +9893,28 @@ components:
           type:
           - string
           - "null"
+        clientReference:
+          type:
+          - string
+          - "null"
+        metadata:
+          type:
+          - "null"
+          - object
+          additionalProperties:
+            type: string
+        profileRevision:
+          type:
+          - integer
+          - "null"
+          format: int64
+        statedFacts:
+          type:
+          - object
+          - "null"
+          additionalProperties: true
+          description: "Deal facts stated for this run, keyed by the playbook fact\
+            \ id. A stated fact wins over the value read from the contract."
       required:
       - anchorJobGuid
       - context
@@ -9796,12 +9988,83 @@ components:
           - integer
           - "null"
           format: int64
+        profileRevision:
+          type:
+          - integer
+          - "null"
+          format: int64
+        clientReference:
+          type:
+          - string
+          - "null"
+        metadata:
+          type:
+          - "null"
+          - object
+          additionalProperties:
+            type: string
+        contractDocuments:
+          type:
+          - array
+          - "null"
+          items:
+            $ref: "#/components/schemas/ContractAnalysisRunDocument"
+        actorId:
+          type:
+          - string
+          - "null"
+        createdAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        summary:
+          type:
+          - "null"
+          - object
+          allOf:
+          - $ref: "#/components/schemas/ContractAnalysisRunSummary"
+        reviewedFindings:
+          type:
+          - integer
+          - "null"
+          format: int32
       required:
       - mode
       - operationJobGuid
       - resultAvailable
       - runId
       - status
+    ContractAnalysisRunSummary:
+      properties:
+        satisfactory:
+          type: integer
+          format: int32
+        mixed:
+          type: integer
+          format: int32
+        flagged:
+          type: integer
+          format: int32
+        aiUnsure:
+          type: integer
+          format: int32
+        notFound:
+          type: integer
+          format: int32
+        doesNotApply:
+          type: integer
+          format: int32
+        needsAttention:
+          type: boolean
+      required:
+      - aiUnsure
+      - doesNotApply
+      - flagged
+      - mixed
+      - needsAttention
+      - notFound
+      - satisfactory
     ContractAnalysisWorkflowResponse:
       description: "Where a case is in the contract-analysis setup, so clients render\
         \ one state instead of combining several."
