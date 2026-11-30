@@ -1627,7 +1627,7 @@ run = await client.create_contract_analysis_run(
 
 ### list_contract_analysis_runs
 
-List the contract-analysis runs you may read, newest first. The filters are optional: `knowledge_base_id`, `status`, `mode` (`"published"` by default), `from_`, `to`, `client_reference` and `anchor_job_guid`; `page` starts at 0 and `size` defaults to 25 (at most 100). The response body is `{runs, page, size, total}`.
+List the contract-analysis runs you may read, newest first. The filters are optional: `knowledge_base_id`, `status`, `mode` (`"published"` by default), `from_`, `to`, `client_reference`, `anchor_job_guid` and `actor_id` (a user id such as `"42"`, or `"api-key:7"` for an API key); `page` starts at 0 and `size` defaults to 25 (at most 100). The response body is `{runs, page, size, total}`.
 
 ```python
 response = await client.list_contract_analysis_runs(

@@ -105,6 +105,7 @@ The summary counts the findings by verdict and says whether the contract needs a
 | `from`, `to` | Only runs created at or after `from` and at or before `to`, as ISO 8601 times. `from` later than `to` is refused with `400`. |
 | `clientReference` | Only runs created with this client reference. |
 | `anchorJobGuid` | Only runs whose anchor document is this job. |
+| `actorId` | Only runs started by this actor, matched exactly: a user id such as `42`, or `api-key:7` for an API key. |
 | `page` | The zero-based page. The default is `0`. |
 | `size` | The page size. The default is `25` and the largest is `100`; a larger value is reduced to `100`. |
 

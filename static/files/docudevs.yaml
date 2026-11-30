@@ -2940,6 +2940,13 @@ paths:
           type:
           - string
           - "null"
+      - name: actorId
+        in: query
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
       - name: page
         in: query
         explode: false

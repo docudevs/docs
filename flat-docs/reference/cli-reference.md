@@ -699,6 +699,7 @@ docudevs knowledge-base contract-analysis run-list --knowledge-base-id 42 --clie
 - `--to TEXT`: Only runs created at or before this ISO 8601 time
 - `--client-reference TEXT`: Only runs created with this client reference
 - `--anchor-job-guid TEXT`: Only runs whose anchor document is this job
+- `--actor-id TEXT`: Only runs started by this actor: a user id, or `api-key:<id>`
 - `--page INTEGER`: Zero-based page (default: `0`)
 - `--size INTEGER`: Page size (default: `25`, at most `100`)
 
