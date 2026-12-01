@@ -786,6 +786,8 @@ docudevs knowledge-base remove 42
 
 Demotion keeps the case, its documents, records and trees, and a contract-analysis profile with its revisions; promoting the case again with `profileType` `"contract-analysis"` restores that profile. The case is visible again only as its scope allows: a case created by a signed-in user is back to its creator alone, and an organization-wide case stays organization-wide. `GET /knowledge-bases/{caseId}` and the contract-analysis run routes answer `404` for it until it is promoted again.
 
+To find a demoted playbook, read the case: `GET /cases/{caseId}` and each row of `GET /cases` carry `profileType` `"contract-analysis"` when the case has a contract-analysis profile, whether or not it is a knowledge base at the moment, even when nothing was built or imported into it yet. With `isKnowledgeBase` `false` that marks an archived playbook that can be restored by promoting it again. For an ordinary case `profileType` is null or absent.
+
 ### What needs a knowledge base
 
 - Contract analysis runs and test packages work on a knowledge base and answer `404` for a case that is not one.

@@ -8978,6 +8978,14 @@ components:
           - string
           - "null"
           format: date-time
+        profileType:
+          type:
+          - string
+          - "null"
+          description: "contract-analysis when the case has a contract-analysis playbook\
+            \ profile, whether or not it is currently a knowledge base, so an archived\
+            \ playbook can be told from an ordinary case. Reported by GET /cases and\
+            \ GET /cases/{caseId}; null otherwise."
       required:
       - isKnowledgeBase
       - name
