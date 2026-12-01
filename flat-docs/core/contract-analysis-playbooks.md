@@ -1585,6 +1585,8 @@ docudevs knowledge-base contract-analysis trial-get "$CASE_ID" "$TRIAL_ID"
 stores who attested: the user id, or `api-key:<keyId>` for an API key.
 A trial started by an evaluation cannot be attested; the request is refused
 with 409 and code `EVALUATION_TRIAL`. Run a scored trial of the case instead.
+You can attest a passing trial that was started before a later change to the
+test suite; it counts toward readiness when its test case is unchanged.
 
 **cURL**
 
@@ -1662,10 +1664,27 @@ draft changed after the trial, when an expectation names a clause or red flag
 that was removed from the draft (a stale expectation), when a scenario is not
 covered, or when source authority is required and not confirmed.
 
+A sign-off belongs to its test case. It stays current while the trial it
+signed off ran that test case as it is now, against the current draft and
+execution configuration. These changes make a test case's sign-off stale:
+
+- a change to its package: the anchor contract, the package members, the
+  expected-missing or excluded documents, or the as-of date;
+- a change to any of its expectations: adding or removing one, or changing its
+  clause, expected verdict, accepted verdicts, expected red flags, importance,
+  approval, or the fact and expected value of a fact expectation.
+
+These changes keep it: editing, adding or removing another test case
+(including accepting a proposed test case), splitting the suite into tuning
+and holdout, renaming the test case, and editing an expectation's notes.
+Saving the draft makes every sign-off stale, and so does a change of execution
+configuration. A test case removed from the suite no longer counts.
+
 Readiness also lists `cases`: each test case that has at least one
-expectation, with the state of its latest scored trial for the current draft
-and suite revision. Use it to show where each case stands, for example after a
-page reload. Each entry has:
+expectation, with the state of its latest scored trial of the test case as it
+is now, against the current draft. That trial may have been started before
+changes to other test cases. Use it to show where each case stands, for
+example after a page reload. Each entry has:
 
 - `suiteCaseId` and `name`;
 - `trialId` and `status` of that trial (`PENDING`, `PASSED`, `FAILED` or

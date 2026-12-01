@@ -15295,9 +15295,11 @@ components:
           type:
           - string
           - "null"
-          description: "The latest scored trial of this case for the current suite\
-            \ revision and draft, not counting trials run by an evaluation. Null when\
-            \ there is none."
+          description: "The latest scored trial that ran this case as it is now (same\
+            \ package and expectations, whatever its name, notes or set) against the\
+            \ current draft, not counting trials run by an evaluation. It may have\
+            \ been launched against an earlier suite revision. Null when there is\
+            \ none."
         status:
           type:
           - string
@@ -15316,7 +15318,9 @@ components:
         current:
           type: boolean
           description: "Whether this case currently counts toward publish readiness:\
-            \ a passing, signed-off trial for the current draft, suite and configuration."
+            \ its latest trial passed, is signed off and ran this case as it is now\
+            \ against the current draft and configuration. Changes to other test cases\
+            \ do not affect it."
         runnable:
           type: boolean
           description: "Whether every expectation of this case is approved, so a scored\
@@ -15381,8 +15385,9 @@ components:
         cases:
           type: array
           description: "Each test case of the current suite that has at least one\
-            \ expectation, with its latest scored trial for the current suite revision\
-            \ and draft. Trials run by an evaluation are not listed."
+            \ expectation, with its latest scored trial that ran the case as it is\
+            \ now against the current draft. Trials run by an evaluation are not listed.\
+            \ A change to another test case, or a split, does not affect a case."
           items:
             $ref: "#/components/schemas/ProfileTrialReadinessCase"
       required:
