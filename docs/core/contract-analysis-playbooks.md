@@ -26,7 +26,8 @@ contracts and every finding before relying on them.
 Playbooks come from import: you write or edit the playbook as JSON and import
 it. The format is described in [Playbook format](../reference/playbook-format.md),
 which also carries the JSON Schema. You can also build the first set of clauses
-from uploaded guideline documents (see [Build clauses from guidelines](#build-clauses-from-guidelines)).
+from uploaded guideline documents (see [Build clauses from guidelines](#build-clauses-from-guidelines)),
+and rebuild them when the guidelines change (see [Rebuilding from guidelines](#rebuilding-from-guidelines)).
 You can edit clauses, test a draft against contracts with known answers and
 publish it through the API or CLI (see [Edit a playbook](#edit-a-playbook) and
 [Test and publish a playbook](#test-and-publish-a-playbook)), and in the app. Runs
@@ -41,14 +42,47 @@ A playbook in the app (**Playbooks**, then the playbook) has four steps:
   **Import playbook (JSON)** and **Export**. The editor has the sections Sides,
   Scope, Facts and Clauses (**Add clause**), an optional **Reason for this
   change** and **Save playbook**. A **Changes** list shows the change log.
-- **Test**: **Try the playbook on a contract**, the **Test suite** editor
-  (**Save test suite**), the **Scored trial** (**Run scored trial**, then **Sign
-  off on this trial** for a passing trial) and the **Evaluation** panel.
+- **Test**: **Try the playbook on a contract**, **Proposed test cases**, the
+  **Test suite** editor (**Save test suite**), the **Scored trial** (**Run scored
+  trial**, then **Sign off on this trial** for a passing trial) and the
+  **Evaluation** panel.
 - **Publish**: **Publish playbook**. The panel lists what stops publishing
   until everything needed is in place.
 
-The app lists the findings of a run and records reviews (see [Review a
+The app shows a run as its contract with the findings beside it and records
+reviews (see [Contract review](./contract-review.md#reading-a-check) and [Review a
 finding](#review-a-finding)).
+
+### Proposed test cases on the Test step
+
+Readers of contract checks can propose a finding as a test case (see
+[Proposing a test case](./contract-review.md#proposing-a-test-case)). The Test
+step lists the open proposals under **Proposed test cases**, with their count,
+above the test suite. When there are none, the section is not shown. Each one
+names the contract and the clause, says what the verdict should be (for example
+**Should be Flagged**) and which red flags should or should not be triggered,
+gives the proposer's reason, who proposed it and when, and links to the check
+with **Open the check**.
+
+- **Accept** adds the expectation to the test suite, not approved, and the page
+  says "Added to the test suite, not yet approved." The test suite reloads to
+  show it. A new test case is named after the contract and says
+  **From a contract check:** with the reason; an expectation that joins an
+  existing test case for the same contract shows the reason under it. Check the
+  expectation and approve it before it counts.
+- Accepting also keeps the contract in the playbook's case as a test contract
+  (see [What accepting does to the contract](./contract-review.md#what-accepting-does-to-the-contract)).
+- **Decline…** asks for a reason, which the proposer sees on the check.
+- While the test suite has unsaved changes, **Accept** is not available and the
+  page says "Save or reload the test suite first."
+- If the test suite changed since the page loaded, the page says "The test
+  suite changed. Try again." If the contract was removed, or the clause is no
+  longer in the draft, the page says so and the proposal stays in the list;
+  decline it.
+
+Accepting, declining and listing proposals need the right to change the
+playbook. Through the API they are described in
+[Proposed test cases](./contract-analysis.md#proposed-test-cases).
 
 Runs use the clause format (`profileVersion` `2026-11`). A run started against a
 playbook in any other format is refused with `400` and the message "unsupported
@@ -225,6 +259,10 @@ at the `draftRevision` you send, or `published`.
 To analyze a package of several documents against the published playbook, see
 [Analyze a package of documents](./contract-analysis.md#analyze-a-package-of-documents).
 
+To tag a run with your own reference, pin a published revision, state deal facts, list runs or remove one, see
+[Describe a run](./contract-analysis.md#describe-a-run), [List runs](./contract-analysis.md#list-runs) and
+[Remove a run](./contract-analysis.md#remove-a-run).
+
 The response includes a `runId`. Use `GET /contract-analysis/runs/{runId}` for
 status and `GET /contract-analysis/runs/{runId}/result` for the result.
 
@@ -297,6 +335,11 @@ stale revision returns
 `409`. The response carries `clauseId`, `correctedVerdict`,
 `correctedRedFlags`, `actor` and the new `reviewRevision`.
 
+A finding of a contract check (mode `published`) may be reviewed by anyone who
+may read the check: the playbook's case and, for a contract kept in another
+case, that case too. A finding of a draft test run needs the right to change the
+playbook.
+
 The actor is the authenticated user id, or `api-key:<keyId>` for an
 organization API key. Reviewing never rewrites the captured result, and a rerun
 starts without a disposition.
@@ -315,6 +358,14 @@ and its `resultFingerprint`, and both are keyed by clause: a test case holds one
 expectation per clause, and a new one for the same clause replaces the old one.
 Both fail with a clause error when the clause or red flag is gone from the run's
 playbook.
+
+Both routes take only draft test runs (mode `draft_trial`). A contract check
+(mode `published`) is refused with `400` and the body
+`{"code": "USE_RUN_PROPOSAL", "message": "Feedback on a contract check is sent as a proposed test case."}`,
+and the suite is unchanged. This is a breaking change for clients that sent
+findings of contract checks to these routes: propose a test case from the check
+instead, and let the playbook's authors accept it (see
+[Proposed test cases](./contract-analysis.md#proposed-test-cases)).
 
 **Confirm** records several expectations at once as approved. Send to
 `POST /knowledge-bases/{caseId}/profiles/contract-analysis/test-suite/confirmations`:
@@ -431,6 +482,10 @@ save them again:
 
 <Example name="contract-analysis/update-test-suite" />
 
+Saving test cases that are the same as the current revision's writes no new
+revision: the response carries the current revision and fingerprint, and
+existing sign-offs stay current. Any real change writes the next revision.
+
 ### 3. Approve
 
 A person who has checked an expectation saves the suite again with `approved`
@@ -464,6 +519,10 @@ contract fails, the whole trial fails with a reason and cannot be attested.
 `POST /trials/{trialId}/attest` with the report's `reportId` and an optional
 `reason` records that a user or an API key accepts the report. The attestation
 stores who attested: the user id, or `api-key:<keyId>` for an API key.
+A trial started by an evaluation cannot be attested; the request is refused
+with 409 and code `EVALUATION_TRIAL`. Run a scored trial of the case instead.
+You can attest a passing trial that was started before a later change to the
+test suite; it counts toward readiness when its test case is unchanged.
 
 <Example name="contract-analysis/attest-trial" />
 
@@ -475,6 +534,43 @@ Publishing is possible only when the list is empty. A blocker appears when the
 draft changed after the trial, when an expectation names a clause or red flag
 that was removed from the draft (a stale expectation), when a scenario is not
 covered, or when source authority is required and not confirmed.
+
+A sign-off belongs to its test case. It stays current while the trial it
+signed off ran that test case as it is now, against the current draft and
+execution configuration. These changes make a test case's sign-off stale:
+
+- a change to its package: the anchor contract, the package members, the
+  expected-missing or excluded documents, or the as-of date;
+- a change to any of its expectations: adding or removing one, or changing its
+  clause, expected verdict, accepted verdicts, expected red flags, importance,
+  approval, or the fact and expected value of a fact expectation.
+
+These changes keep it: editing, adding or removing another test case
+(including accepting a proposed test case), splitting the suite into tuning
+and holdout, renaming the test case, and editing an expectation's notes.
+Saving the draft makes every sign-off stale, and so does a change of execution
+configuration. A test case removed from the suite no longer counts.
+
+Readiness also lists `cases`: each test case that has at least one
+expectation, with the state of its latest scored trial of the test case as it
+is now, against the current draft. That trial may have been started before
+changes to other test cases. Use it to show where each case stands, for
+example after a page reload. Each entry has:
+
+- `suiteCaseId` and `name`;
+- `trialId` and `status` of that trial (`PENDING`, `PASSED`, `FAILED` or
+  `ERROR`), or null when the case has no trial yet;
+- `passed`: whether that trial passed, null while it runs or when there is no
+  trial;
+- `attested`: whether that trial has been signed off;
+- `current`: whether the case counts toward readiness now;
+- `runnable`: whether every expectation of the case is approved, which a
+  scored trial needs before it can start;
+- `mandatory`: whether the case has a mandatory expectation, so publishing
+  needs it signed off.
+
+Trials run by an evaluation are not listed and never count toward readiness.
+The list is omitted when the suite has no expectations.
 
 <Example name="contract-analysis/check-readiness" />
 
@@ -536,10 +632,10 @@ Changing the documents makes the confirmation stale.
 The request starts a background job and returns its job ID. When the job
 finishes, the draft holds the generated clauses.
 
-The build is available only for the first build. If the playbook already has
-clauses, the request fails with `400` and the message "Rebuilding a playbook
-that already has clauses is not available yet." Change an existing playbook by
-exporting it, editing the JSON and importing it again.
+On a playbook that already has clauses the same request starts a rebuild; see
+[Rebuilding from guidelines](#rebuilding-from-guidelines). A first build without
+both sides fails with `400`, status `REJECTED` and the message "A first build
+needs both parties: ourParty and counterparty."
 
 ### Suggested roles and sides
 
@@ -641,6 +737,137 @@ written until you save the suite, which sets `recordedBy` as for any expectation
 clause that already has an expectation in that test case gets no suggestion. The Upload
 step shows the facts of an example source under its suggestion as "Sample contract:
 \<type>, \<parties>, governed by \<law>, \<date>".
+
+## Rebuilding from guidelines
+
+The clauses of a playbook come from the guidelines it was built from. When you
+add, replace, remove or exclude a guideline, the clauses do not follow on their
+own: rebuild them from the guidelines, review what would change, and apply it to
+the draft.
+
+### What triggers a rebuild
+
+Changing the guidelines makes their roles unconfirmed. The profile reports the
+difference: `guidelinesChangedSinceBuild` is `true` and `guidelineChanges` lists
+the file names `added` and `removed` since the clauses were built. Excluded
+guidelines are left out of that comparison. The draft can still be saved, edited
+and tested; it cannot be published until its guidelines are the current ones.
+Publishing such a draft fails with `422`, validation error code
+`SOURCE_SET_MISMATCH` and the message "The clauses were built from other
+guidelines than the playbook has now. Rebuild from guidelines, or remove or
+exclude the guidelines that changed."
+
+In the app, the playbook page says which guidelines changed on every step and
+offers **Rebuild from guidelines** on the Upload step once the roles are
+confirmed again. A guideline the published revision uses can be excluded but not
+deleted while that revision is live.
+
+Through the API, confirm the roles (see [Source authority](./contract-analysis.md#source-authority))
+and send `POST /knowledge-bases/{caseId}/profiles/contract-analysis/generate`
+again. On a playbook with clauses this starts a rebuild: it reads all current
+guidelines that are not excluded and uses the draft's sides and scope, so sides
+and scope in the request are ignored. A rebuild uses credits like a build. It
+fails with `409` and validation error code `SOURCE_AUTHORITY_UNCONFIRMED` while
+the roles are not confirmed for the current guidelines.
+
+<Example name="contract-analysis/rebuild-from-guidelines" />
+
+While the rebuild runs, the draft stays editable and testable and the published
+revision stays live. The profile reports the rebuild as `pendingRebuild` with its
+`generationJobGuid`, `startedAt`, `baseDraftRevision` and a `state`: `running`,
+`ready`, or `failed` with the reason in `failure`. A failed rebuild leaves the
+draft as it was. Starting a rebuild while one is running returns the running one;
+starting one while a ready rebuild is waiting replaces it. Nothing in the draft
+changes until a rebuild is applied.
+
+### The review
+
+`GET .../generations/{generationJobGuid}/comparison` compares a ready rebuild
+with the draft as it is now, clause by clause. Each entry of `elements` is a
+clause with its `clauseId`, the `current` and the `proposed` clause, and a
+`kind`:
+
+| Kind | Meaning | Default action |
+| --- | --- | --- |
+| `added` | The guidelines describe a provision the playbook lacks | `accept_proposed` (add it) |
+| `changed` | A clause built from the guidelines would read differently | `accept_proposed` |
+| `removed` | No current guideline supports a clause built from guidelines | `accept_proposed` (remove it) |
+| `edited_by_person` | The clause, or a red flag, alternative, risk factor or identification hint in it, was written or changed by hand, and the rebuild would change or remove it | `keep_current` |
+
+Unchanged clauses are not listed. A clause and its rebuilt version that differ
+only in how they are written (spacing, the order of fields or passages, an empty
+list against a missing one) count as unchanged. Old and new clauses are matched
+by id first and then by the guideline passages they cite, so a clause the
+rebuild names differently keeps its id, and with it its test expectations and
+finding reviews.
+
+Each entry also says what applying it costs: `lostEdits` names the hand-made
+parts that using the rebuilt clause would replace (for example `the clause text`
+or `red flag "…"`), `expectationCount` the test expectations that name the
+clause, and `droppedPassages` the passages of the current clause that cite a
+guideline the rebuild did not read. `facts` lists the deal facts the rebuild
+adds, changes or removes, and `guidelines` the file names the rebuild read that
+the draft was not built from (`added`) and the reverse (`removed`).
+`draftChangedSinceRebuild` is `true` when the draft was edited after the rebuild
+started; the comparison is then against the draft as it is now.
+
+A rebuild that is not ready is refused with `409` and its `state` (`running`,
+`failed`, `superseded`, `applied` or `rejected`).
+
+In the app, **Review rebuild** lists the clauses grouped as edited by a person,
+removed, changed and added, says in words what would change, and offers **Use
+the rebuilt clause** or **Keep the current clause** for each one.
+
+### Applying a rebuild
+
+`POST .../generations/{generationJobGuid}/apply` takes the
+`expectedDraftRevision` and `expectedDraftFingerprint` from the comparison and
+`decisions` keyed by clause id, each `{"action": "accept_proposed"}` or
+`{"action": "keep_current"}`. A listed clause without a decision takes its
+default action. To leave an added clause out, keep the current state with
+`keep_current`; to keep a clause the rebuild removed, also use `keep_current`.
+
+<Example name="contract-analysis/apply-rebuild" />
+
+Applying writes one new draft revision:
+
+- An accepted clause is the rebuilt clause, under the current clause's id; it
+  and its line items count as built from guidelines again.
+- A kept clause keeps its text and its authorship. Its passages that cite a
+  guideline the rebuild did not read are dropped; a clause or line item left
+  without passages counts as written by hand.
+- A clause written entirely by hand, with no guideline passages, is never
+  proposed for removal and stays.
+- Deal facts follow the clauses. A fact is kept while any remaining clause or
+  risk factor refers to it, added when an accepted clause needs it, and removed
+  only when nothing refers to it and it was built from guidelines, not written by
+  hand. A removed fact appears in the comparison's `facts`; a system that states
+  facts by id when it checks a contract must stop sending a removed one.
+- The draft's guidelines become the ones the rebuild read. The name, description,
+  sides, scope and settings of the playbook do not change.
+
+The answer has the new `draftRevision` and `draftFingerprint`, the
+`appliedClauseIds`, `keptClauseIds` and `removedClauseIds`, `staleExpectations`
+(test expectations whose clause, red flag or deal fact is gone),
+`droppedPassages`, and `changed`. When the result is the draft as it is,
+nothing is written and `changed` is `false`.
+
+`rejectProposal: true` discards the rebuild without changing the draft. A
+decision for a clause the comparison does not list, or an action other than the
+two above, fails with `400` and code `invalid_rebuild_decision`, and nothing is
+written. When the draft changed after the comparison was read, the request fails
+with `409`: code `draft_revision_conflict` when the revision moved, or code
+`generation_apply_conflict` with `currentDraftRevision` when the content
+differs; read the comparison again. A rebuild that is not ready answers `409`
+with its `state`, so of two applies of the same rebuild the second is refused.
+
+### Tests and sign-off afterwards
+
+Applying a rebuild changes the draft like any other edit. Expectations follow a
+clause, red flag or fact that kept its id. An expectation whose clause, red flag
+or fact is gone is stale and blocks publishing until you edit or remove it. Run
+the scored trials again and sign them off before you publish. An open proposed
+test case whose clause is gone can only be declined.
 
 ## Model level
 

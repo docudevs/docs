@@ -436,7 +436,7 @@ docudevs cases get-document CASE_ID DOCUMENT_ID
 
 ### `cases delete-document`
 
-Remove a document from a case.
+Remove a document from a case. A checked contract that a contract check uses is refused with status `409`; remove the check first.
 
 ```bash
 docudevs cases delete-document CASE_ID DOCUMENT_ID
@@ -510,7 +510,7 @@ docudevs knowledge-base contract-analysis get CASE_ID --view draft
 
 ### `knowledge-base contract-analysis generate`
 
-Start the first build of clauses from the guideline documents of a playbook. A playbook that already has clauses is refused with status `400` (`REJECTED`); change such a playbook by exporting, editing and importing it.
+Start the first build of clauses from the guideline documents of a playbook, or rebuild a playbook that has clauses. A rebuild uses the draft's sides and scope, ignores the ones given and leaves the draft unchanged until it is applied with `generation-apply`. See [Rebuilding from guidelines](https://docs.docudevs.ai/docs/core/contract-analysis-playbooks#rebuilding-from-guidelines).
 
 ```bash
 docudevs knowledge-base contract-analysis generate CASE_ID --our-party "Example Supplier" --counterparty "Example Customer"
@@ -521,7 +521,7 @@ docudevs knowledge-base contract-analysis generate CASE_ID --our-party "Example 
 
 ### `knowledge-base contract-analysis generation-compare`
 
-Show the comparison for a build job. For a playbook in the clause format it is empty: the call answers `200` with `classification` `unchanged` and no `elements`. An unknown job ID returns `404`.
+Compare a ready rebuild with the current draft, clause by clause: each listed clause has its `clauseId`, `kind` (`added`, `changed`, `removed` or `edited_by_person`) and `defaultAction`. Unchanged clauses are not listed. A rebuild that is not ready returns `409` with its `state`, and an unknown job ID `404`.
 
 ```bash
 docudevs knowledge-base contract-analysis generation-compare CASE_ID GENERATION_JOB_GUID
@@ -529,13 +529,13 @@ docudevs knowledge-base contract-analysis generation-compare CASE_ID GENERATION_
 
 ### `knowledge-base contract-analysis generation-apply`
 
-Apply per-element decisions from a comparison. For a playbook in the clause format there is nothing to apply and the draft is not changed: any decision returns `409` (code `generation_apply_conflict`), and an empty decisions object returns `422` with the problem `UNKNOWN_FIELD` at `criteria`.
+Apply a rebuild to the draft as one new draft revision. The command reads the comparison first and sends its draft revision and fingerprint. A listed clause without a decision takes its default action, so an empty decisions object applies every default. A clause id the comparison does not list, or an action other than `accept_proposed` or `keep_current`, returns `400` with code `invalid_rebuild_decision`.
 
 ```bash
 docudevs knowledge-base contract-analysis generation-apply CASE_ID GENERATION_JOB_GUID --decisions decisions.json
 ```
 
-- `--decisions PATH`: JSON object mapping each changed lineage ID to an explicit action and optional reason (required)
+- `--decisions PATH`: JSON object mapping a clause id from the comparison to `{"action": "accept_proposed"}` or `{"action": "keep_current"}` (required)
 
 ### `knowledge-base contract-analysis update`
 
@@ -679,6 +679,47 @@ docudevs knowledge-base contract-analysis run-create KNOWLEDGE_BASE_ID \
 - `--package-members PATH`: JSON array of selected `{jobGuid, role}` documents (maximum 32)
 - `--expected-missing PATH`: JSON array of unavailable expected package documents
 - `--excluded-documents PATH`: JSON array of explicitly excluded package documents
+- `--client-reference TEXT`: Your own reference for the check (up to 200 characters)
+- `--metadata KEY=VALUE`: Run metadata; repeat for several entries (up to 20)
+- `--profile-revision INTEGER`: Pin a published playbook revision
+- `--stated-facts TEXT`: JSON object of deal facts by fact id, or `@file.json`
+
+### `knowledge-base contract-analysis run-list`
+
+List contract-analysis runs, newest first.
+
+```bash
+docudevs knowledge-base contract-analysis run-list --knowledge-base-id 42 --client-reference deal-17
+```
+
+- `--knowledge-base-id INTEGER`: Only runs of this playbook's case
+- `--status TEXT`: Only runs in this status, or in any of several statuses separated by commas (`ERROR,TIMEOUT`)
+- `--mode [published|draft_trial]`: Run mode (default: `published`)
+- `--from TEXT`: Only runs created at or after this ISO 8601 time
+- `--to TEXT`: Only runs created at or before this ISO 8601 time
+- `--client-reference TEXT`: Only runs created with this client reference
+- `--anchor-job-guid TEXT`: Only runs whose anchor document is this job
+- `--actor-id TEXT`: Only runs started by this actor: a user id, or `api-key:<id>`
+- `--page INTEGER`: Zero-based page (default: `0`)
+- `--size INTEGER`: Page size (default: `25`, at most `100`)
+
+### `knowledge-base contract-analysis unchecked-contracts`
+
+List the playbook's checked contracts that no check uses, oldest first.
+
+```bash
+docudevs knowledge-base contract-analysis unchecked-contracts KNOWLEDGE_BASE_ID
+```
+
+### `knowledge-base contract-analysis run-delete`
+
+Remove a run with its result, finding reviews and captured contract text.
+
+```bash
+docudevs knowledge-base contract-analysis run-delete RUN_ID
+```
+
+- `--remove-contract`: Also remove the checked contract documents no other run uses
 
 ### `knowledge-base contract-analysis run-get`
 
@@ -727,7 +768,7 @@ docudevs knowledge-base contract-analysis review RUN_ID CLAUSE_ID \
 
 ### `knowledge-base contract-analysis propose-test-case`
 
-Propose an unapproved suite expectation from one clause finding.
+Propose an unapproved suite expectation from one finding of a draft test run.
 
 ```bash
 docudevs knowledge-base contract-analysis propose-test-case CASE_ID \
@@ -745,6 +786,95 @@ docudevs knowledge-base contract-analysis propose-test-case CASE_ID \
 - `--expected-verdict [satisfactory|mixed|flagged|ai_unsure|not_found|does_not_apply]`: Required
 - `--expected-red-flag TEXT`: Optional red flag as `id=triggered` or `id=not_triggered` (repeatable)
 - `--notes TEXT`: Optional notes
+
+A contract check (a run with mode `published`) is refused with `USE_RUN_PROPOSAL`; use `run-propose` for a check.
+
+### `knowledge-base contract-analysis run-contract`
+
+List the documents a check captured, with their roles and stated facts.
+
+```bash
+docudevs knowledge-base contract-analysis run-contract RUN_ID
+```
+
+### `knowledge-base contract-analysis run-contract-text`
+
+Print the text of one captured document of a check exactly as the check read it.
+
+```bash
+docudevs knowledge-base contract-analysis run-contract-text RUN_ID JOB_GUID > contract.txt
+```
+
+### `knowledge-base contract-analysis run-playbook`
+
+Get the playbook revision a check used, as captured for the check.
+
+```bash
+docudevs knowledge-base contract-analysis run-playbook RUN_ID
+```
+
+### `knowledge-base contract-analysis run-propose`
+
+Propose one finding of a contract check as a test case for the playbook's authors.
+
+```bash
+docudevs knowledge-base contract-analysis run-propose RUN_ID \
+  --result-fingerprint sha256:... \
+  --clause-id notice \
+  --expected-verdict flagged \
+  --reason "Two days of notice is too short." \
+  --idempotency-key notice-proposal-1
+```
+
+- `--result-fingerprint`, `--clause-id`, `--reason`, `--idempotency-key`: All required
+- `--expected-verdict [satisfactory|mixed|flagged|ai_unsure|not_found|does_not_apply]`: Required
+- `--expected-red-flag TEXT`: Optional red flag as `id=triggered` or `id=not_triggered` (repeatable)
+
+### `knowledge-base contract-analysis run-proposals`
+
+List the test cases proposed from a check, newest first, with their outcomes.
+
+```bash
+docudevs knowledge-base contract-analysis run-proposals RUN_ID
+```
+
+### `knowledge-base contract-analysis run-proposal-withdraw`
+
+Withdraw an open proposal you made from a check.
+
+```bash
+docudevs knowledge-base contract-analysis run-proposal-withdraw RUN_ID PROPOSAL_ID
+```
+
+### `knowledge-base contract-analysis proposals`
+
+List the test cases proposed to a playbook, oldest first.
+
+```bash
+docudevs knowledge-base contract-analysis proposals CASE_ID --status open
+```
+
+- `--status [open|accepted|declined|withdrawn]`: Only proposals in this status
+
+### `knowledge-base contract-analysis proposal-accept`
+
+Accept a proposed test case; its expectation joins the test suite, not approved.
+
+```bash
+docudevs knowledge-base contract-analysis proposal-accept CASE_ID PROPOSAL_ID --expected-suite-revision 3
+```
+
+- `--expected-suite-revision INTEGER`: The test suite revision you read (required)
+
+### `knowledge-base contract-analysis proposal-decline`
+
+Decline a proposed test case with a reason the proposer can read.
+
+```bash
+docudevs knowledge-base contract-analysis proposal-decline CASE_ID PROPOSAL_ID --reason "Not a playbook rule."
+```
+
+- `--reason TEXT`: Required
 
 ## Operations Management
 

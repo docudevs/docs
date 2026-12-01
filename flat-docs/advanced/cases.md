@@ -500,6 +500,8 @@ System.out.println("Document deleted successfully");
 docudevs cases delete-document 123 doc-uuid-here
 ```
 
+A delete is refused with `409` in two cases. The first is a guideline document that the active published playbook was built from. The second is a checked contract that a contract check uses; its body is `{"code": "DOCUMENT_USED_BY_CHECK", "message": "This contract is used by a contract check. Remove the check first."}` (see [Checked contracts](../core/contract-analysis.md#checked-contracts)).
+
 ## Document Summaries
 
 When documents are uploaded to a case, DocuDevs automatically generates AI-powered summaries for each document. These summaries include a text overview, document type classification, key entities, and a section breakdown — useful for quick triage, compliance checks, and building evaluation workflows.
@@ -783,6 +785,8 @@ docudevs knowledge-base remove 42
 ```
 
 Demotion keeps the case, its documents, records and trees, and a contract-analysis profile with its revisions; promoting the case again with `profileType` `"contract-analysis"` restores that profile. The case is visible again only as its scope allows: a case created by a signed-in user is back to its creator alone, and an organization-wide case stays organization-wide. `GET /knowledge-bases/{caseId}` and the contract-analysis run routes answer `404` for it until it is promoted again.
+
+To find a demoted playbook, read the case: `GET /cases/{caseId}` and each row of `GET /cases` carry `profileType` `"contract-analysis"` when the case has a contract-analysis profile, whether or not it is a knowledge base at the moment, even when nothing was built or imported into it yet. With `isKnowledgeBase` `false` that marks an archived playbook that can be restored by promoting it again. For an ordinary case `profileType` is null or absent.
 
 ### What needs a knowledge base
 

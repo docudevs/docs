@@ -111,7 +111,7 @@ The import uploads each contract that is not yet in the case (matched by file na
 docudevs eval split CASE_ID --holdout 0.3 --seed 1
 ```
 
-Each test case becomes `tuning` or `holdout`. Every later run uses that split. A split creates a new suite revision, so earlier sign-offs go stale. Split again only after a new import, and never between the runs you compare. Cases added later have no set until the next split.
+Each test case becomes `tuning` or `holdout`. Every later run uses that split. A split creates a new suite revision but changes only each case's set, so earlier sign-offs stay current. Split again only after a new import, and never between the runs you compare. Cases added later have no set until the next split.
 
 A small suite can end with an empty holdout set. If `docudevs eval run CASE_ID --set holdout` fails with `EMPTY_SET`, stop the loop and tell the playbook owner. Do not count the holdout check as passed.
 
@@ -244,7 +244,7 @@ Publishing checks the latest run of every case that has a mandatory expectation,
    docudevs knowledge-base contract-analysis readiness CASE_ID
    ```
 
-   The output also gives `draftRevision` and `trialAttestationId`. Blockers such as `MANDATORY_CASES_INCOMPLETE` (a mandatory case has no current passing attested trial), `ATTESTATION_STALE` (an attestation no longer matches the draft or suite), `NO_CONFIRMED_EXAMPLES` and `SCENARIO_COVERAGE_MISSING` each need the step that fixes them. The contract-analysis playbooks guide lists the rest.
+   The output also gives `draftRevision` and `trialAttestationId`. Blockers such as `MANDATORY_CASES_INCOMPLETE` (a mandatory case has no current passing attested trial), `ATTESTATION_STALE` (an attestation no longer matches the draft, or its test case changed), `NO_CONFIRMED_EXAMPLES` and `SCENARIO_COVERAGE_MISSING` each need the step that fixes them. The contract-analysis playbooks guide lists the rest.
 6. **Compare with the last published draft.** On the full-set evaluation from item 1, run:
 
    ```bash

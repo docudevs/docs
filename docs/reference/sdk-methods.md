@@ -1261,7 +1261,7 @@ document = await client.get_case_document(123, "doc-uuid")
 
 ### delete_case_document
 
-Delete a document from a case.
+Delete a document from a case. A checked contract that a contract check uses is refused: the response has status code 409 and the code `DOCUMENT_USED_BY_CHECK`. Remove the check first.
 
 ```python
 await client.delete_case_document(123, "doc-uuid")
@@ -1425,7 +1425,7 @@ profile = await client.get_contract_analysis_profile(case_id, view="draft")
 
 ### get_contract_analysis_workflow
 
-Read where a case is in contract-analysis setup. `.parsed` has the `step` (`upload`, `build`, `review`, `test` or `publish`), `draftRevision`, `publishedRevision`, `ruleCount` (the number of clauses), `testCaseCount`, `readyToPublish` and `publishWarnings`. While a clause build runs or after it failed, `build` holds the `generationJobGuid`, its `status` and, on failure, an `error`. After a build has finished, `pendingRebuild` can appear with the counts of added, changed, removed and conflicting rules; for a playbook in the clause format all four are 0 and there is nothing to apply. A case without a profile reports the step `upload`. The method does not raise on an error status; check `status_code`.
+Read where a case is in contract-analysis setup. `.parsed` has the `step` (`upload`, `build`, `review`, `test` or `publish`), `draftRevision`, `publishedRevision`, `ruleCount` (the number of clauses), `testCaseCount`, `readyToPublish` and `publishWarnings`. While a clause build runs or after it failed, `build` holds the `generationJobGuid`, its `status` and, on failure, an `error`. When a rebuild from guidelines is ready to review, `pendingRebuild` holds its `generationJobGuid`, a `reviewStatus` (`RECONCILIATION_REQUIRED` when the draft was edited after the rebuild started, otherwise `PENDING`) and the `counts` of clauses the rebuild adds, changes and removes, with `conflicting` counting the clauses edited by a person that it would change. A case without a profile reports the step `upload`. The method does not raise on an error status; check `status_code`.
 
 ```python
 workflow = await client.get_contract_analysis_workflow(case_id)
@@ -1434,15 +1434,15 @@ print(workflow.parsed["step"])
 
 ### generate_contract_analysis_profile
 
-Start the first build of clauses from the guideline documents of a playbook. The response carries the job ID; when the job finishes the draft holds the generated clauses. A playbook that already has clauses is refused with status `400` (the body has `status` `REJECTED` and a `message`); change such a playbook by exporting it, editing it and importing it again.
+Start the first build of clauses from the guideline documents of a playbook, or rebuild a playbook that has clauses. The response carries the job ID. A first build needs both sides and writes the generated clauses into the draft when the job finishes. A rebuild uses the draft's sides and scope, ignores the ones given, leaves the draft unchanged and is reported as `pendingRebuild` on the profile; review it with `get_contract_analysis_generation_comparison` and apply it with `apply_contract_analysis_generation`. A rebuild while the guideline roles are not confirmed returns `409` with validation error code `SOURCE_AUTHORITY_UNCONFIRMED`. See [Rebuilding from guidelines](/docs/core/contract-analysis-playbooks#rebuilding-from-guidelines).
 
 ```python
-generation = await client.generate_contract_analysis_profile(case_id)
+generation = await client.generate_contract_analysis_profile(case_id, our_party="Example Supplier", counterparty="Example Customer")
 ```
 
 ### get_contract_analysis_generation_comparison
 
-Get the comparison for a build job. For a playbook in the clause format the comparison is empty: the call answers `200` with `classification` `unchanged` and no `elements`, because only the earlier rule-based format has elements to compare. An unknown job ID returns `404`. Use the draft revisions to see what a build changed.
+Compare a ready rebuild with the current draft, clause by clause. `elements` lists the clauses the rebuild adds, changes or removes and those edited by a person, each with `clauseId`, `kind` (`added`, `changed`, `removed` or `edited_by_person`), `defaultAction`, the `current` and `proposed` clause, `lostEdits`, `expectationCount` and `droppedPassages`; unchanged clauses are not listed. `facts` lists the deal facts that change and `guidelines` the guideline file names `added` and `removed`. The answer also carries the `currentDraftRevision` and `currentDraftFingerprint` that applying needs. A rebuild that is not ready returns `409` with its `state`, and an unknown job ID `404`.
 
 ```python
 comparison = await client.get_contract_analysis_generation_comparison(case_id, generation_job_guid)
@@ -1450,7 +1450,7 @@ comparison = await client.get_contract_analysis_generation_comparison(case_id, g
 
 ### apply_contract_analysis_generation
 
-Apply reviewed decisions from a comparison. For a playbook in the clause format there is nothing to apply and the draft is not changed: sending any decision returns `409` (code `generation_apply_conflict`), and sending none returns `422` with the problem `UNKNOWN_FIELD` at `criteria` in `validation.errors`. A stale `expected_draft_revision` returns `409`, and an unknown job ID `404`.
+Apply a rebuild to the draft as one new draft revision. `decisions` maps a clause id from the comparison to `{"action": "accept_proposed"}` or `{"action": "keep_current"}`; a listed clause without a decision takes its `defaultAction`, and an empty mapping applies every default. A decision for a clause the comparison does not list, or any other action, returns `400` with code `invalid_rebuild_decision` and writes nothing; decisions keyed by the lineage ids of the rule format are refused that way. The answer has the new `draftRevision`, `appliedClauseIds`, `keptClauseIds`, `removedClauseIds`, `staleExpectations` and `changed`, which is `false` when the rebuild matched the draft and nothing was written. A draft that changed since the comparison returns `409`; read the comparison again. An unknown job ID returns `404`.
 
 ```python
 async def apply_contract_analysis_generation(self, case_id, generation_job_guid, *, expected_draft_revision: int, expected_draft_fingerprint: str, decisions: Mapping[str, Mapping[str, Any]])
@@ -1614,14 +1614,44 @@ submission = await client.submit_operation_with_parameters(
 
 ### create_contract_analysis_run
 
-Create an immutable, multi-document contract-analysis run and return its run identity. `mode` is `"published"` (default) or `"draft_trial"`.
+Create an immutable, multi-document contract-analysis run and return its run identity. `mode` is `"published"` (default) or `"draft_trial"`. Optional `client_reference`, `metadata`, `profile_revision` and `stated_facts` describe the run, pin a published playbook revision and state deal facts; a field you leave out is not sent.
 
 ```python
 run = await client.create_contract_analysis_run(
     anchor_job_guid,
     knowledge_base_id=knowledge_base_id,
     idempotency_key="run-1",
+    client_reference="deal-17",
 )
+```
+
+### list_contract_analysis_runs
+
+List the contract-analysis runs you may read, newest first. The filters are optional: `knowledge_base_id`, `status` (one status, or several separated by commas such as `"ERROR,TIMEOUT"`), `mode` (`"published"` by default), `from_`, `to`, `client_reference`, `anchor_job_guid` and `actor_id` (a user id such as `"42"`, or `"api-key:7"` for an API key); `page` starts at 0 and `size` defaults to 25 (at most 100). The response body is `{runs, page, size, total}`.
+
+```python
+response = await client.list_contract_analysis_runs(
+    knowledge_base_id=knowledge_base_id,
+    client_reference="deal-17",
+)
+runs = response.parsed.get("runs", [])
+```
+
+### list_unchecked_contracts
+
+List the playbook's checked contracts that no contract-analysis run uses, oldest first. Runs of every mode count. A contract is listed 15 minutes after upload once its processing has finished, or 24 hours after upload while it is still processing. The response body is `{contracts}`; each entry has `documentId`, `filename`, `processingStatus` and `createdAt`. It raises when the playbook is not found or you may not change it.
+
+```python
+response = await client.list_unchecked_contracts(knowledge_base_id)
+contracts = (response.parsed or {}).get("contracts", [])
+```
+
+### delete_contract_analysis_run
+
+Remove a run with its result, its finding reviews and its captured contract text. With `remove_contract=True` it also removes the checked contract documents in the playbook's case that no other run uses. It raises when the run is still in progress.
+
+```python
+await client.delete_contract_analysis_run(run_id, remove_contract=True)
 ```
 
 ### get_contract_analysis_run
@@ -1664,10 +1694,109 @@ await client.put_contract_analysis_run_review(
 
 ### propose_contract_analysis_finding_test_case
 
-Add an unapproved finding expectation to a new test-suite revision, seeded from one immutable run finding.
+Add an unapproved clause expectation to a new test-suite revision, seeded from one finding of a draft test run. A contract check (a run with mode `published`) is refused with `400` `USE_RUN_PROPOSAL`, and `confirm_contract_analysis_findings` refuses it the same way; use `propose_contract_analysis_run_test_case` for a check.
 
 ```python
-async def propose_contract_analysis_finding_test_case(self, case_id: int, *, run_id: str, result_fingerprint: str, criterion_id: str, target_key: str, name: str, expected_assessment: str, reason: str, expected_suite_revision: int, idempotency_key: str, scenario_tags: list[str] | None = None)
+await client.propose_contract_analysis_finding_test_case(
+    case_id,
+    run_id=run_id,
+    result_fingerprint=fingerprint,
+    clause_id="hours",
+    name="Hours threshold",
+    expected_verdict="flagged",
+    reason="Reviewer correction",
+    expected_suite_revision=suite_revision,
+    idempotency_key="proposal-1",
+)
+```
+
+### get_contract_analysis_run_contract
+
+List the documents a check captured, the main document first. `.parsed` is `{documents, statedFacts}`; each document has `jobGuid`, `filename`, `role`, `textAvailable` and `outlineAvailable`. It raises when the run is not found or you may not read it.
+
+```python
+contract = (await client.get_contract_analysis_run_contract(run_id)).parsed
+```
+
+### get_contract_analysis_run_contract_text
+
+Return the text of one captured document as a `str`, exactly as the check read it; passage offsets in the result count characters of this text. It raises when the run, the document or its captured text is not found.
+
+```python
+text = await client.get_contract_analysis_run_contract_text(run_id, job_guid)
+```
+
+### get_contract_analysis_run_contract_outline
+
+Return the outline of one captured document: its chapters and where they start in the text.
+
+```python
+outline = (await client.get_contract_analysis_run_contract_outline(run_id, job_guid)).parsed
+```
+
+### get_contract_analysis_run_playbook
+
+Return the playbook revision a check used, in the shape of the playbook export, also after a newer revision is published.
+
+```python
+playbook = (await client.get_contract_analysis_run_playbook(run_id)).parsed
+```
+
+### propose_contract_analysis_run_test_case
+
+Propose one finding of a contract check as a test case for the playbook's authors. Nothing changes in the playbook until an author accepts. A finding has at most one open proposal; a second one raises with `409` `PROPOSAL_EXISTS`. `expected_red_flags` maps red flag ids to `triggered` or `not_triggered`.
+
+```python
+proposal = await client.propose_contract_analysis_run_test_case(
+    run_id,
+    result_fingerprint=fingerprint,
+    clause_id="notice",
+    expected_verdict="flagged",
+    reason="Two days of notice is too short.",
+    idempotency_key="notice-proposal-1",
+)
+```
+
+### list_contract_analysis_run_proposals
+
+List the proposals made from a check, newest first, with their status and outcome.
+
+```python
+proposals = (await client.list_contract_analysis_run_proposals(run_id)).parsed
+```
+
+### withdraw_contract_analysis_run_proposal
+
+Withdraw an open proposal you made. It raises with `409` `PROPOSAL_DECIDED` when the proposal was already decided.
+
+```python
+await client.withdraw_contract_analysis_run_proposal(run_id, proposal_id)
+```
+
+### list_contract_analysis_test_case_proposals
+
+List a playbook's proposals, oldest first; `status` (`open`, `accepted`, `declined` or `withdrawn`) lists one status only. Needs the right to change the playbook.
+
+```python
+open_proposals = (await client.list_contract_analysis_test_case_proposals(case_id, status="open")).parsed
+```
+
+### accept_contract_analysis_test_case_proposal
+
+Accept a proposal: its expectation joins the test suite, not approved, and the contract's checked documents in the playbook's case become kept test contracts. Pass the suite revision you read. `.parsed` is `{proposal, suite}`. On a stale revision, a removed contract (`PROPOSAL_CONTRACT_MISSING`) or a clause gone from the draft (`UNKNOWN_CLAUSE`) it raises with `409` and the proposal stays open.
+
+```python
+accepted = await client.accept_contract_analysis_test_case_proposal(
+    case_id, proposal_id, expected_suite_revision=suite_revision
+)
+```
+
+### decline_contract_analysis_test_case_proposal
+
+Decline a proposal with a reason the proposer can read.
+
+```python
+await client.decline_contract_analysis_test_case_proposal(case_id, proposal_id, reason="Not a playbook rule.")
 ```
 
 ## Document Compare

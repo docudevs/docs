@@ -1102,7 +1102,13 @@ paths:
         required: true
       responses:
         "409":
-          description: A records case does not accept documents; import records instead
+          description: A records case does not accept documents; import records instead.
+            Document upload conflicts with an active review run. The case already
+            holds the maximum number of documents (code CASE_DOCUMENT_LIMIT).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaseDocumentLimitResponse"
         "503":
           description: Document upload admission is unavailable
         "201":
@@ -1148,8 +1154,20 @@ paths:
         schema:
           type: string
       responses:
-        "200":
-          description: deleteCaseDocument 200 response
+        "204":
+          description: Document deleted
+        "404":
+          description: "Case or document not found, or the caller may not change the\
+            \ case"
+        "409":
+          description: The document is referenced by the active published contract-analysis
+            profile. The document is a checked contract that a contract check uses
+            as its anchor or among its contract documents (code DOCUMENT_USED_BY_CHECK);
+            remove the check first.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaseDocumentConflictResponse"
     patch:
       tags:
       - cases
@@ -2878,6 +2896,100 @@ paths:
         "200":
           description: deleteLookupFile 200 response
   /contract-analysis/runs:
+    get:
+      tags:
+      - contract-analysis-runs
+      operationId: listContractAnalysisRuns
+      parameters:
+      - name: knowledgeBaseId
+        in: query
+        explode: false
+        schema:
+          type:
+          - integer
+          - "null"
+          format: int64
+      - name: status
+        in: query
+        description: "Live status to match, case-insensitively. Several statuses may\
+          \ be given separated by commas (for example ERROR,TIMEOUT); a run matches\
+          \ any of them. Blank entries are ignored; at most 10 statuses."
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
+      - name: mode
+        in: query
+        explode: false
+        schema:
+          type: string
+          default: published
+      - name: from
+        in: query
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
+          format: date-time
+      - name: to
+        in: query
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
+          format: date-time
+      - name: clientReference
+        in: query
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
+      - name: anchorJobGuid
+        in: query
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
+      - name: actorId
+        in: query
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
+      - name: page
+        in: query
+        explode: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        explode: false
+        schema:
+          type: integer
+          format: int32
+          default: 25
+      responses:
+        "200":
+          description: "Runs the caller may read, newest first"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunListResponse"
+        "400":
+          description: "Unsupported mode, from is later than to, or status names more\
+            \ than 10 statuses"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
     post:
       tags:
       - contract-analysis-runs
@@ -2922,6 +3034,251 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ContractAnalysisRunStatusResponse"
+    delete:
+      tags:
+      - contract-analysis-runs
+      operationId: deleteContractAnalysisRun
+      parameters:
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: removeContract
+        in: query
+        explode: false
+        schema:
+          type: boolean
+          default: false
+      responses:
+        "204":
+          description: "Run, its result and its finding reviews removed"
+        "400":
+          description: A draft test run is removed with its trial
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
+        "404":
+          description: "Run not found, or the caller may not change its playbook"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
+        "409":
+          description: The run is still in progress
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
+  /contract-analysis/runs/{runId}/contract:
+    get:
+      tags:
+      - contract-analysis-runs
+      description: "Lists the documents a run captured, the main document first, with\
+        \ the deal facts stated for the run."
+      operationId: getContractAnalysisRunContract
+      parameters:
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Captured documents and stated facts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunContractResponse"
+        "404":
+          description: "Run not found, or the caller may not read it"
+  /contract-analysis/runs/{runId}/contract/{jobGuid}/outline:
+    get:
+      tags:
+      - contract-analysis-runs
+      description: Returns the outline of one captured document as the run read it.
+      operationId: getContractAnalysisRunContractOutline
+      parameters:
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: jobGuid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Captured document outline
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "404":
+          description: "Run, document or captured outline not found, or the caller\
+            \ may not read the run"
+  /contract-analysis/runs/{runId}/contract/{jobGuid}/text:
+    get:
+      tags:
+      - contract-analysis-runs
+      description: Returns the text of one captured document exactly as the run read
+        it. Passage offsets in the run result index into this text.
+      operationId: getContractAnalysisRunContractText
+      parameters:
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: jobGuid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Captured document text
+          content:
+            text/plain:
+              schema:
+                type: string
+        "404":
+          description: "Run, document or captured text not found, or the caller may\
+            \ not read the run"
+  /contract-analysis/runs/{runId}/playbook:
+    get:
+      tags:
+      - contract-analysis-runs
+      description: "Returns the playbook revision the run used, in the shape of the\
+        \ playbook export."
+      operationId: getContractAnalysisRunPlaybook
+      parameters:
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Playbook as captured for the run
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "404":
+          description: "Run or its captured playbook not found, or the caller may\
+            \ not read the run"
+  /contract-analysis/runs/{runId}/proposals:
+    get:
+      tags:
+      - contract-analysis-reviews
+      description: "Lists the test cases proposed from a check, newest first, in every\
+        \ status."
+      operationId: listContractAnalysisRunProposals
+      parameters:
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Proposals of the check
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TestCaseProposalResponse"
+                types:
+                - array
+        "404":
+          description: "Run not found, or the caller may not read it"
+    post:
+      tags:
+      - contract-analysis-reviews
+      description: Proposes a test case for the playbook from one finding of a completed
+        contract check. The playbook's authors accept or decline it; proposing does
+        not change the playbook or its test suite.
+      operationId: proposeContractAnalysisRunTestCase
+      parameters:
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTestCaseProposalRequest"
+        required: true
+      responses:
+        "201":
+          description: "Proposal recorded, status open"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestCaseProposalResponse"
+        "400":
+          description: "Not a contract check (NOT_A_CONTRACT_CHECK), unsupported verdict\
+            \ (INVALID_VERDICT), red flag not on the clause (UNKNOWN_RED_FLAG), unsupported\
+            \ red flag outcome, or a missing or too long reason"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
+        "404":
+          description: "Run not found, or the caller may not read it"
+        "409":
+          description: "The run has no completed result, the result fingerprint is\
+            \ stale, the finding already has an open proposal (PROPOSAL_EXISTS), or\
+            \ the idempotency key was used for a different proposal"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
+        "422":
+          description: The clause is not in the run result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
+  /contract-analysis/runs/{runId}/proposals/{proposalId}:
+    delete:
+      tags:
+      - contract-analysis-reviews
+      description: Withdraws an open proposal. Only the person or API key that proposed
+        it may withdraw it.
+      operationId: withdrawContractAnalysisRunProposal
+      parameters:
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: proposalId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: Proposal withdrawn
+        "404":
+          description: "Run or proposal not found, or the caller did not make the\
+            \ proposal"
+        "409":
+          description: "The proposal was already accepted, declined or withdrawn (PROPOSAL_DECIDED)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
   /contract-analysis/runs/{runId}/result:
     get:
       tags:
@@ -2965,7 +3322,9 @@ paths:
       tags:
       - contract-analysis-reviews
       description: Records a review of one clause finding. clauseId is the clause
-        id from the run result.
+        id from the run result. A contract check (mode published) may be reviewed
+        by anyone who may read it; a draft test run needs the right to change the
+        playbook.
       operationId: putContractAnalysisRunReview
       parameters:
       - name: runId
@@ -2991,6 +3350,36 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ContractAnalysisReviewResponse"
+  /contract-analysis/unchecked-contracts:
+    get:
+      tags:
+      - contract-analysis-runs
+      description: "Lists the playbook's checked contracts that no contract-analysis\
+        \ run of the organization uses, in any mode, oldest first. A contract whose\
+        \ processing finished is listed 15 minutes after upload; one still pending\
+        \ or processing is listed 24 hours after upload."
+      operationId: listUncheckedContracts
+      parameters:
+      - name: knowledgeBaseId
+        in: query
+        required: true
+        explode: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: "Checked contracts with no check, oldest first"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UncheckedContractListResponse"
+        "404":
+          description: "Playbook not found, or the caller may not change it"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
   /document/acroform-metadata:
     post:
       tags:
@@ -5412,13 +5801,26 @@ paths:
         required: true
       responses:
         "200":
-          description: Profile generation operation
+          description: "Profile generation operation. On a playbook without clauses\
+            \ this is the first build, which writes the draft when it finishes. On\
+            \ a playbook with clauses it is a rebuild from guidelines: it reads all\
+            \ current guidelines, uses the draft's perspective and scope, leaves the\
+            \ draft and the published revision unchanged, and produces a proposal\
+            \ reported as pendingRebuild on the profile. A rebuild that is already\
+            \ running is returned instead of starting another; a ready rebuild that\
+            \ was not applied is replaced."
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/SubmitOperationResponse"
         "400":
-          description: Profile generation request rejected
+          description: "Profile generation request refused, with status REJECTED and\
+            \ the reason in message, for example \"A first build needs both parties:\
+            \ ourParty and counterparty.\" when a first build has no perspective"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmitOperationResponse"
         "404":
           description: Profile capability is disabled or profile is absent
           content:
@@ -5426,8 +5828,15 @@ paths:
               schema:
                 $ref: "#/components/schemas/ProfileCapabilityUnavailableResponse"
         "409":
-          description: Candidate job is linked to a review or is not a pristine profile
-            compilation job
+          description: "A rebuild was requested while the guideline roles are not\
+            \ confirmed for the current guidelines: this body, with validation error\
+            \ code SOURCE_AUTHORITY_UNCONFIRMED. A candidate job that is linked to\
+            \ a review or is not a pristine profile compilation job is refused with\
+            \ a standard error body whose message says why."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileValidationErrorResponse"
         "503":
           description: Timed out while acquiring the candidate job admission lock
   /knowledge-bases/{caseId}/profiles/contract-analysis/generations/{generationJobGuid}/apply:
@@ -5451,27 +5860,49 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ProfileProposalApplyRequest"
+              $ref: "#/components/schemas/RebuildApplyRequest"
         required: true
       responses:
         "200":
-          description: Applied reviewed profile generation
+          description: "The rebuild was applied to the draft as one new draft revision,\
+            \ or discarded when rejectProposal is true. changed is false when nothing\
+            \ was written: the rebuild was discarded, or it matched the draft in meaning."
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProfileProposalApplyResponse"
+                $ref: "#/components/schemas/RebuildApplyResponse"
+        "400":
+          description: "code invalid_rebuild_decision: a decision names a clause the\
+            \ comparison does not list, or an action other than accept_proposed or\
+            \ keep_current; nothing was written. Also returned without a body when\
+            \ generationJobGuid in the body differs from the path."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileValidationErrorResponse"
         "401":
           description: An authenticated user or organization API key is required
         "404":
           description: Generation proposal or case is absent
         "409":
-          description: Draft changed or proposal conflicts remain unresolved
+          description: "Nothing was written. code generation_apply_conflict with state\
+            \ when the rebuild is not ready (running, failed, superseded, applied\
+            \ or rejected) or is a first build; code generation_apply_conflict with\
+            \ currentDraftRevision when the draft has other content than the review\
+            \ was made against. When expectedDraftRevision is not the current draft\
+            \ revision the body is a ProfileRevisionConflictResponse instead: code\
+            \ draft_revision_conflict with expectedRevision and actualRevision."
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProfileGenerationApplyConflictResponse"
         "422":
-          description: Applied profile does not pass structural validation
+          description: The applied playbook does not pass validation; nothing was
+            written
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileValidationErrorResponse"
   /knowledge-bases/{caseId}/profiles/contract-analysis/generations/{generationJobGuid}/comparison:
     get:
       tags:
@@ -5491,13 +5922,20 @@ paths:
           type: string
       responses:
         "200":
-          description: Three-way regeneration comparison
+          description: "The rebuild compared with the current draft, clause by clause"
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProfileGenerationComparisonResponse"
+                $ref: "#/components/schemas/RebuildComparisonResponse"
         "404":
           description: Generation proposal or case is absent
+        "409":
+          description: "The build is not a rebuild, or the rebuild is not ready for\
+            \ review; state says which"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileGenerationApplyConflictResponse"
   /knowledge-bases/{caseId}/profiles/contract-analysis/import:
     post:
       tags:
@@ -5591,7 +6029,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ProfileRevisionConflictResponse"
         "422":
-          description: Profile validation or source-authority failure
+          description: "Profile validation, readiness or source-authority failure.\
+            \ Validation error code SOURCE_SET_MISMATCH: \"The clauses were built\
+            \ from other guidelines than the playbook has now. Rebuild from guidelines,\
+            \ or remove or exclude the guidelines that changed.\" Validation error\
+            \ code SOURCE_AUTHORITY_UNCONFIRMED: \"Confirm the guideline roles before\
+            \ publishing.\""
           content:
             application/json:
               schema:
@@ -5791,6 +6234,56 @@ paths:
               schema:
                 $ref: "#/components/schemas/ConfirmFindingsResponse"
   /knowledge-bases/{caseId}/profiles/contract-analysis/test-suite/proposals:
+    get:
+      tags:
+      - contract-analysis-trials
+      description: "Lists the test cases proposed from contract checks of this playbook,\
+        \ oldest first."
+      operationId: listContractAnalysisTestCaseProposals
+      parameters:
+      - name: caseId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: status
+        in: query
+        description: Only proposals in this status.
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
+          enum:
+          - open
+          - accepted
+          - declined
+          - withdrawn
+          allowableValues:
+          - open
+          - accepted
+          - declined
+          - withdrawn
+      responses:
+        "200":
+          description: Proposals of the playbook
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TestCaseProposalResponse"
+                types:
+                - array
+        "400":
+          description: "status is not open, accepted, declined or withdrawn"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
+        "404":
+          description: "Playbook not found, or the caller may not change it"
     post:
       tags:
       - contract-analysis-trials
@@ -5815,6 +6308,99 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProposeFindingTestCaseResponse"
+  /knowledge-bases/{caseId}/profiles/contract-analysis/test-suite/proposals/{proposalId}/accept:
+    post:
+      tags:
+      - contract-analysis-trials
+      description: "Accepts a proposal: adds its expectation, not approved, to a test\
+        \ case named after the contract (or to the case that already holds the same\
+        \ documents) and keeps the contract's checked documents in the playbook's\
+        \ case as test contracts, in one transaction."
+      operationId: acceptContractAnalysisTestCaseProposal
+      parameters:
+      - name: caseId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: proposalId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptTestCaseProposalRequest"
+        required: true
+      responses:
+        "200":
+          description: Proposal accepted and the new test suite revision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcceptTestCaseProposalResponse"
+        "404":
+          description: "Playbook or proposal not found, or the caller may not change\
+            \ the playbook"
+        "409":
+          description: "The suite revision is stale (the body carries the current\
+            \ revision), a document of the contract was removed (PROPOSAL_CONTRACT_MISSING),\
+            \ the clause is no longer in the draft playbook (UNKNOWN_CLAUSE), or the\
+            \ proposal was already decided (PROPOSAL_DECIDED). Nothing is changed."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
+  /knowledge-bases/{caseId}/profiles/contract-analysis/test-suite/proposals/{proposalId}/decline:
+    post:
+      tags:
+      - contract-analysis-trials
+      description: Declines a proposal with a reason. Changes neither the test suite
+        nor the contract's documents.
+      operationId: declineContractAnalysisTestCaseProposal
+      parameters:
+      - name: caseId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: proposalId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeclineTestCaseProposalRequest"
+        required: true
+      responses:
+        "200":
+          description: Proposal declined
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestCaseProposalResponse"
+        "400":
+          description: The reason is missing or too long
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
+        "404":
+          description: "Playbook or proposal not found, or the caller may not change\
+            \ the playbook"
+        "409":
+          description: The proposal was already decided (PROPOSAL_DECIDED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
   /knowledge-bases/{caseId}/profiles/contract-analysis/test-suite/split:
     post:
       tags:
@@ -7496,7 +8082,9 @@ paths:
           - "null"
       responses:
         "200":
-          description: Server-sent agent session events
+          description: "Server-sent agent session events. An agent.turn.needs_input\
+            \ event includes turnId, status, and questionId. An agent.workspace.state_changed\
+            \ event includes turnId, status, and workspaceRuntime."
           content:
             text/event-stream:
               schema:
@@ -7641,6 +8229,8 @@ paths:
     post:
       tags:
       - agent-sessions
+      description: Send a message or answer the pending document workspace question
+        with inReplyToQuestionId.
       operationId: submitAgentSessionMessage
       parameters:
       - name: sessionId
@@ -7663,8 +8253,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/AcceptedAgentTurn"
         "409":
-          description: Turn already active or client message ID reused with a different
-            message
+          description: "Turn already active, client message ID reused with a different\
+            \ message, or reply does not match the pending question"
         "503":
           description: Session runner unavailable
   /v1/agent/sessions/{sessionId}/turns:
@@ -7761,6 +8351,22 @@ paths:
                 $ref: "#/components/schemas/AcceptedAgentTurn"
 components:
   schemas:
+    AcceptTestCaseProposalRequest:
+      properties:
+        expectedSuiteRevision:
+          type: integer
+          format: int64
+      required:
+      - expectedSuiteRevision
+    AcceptTestCaseProposalResponse:
+      properties:
+        proposal:
+          $ref: "#/components/schemas/TestCaseProposalResponse"
+        suite:
+          $ref: "#/components/schemas/ProfileTestSuiteResponse"
+      required:
+      - proposal
+      - suite
     AcceptedAgentTurn:
       properties:
         turnId:
@@ -8186,6 +8792,28 @@ components:
           format: uuid
       required:
       - sessions
+    AgentSessionQuestion:
+      description: The document workspace question awaiting an answer.
+      properties:
+        questionId:
+          type: string
+          format: uuid
+        turnId:
+          type: string
+          format: uuid
+        text:
+          type: string
+        draftExpiresAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+          description: "Retention deadline for the temporary workspace draft, when\
+            \ the runner saved a checkpoint."
+      required:
+      - questionId
+      - text
+      - turnId
     AgentSessionView:
       properties:
         sessionId:
@@ -8217,6 +8845,21 @@ components:
             $ref: "#/components/schemas/AgentTurnView"
         links:
           $ref: "#/components/schemas/AgentSessionLinks"
+        pendingQuestion:
+          type:
+          - "null"
+          - object
+          allOf:
+          - $ref: "#/components/schemas/AgentSessionQuestion"
+          description: The document workspace question awaiting an answer.
+        workspaceRuntime:
+          type:
+          - "null"
+          - object
+          allOf:
+          - $ref: "#/components/schemas/WorkspaceRuntimeView"
+          description: The interactive workspace's last confirmed retained runtime
+            state.
       required:
       - capabilities
       - eventCursor
@@ -8273,6 +8916,8 @@ components:
           format: uuid
         status:
           type: string
+          description: Document workspace turns enter NEEDS_INPUT when they ask a
+            question.
         userText:
           type: string
         assistantText:
@@ -8396,6 +9041,14 @@ components:
           - string
           - "null"
           format: date-time
+        profileType:
+          type:
+          - string
+          - "null"
+          description: "contract-analysis when the case has a contract-analysis playbook\
+            \ profile, whether or not it is currently a knowledge base, so an archived\
+            \ playbook can be told from an ordinary case. Reported by GET /cases and\
+            \ GET /cases/{caseId}; null otherwise."
       required:
       - isKnowledgeBase
       - name
@@ -8462,6 +9115,24 @@ components:
       - filename
       - organizationId
       - processingStatus
+    CaseDocumentConflictResponse:
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+      required:
+      - code
+      - message
+    CaseDocumentLimitResponse:
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+      required:
+      - code
+      - message
     CaseEmbeddingStatusDto:
       properties:
         caseId:
@@ -9627,6 +10298,48 @@ components:
       - reviewRevision
       - runId
       - timestamp
+    ContractAnalysisRunContractDocument:
+      properties:
+        jobGuid:
+          type: string
+        filename:
+          type: string
+        role:
+          type: string
+        textAvailable:
+          type: boolean
+        outlineAvailable:
+          type: boolean
+      required:
+      - filename
+      - jobGuid
+      - outlineAvailable
+      - role
+      - textAvailable
+    ContractAnalysisRunContractResponse:
+      properties:
+        documents:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContractAnalysisRunContractDocument"
+        statedFacts:
+          type:
+          - object
+          - "null"
+          additionalProperties: true
+          description: "Deal facts stated for the run, keyed by the playbook fact\
+            \ id."
+      required:
+      - documents
+    ContractAnalysisRunDocument:
+      properties:
+        jobGuid:
+          type: string
+        filename:
+          type: string
+      required:
+      - filename
+      - jobGuid
     ContractAnalysisRunErrorResponse:
       properties:
         message:
@@ -9639,9 +10352,18 @@ components:
             \ configuration must be revalidated. EMPTY_SET: an evaluation selected\
             \ no test cases. TRIAL_RUNNING: a selected test case still has a trial\
             \ in progress. REASON_TOO_LONG: a draft save gave a reason longer than\
-            \ 500 characters. The other codes reject a test-suite expectation that\
-            \ names a clause or red flag the playbook does not contain or uses an\
-            \ unsupported verdict, red flag outcome, or importance."
+            \ 500 characters. UNKNOWN_FACT: a stated fact names a fact the playbook\
+            \ does not have. INVALID_FACT_VALUE: a stated fact value is null or does\
+            \ not fit the fact's value type or choices. USE_RUN_PROPOSAL: feedback\
+            \ on a contract check cannot be written to the test suite directly; it\
+            \ is sent as a proposed test case. NOT_A_CONTRACT_CHECK: a test case can\
+            \ be proposed only from a contract check, not from a draft test run. PROPOSAL_EXISTS:\
+            \ the finding already has an open proposal. PROPOSAL_DECIDED: the proposal\
+            \ was already accepted, declined or withdrawn. PROPOSAL_CONTRACT_MISSING:\
+            \ a document of the proposal's contract was removed. The other codes reject\
+            \ a test-suite expectation that names a clause or red flag the playbook\
+            \ does not contain or uses an unsupported verdict, red flag outcome, or\
+            \ importance."
           enum:
           - revalidation_required
           - UNKNOWN_CLAUSE
@@ -9653,6 +10375,13 @@ components:
           - EMPTY_SET
           - TRIAL_RUNNING
           - REASON_TOO_LONG
+          - UNKNOWN_FACT
+          - INVALID_FACT_VALUE
+          - USE_RUN_PROPOSAL
+          - NOT_A_CONTRACT_CHECK
+          - PROPOSAL_EXISTS
+          - PROPOSAL_DECIDED
+          - PROPOSAL_CONTRACT_MISSING
           allowableValues:
           - revalidation_required
           - UNKNOWN_CLAUSE
@@ -9664,8 +10393,35 @@ components:
           - EMPTY_SET
           - TRIAL_RUNNING
           - REASON_TOO_LONG
+          - UNKNOWN_FACT
+          - INVALID_FACT_VALUE
+          - USE_RUN_PROPOSAL
+          - NOT_A_CONTRACT_CHECK
+          - PROPOSAL_EXISTS
+          - PROPOSAL_DECIDED
+          - PROPOSAL_CONTRACT_MISSING
       required:
       - message
+    ContractAnalysisRunListResponse:
+      properties:
+        runs:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContractAnalysisRunStatusResponse"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+      required:
+      - page
+      - runs
+      - size
+      - total
     ContractAnalysisRunRequest:
       properties:
         anchorJobGuid:
@@ -9723,6 +10479,28 @@ components:
           type:
           - string
           - "null"
+        clientReference:
+          type:
+          - string
+          - "null"
+        metadata:
+          type:
+          - "null"
+          - object
+          additionalProperties:
+            type: string
+        profileRevision:
+          type:
+          - integer
+          - "null"
+          format: int64
+        statedFacts:
+          type:
+          - object
+          - "null"
+          additionalProperties: true
+          description: "Deal facts stated for this run, keyed by the playbook fact\
+            \ id. A stated fact wins over the value read from the contract."
       required:
       - anchorJobGuid
       - context
@@ -9796,12 +10574,83 @@ components:
           - integer
           - "null"
           format: int64
+        profileRevision:
+          type:
+          - integer
+          - "null"
+          format: int64
+        clientReference:
+          type:
+          - string
+          - "null"
+        metadata:
+          type:
+          - "null"
+          - object
+          additionalProperties:
+            type: string
+        contractDocuments:
+          type:
+          - array
+          - "null"
+          items:
+            $ref: "#/components/schemas/ContractAnalysisRunDocument"
+        actorId:
+          type:
+          - string
+          - "null"
+        createdAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        summary:
+          type:
+          - "null"
+          - object
+          allOf:
+          - $ref: "#/components/schemas/ContractAnalysisRunSummary"
+        reviewedFindings:
+          type:
+          - integer
+          - "null"
+          format: int32
       required:
       - mode
       - operationJobGuid
       - resultAvailable
       - runId
       - status
+    ContractAnalysisRunSummary:
+      properties:
+        satisfactory:
+          type: integer
+          format: int32
+        mixed:
+          type: integer
+          format: int32
+        flagged:
+          type: integer
+          format: int32
+        aiUnsure:
+          type: integer
+          format: int32
+        notFound:
+          type: integer
+          format: int32
+        doesNotApply:
+          type: integer
+          format: int32
+        needsAttention:
+          type: boolean
+      required:
+      - aiUnsure
+      - doesNotApply
+      - flagged
+      - mixed
+      - needsAttention
+      - notFound
+      - satisfactory
     ContractAnalysisWorkflowResponse:
       description: "Where a case is in the contract-analysis setup, so clients render\
         \ one state instead of combining several."
@@ -10099,6 +10948,43 @@ components:
       - resultMode
       - slug
       - title
+    CreateTestCaseProposalRequest:
+      properties:
+        resultFingerprint:
+          type: string
+        clauseId:
+          type: string
+        expectedVerdict:
+          type: string
+          enum:
+          - satisfactory
+          - mixed
+          - flagged
+          - ai_unsure
+          - not_found
+          - does_not_apply
+          allowableValues:
+          - satisfactory
+          - mixed
+          - flagged
+          - ai_unsure
+          - not_found
+          - does_not_apply
+        expectedRedFlags:
+          additionalProperties:
+            type: string
+          description: "Expected outcome per red flag id of the clause: triggered\
+            \ or not_triggered."
+        reason:
+          type: string
+        idempotencyKey:
+          type: string
+      required:
+      - clauseId
+      - expectedVerdict
+      - idempotencyKey
+      - reason
+      - resultFingerprint
     DatasetClassifyDefaults:
       properties:
         targetDepth:
@@ -10195,6 +11081,12 @@ components:
       - caseId
       - datasetType
       - mappingVersion
+    DeclineTestCaseProposalRequest:
+      properties:
+        reason:
+          type: string
+      required:
+      - reason
     DependencyInfo:
       properties:
         guid:
@@ -11529,15 +12421,21 @@ components:
     GenerateContractAnalysisProfileRequest:
       properties:
         perspective:
-          $ref: "#/components/schemas/PlaybookPerspective"
+          type:
+          - "null"
+          - object
+          allOf:
+          - $ref: "#/components/schemas/PlaybookPerspective"
+          description: Whose interests the playbook protects. Required for a first
+            build. A rebuild uses the draft's perspective and ignores this.
         scope:
           type:
           - "null"
           - object
           allOf:
           - $ref: "#/components/schemas/PlaybookScope"
-      required:
-      - perspective
+          description: What the clauses apply to. A rebuild uses the draft's scope
+            and ignores this.
     GenerativeTaskRequest:
       properties:
         prompt:
@@ -11695,8 +12593,33 @@ components:
           type:
           - string
           - "null"
+        guidelinesChangedSinceBuild:
+          type: boolean
+          description: "True when the guidelines the draft's clauses were built from\
+            \ differ from the playbook's current guidelines, ignoring excluded guidelines.\
+            \ The draft can still be saved; it cannot be published until it is rebuilt\
+            \ or the changed guidelines are removed or excluded."
+        guidelineChanges:
+          type:
+          - "null"
+          - object
+          allOf:
+          - $ref: "#/components/schemas/ProfileGuidelineChanges"
+          description: "The guidelines added and removed since the draft's clauses\
+            \ were built, by file name. Absent when guidelinesChangedSinceBuild is\
+            \ false."
+        pendingRebuild:
+          type:
+          - "null"
+          - object
+          allOf:
+          - $ref: "#/components/schemas/ProfilePendingRebuild"
+          description: "The latest rebuild from guidelines while it runs, when it\
+            \ is ready to review, or when it failed and no later build exists. Absent\
+            \ after a first build and once a rebuild is applied, rejected or replaced."
       required:
       - draftRevision
+      - guidelinesChangedSinceBuild
       - publishedRevision
       - status
       - uncompiledSourceDocumentIds
@@ -13271,19 +14194,21 @@ components:
       - nodes
       - warnings
     PlaybookPerspective:
+      description: Whose interests the playbook protects. Required for a first build.
+        A rebuild uses the draft's perspective and ignores this.
       properties:
         ourParty:
           type: string
           maxLength: 8192
-          minLength: 1
         counterparty:
           type: string
           maxLength: 8192
-          minLength: 1
       required:
       - counterparty
       - ourParty
     PlaybookScope:
+      description: What the clauses apply to. A rebuild uses the draft's scope and
+        ignores this.
       properties:
         contractTypes:
           type: array
@@ -14002,40 +14927,22 @@ components:
           type: string
         message:
           type: string
+        state:
+          type:
+          - string
+          - "null"
+          description: "The rebuild's state when it is not ready: running, failed,\
+            \ superseded, applied or rejected."
+        currentDraftRevision:
+          type:
+          - integer
+          - "null"
+          format: int64
+          description: The current draft revision when the draft changed while the
+            rebuild was being reviewed.
       required:
       - code
       - message
-    ProfileGenerationComparisonResponse:
-      properties:
-        generationJobGuid:
-          type: string
-        baseDraftRevision:
-          type: integer
-          format: int64
-        currentDraftRevision:
-          type: integer
-          format: int64
-        currentDraftFingerprint:
-          type: string
-        classification:
-          type: string
-        elements:
-          type: array
-          items:
-            additionalProperties: {}
-        contractModelChanges:
-          type:
-          - array
-          - "null"
-          items:
-            additionalProperties: {}
-      required:
-      - baseDraftRevision
-      - classification
-      - currentDraftFingerprint
-      - currentDraftRevision
-      - elements
-      - generationJobGuid
     ProfileGenerationReviewSummary:
       properties:
         generationJobGuid:
@@ -14059,82 +14966,54 @@ components:
       - generationJobGuid
       - reviewStatus
       - status
-    ProfileProposalApplyRequest:
+    ProfileGuidelineChanges:
+      description: "The guidelines added and removed since the draft's clauses were\
+        \ built, by file name. Absent when guidelinesChangedSinceBuild is false."
+      properties:
+        added:
+          type: array
+          description: File names of current guidelines that the draft's clauses were
+            not built from.
+          items:
+            type: string
+        removed:
+          type: array
+          description: File names of guidelines the draft's clauses were built from
+            that are no longer current.
+          items:
+            type: string
+      required:
+      - added
+      - removed
+    ProfilePendingRebuild:
+      description: "The latest rebuild from guidelines while it runs, when it is ready\
+        \ to review, or when it failed and no later build exists. Absent after a first\
+        \ build and once a rebuild is applied, rejected or replaced."
       properties:
         generationJobGuid:
           type: string
-        expectedDraftRevision:
-          type: integer
-          format: int64
-        expectedDraftFingerprint:
+        state:
           type: string
-        decisions:
-          additionalProperties:
-            $ref: "#/components/schemas/ProfileProposalElementDecision"
-      required:
-      - decisions
-      - expectedDraftFingerprint
-      - expectedDraftRevision
-      - generationJobGuid
-    ProfileProposalApplyResponse:
-      properties:
-        generationJobGuid:
-          type: string
-        draftRevision:
-          type: integer
-          format: int64
-        draftFingerprint:
-          type: string
-        appliedLineageIds:
-          type: array
-          items:
-            type: string
-        retainedLineageIds:
-          type: array
-          items:
-            type: string
-        invalidatedSuiteRevision:
+          description: "running, ready or failed."
+        failure:
           type:
           - string
           - "null"
-        invalidatedTrialIds:
-          type: array
-          items:
-            type: string
-        invalidatedAttestationIds:
-          type: array
-          items:
-            type: string
-        invalidatedReadinessIds:
-          type: array
-          items:
-            type: string
-        requiresSuiteRerun:
-          type: boolean
-        publishedRevision:
-          type: integer
-          format: int64
-      required:
-      - appliedLineageIds
-      - draftFingerprint
-      - draftRevision
-      - generationJobGuid
-      - invalidatedAttestationIds
-      - invalidatedReadinessIds
-      - invalidatedTrialIds
-      - publishedRevision
-      - requiresSuiteRerun
-      - retainedLineageIds
-    ProfileProposalElementDecision:
-      properties:
-        action:
-          type: string
-        reason:
+          description: Why the rebuild did not finish. Present only when state is
+            failed.
+        startedAt:
           type:
           - string
           - "null"
+          format: date-time
+        baseDraftRevision:
+          type: integer
+          format: int64
+          description: The draft revision the rebuild started from.
       required:
-      - action
+      - baseDraftRevision
+      - generationJobGuid
+      - state
     ProfileRevisionConflictResponse:
       properties:
         code:
@@ -14462,6 +15341,59 @@ components:
       - suiteRevision
       - timeoutSeconds
       - trialKind
+    ProfileTrialReadinessCase:
+      description: A test case of the current suite and the state of its latest scored
+        trial.
+      properties:
+        suiteCaseId:
+          type: string
+        name:
+          type: string
+        trialId:
+          type:
+          - string
+          - "null"
+          description: "The latest scored trial that ran this case as it is now (same\
+            \ package and expectations, whatever its name, notes or set) against the\
+            \ current draft, not counting trials run by an evaluation. It may have\
+            \ been launched against an earlier suite revision. Null when there is\
+            \ none."
+        status:
+          type:
+          - string
+          - "null"
+          description: "Status of that trial: PENDING, PASSED, FAILED or ERROR. Null\
+            \ when there is no trial."
+        passed:
+          type:
+          - boolean
+          - "null"
+          description: Whether that trial passed. Null while it is running or when
+            there is no trial.
+        attested:
+          type: boolean
+          description: Whether that trial has been signed off.
+        current:
+          type: boolean
+          description: "Whether this case currently counts toward publish readiness:\
+            \ its latest trial passed, is signed off and ran this case as it is now\
+            \ against the current draft and configuration. Changes to other test cases\
+            \ do not affect it."
+        runnable:
+          type: boolean
+          description: "Whether every expectation of this case is approved, so a scored\
+            \ trial of it can start."
+        mandatory:
+          type: boolean
+          description: "Whether this case has a mandatory expectation, so publishing\
+            \ needs it signed off."
+      required:
+      - attested
+      - current
+      - mandatory
+      - name
+      - runnable
+      - suiteCaseId
     ProfileTrialReadinessResponse:
       properties:
         ready:
@@ -14508,6 +15440,14 @@ components:
             in the draft playbook.
           items:
             $ref: "#/components/schemas/TrialStaleExpectation"
+        cases:
+          type: array
+          description: "Each test case of the current suite that has at least one\
+            \ expectation, with its latest scored trial that ran the case as it is\
+            \ now against the current draft. Trials run by an evaluation are not listed.\
+            \ A change to another test case, or a split, does not affect a case."
+          items:
+            $ref: "#/components/schemas/ProfileTrialReadinessCase"
       required:
       - attestationCurrent
       - blockers
@@ -14783,6 +15723,68 @@ components:
       - expectedReviewRevision
       - idempotencyKey
       - resultFingerprint
+    RebuildApplyRequest:
+      properties:
+        generationJobGuid:
+          type: string
+        expectedDraftRevision:
+          type: integer
+          format: int64
+        expectedDraftFingerprint:
+          type: string
+        decisions:
+          additionalProperties:
+            $ref: "#/components/schemas/RebuildDecision"
+        rejectProposal:
+          type: boolean
+      required:
+      - decisions
+      - expectedDraftFingerprint
+      - expectedDraftRevision
+      - generationJobGuid
+      - rejectProposal
+    RebuildApplyResponse:
+      properties:
+        draftRevision:
+          type: integer
+          format: int64
+        draftFingerprint:
+          type: string
+        appliedClauseIds:
+          type: array
+          items:
+            type: string
+        keptClauseIds:
+          type: array
+          items:
+            type: string
+        removedClauseIds:
+          type: array
+          items:
+            type: string
+        staleExpectations:
+          type: integer
+          format: int32
+        droppedPassages:
+          type: integer
+          format: int32
+        publishedRevision:
+          type: integer
+          format: int64
+        changed:
+          type: boolean
+          description: "False when no draft revision was written: the rebuild was\
+            \ discarded, or it matched the draft in meaning."
+      required:
+      - appliedClauseIds
+      - changed
+      - draftFingerprint
+      - draftRevision
+      - droppedPassages
+      - keptClauseIds
+      - publishedRevision
+      - removedClauseIds
+      - staleExpectations
     RebuildChangeCounts:
       properties:
         added:
@@ -14801,6 +15803,112 @@ components:
       - added
       - changed
       - conflicting
+      - removed
+    RebuildClauseChange:
+      properties:
+        clauseId:
+          type: string
+        kind:
+          type: string
+        defaultAction:
+          type: string
+        current:
+          type:
+          - "null"
+          - object
+          additionalProperties: true
+        proposed:
+          type:
+          - "null"
+          - object
+          additionalProperties: true
+        editedByPerson:
+          type: boolean
+        lostEdits:
+          type: array
+          items:
+            type: string
+        expectationCount:
+          type: integer
+          format: int32
+        droppedPassages:
+          type: integer
+          format: int32
+      required:
+      - clauseId
+      - defaultAction
+      - droppedPassages
+      - editedByPerson
+      - expectationCount
+      - kind
+      - lostEdits
+    RebuildComparisonResponse:
+      properties:
+        generationJobGuid:
+          type: string
+        baseDraftRevision:
+          type: integer
+          format: int64
+        currentDraftRevision:
+          type: integer
+          format: int64
+        currentDraftFingerprint:
+          type: string
+        draftChangedSinceRebuild:
+          type: boolean
+        elements:
+          type: array
+          items:
+            $ref: "#/components/schemas/RebuildClauseChange"
+        facts:
+          type: array
+          items:
+            $ref: "#/components/schemas/RebuildFactChange"
+        guidelines:
+          $ref: "#/components/schemas/RebuildGuidelineChange"
+      required:
+      - baseDraftRevision
+      - currentDraftFingerprint
+      - currentDraftRevision
+      - draftChangedSinceRebuild
+      - elements
+      - facts
+      - generationJobGuid
+      - guidelines
+    RebuildDecision:
+      properties:
+        action:
+          type: string
+      required:
+      - action
+    RebuildFactChange:
+      properties:
+        factId:
+          type: string
+        kind:
+          type: string
+        label:
+          type: string
+        expectationCount:
+          type: integer
+          format: int32
+      required:
+      - expectationCount
+      - factId
+      - kind
+      - label
+    RebuildGuidelineChange:
+      properties:
+        added:
+          type: array
+          items:
+            type: string
+        removed:
+          type: array
+          items:
+            type: string
+      required:
+      - added
       - removed
     RecordBatchItem:
       properties:
@@ -16439,6 +17547,12 @@ components:
           items:
             type: string
             format: uuid
+        inReplyToQuestionId:
+          type:
+          - string
+          - "null"
+          format: uuid
+          description: Required when answering the pending document workspace question.
       required:
       - clientMessageId
       - text
@@ -16591,6 +17705,75 @@ components:
           additionalProperties: {}
       required:
       - fields
+    TestCaseProposalResponse:
+      properties:
+        proposalId:
+          type: string
+        knowledgeBaseId:
+          type: integer
+          format: int64
+        runId:
+          type: string
+        clauseId:
+          type: string
+        clauseName:
+          type: string
+        contractName:
+          type: string
+        profileRevision:
+          type:
+          - integer
+          - "null"
+          format: int64
+        expectedVerdict:
+          type: string
+        expectedRedFlags:
+          additionalProperties:
+            type: string
+        reason:
+          type: string
+        status:
+          type: string
+          enum:
+          - open
+          - accepted
+          - declined
+          - withdrawn
+          allowableValues:
+          - open
+          - accepted
+          - declined
+          - withdrawn
+        proposedBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        decidedBy:
+          type:
+          - string
+          - "null"
+        decidedAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        decisionReason:
+          type:
+          - string
+          - "null"
+      required:
+      - clauseId
+      - clauseName
+      - contractName
+      - createdAt
+      - expectedVerdict
+      - knowledgeBaseId
+      - proposalId
+      - proposedBy
+      - reason
+      - runId
+      - status
     TestSuiteCase:
       properties:
         id:
@@ -17187,6 +18370,31 @@ components:
       - estimatedCriteria
       - estimatedDocuments
       - estimatedUnits
+    UncheckedContract:
+      properties:
+        documentId:
+          type: string
+        filename:
+          type: string
+        processingStatus:
+          type: string
+        createdAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+      required:
+      - documentId
+      - filename
+      - processingStatus
+    UncheckedContractListResponse:
+      properties:
+        contracts:
+          type: array
+          items:
+            $ref: "#/components/schemas/UncheckedContract"
+      required:
+      - contracts
     UpdateConnectionRequest:
       properties:
         fieldValues:
@@ -18033,3 +19241,22 @@ components:
       - sha256
       - sizeBytes
       - turnId
+    WorkspaceRuntimeState:
+      enum:
+      - WARM
+      - SUSPENDED
+      - EXPIRED
+    WorkspaceRuntimeView:
+      description: The interactive workspace's last confirmed retained runtime state.
+      properties:
+        state:
+          $ref: "#/components/schemas/WorkspaceRuntimeState"
+        expiresAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+          description: Retention deadline for the temporary draft while the workspace
+            is warm or suspended.
+      required:
+      - state
