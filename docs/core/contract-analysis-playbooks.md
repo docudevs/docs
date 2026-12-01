@@ -41,14 +41,47 @@ A playbook in the app (**Playbooks**, then the playbook) has four steps:
   **Import playbook (JSON)** and **Export**. The editor has the sections Sides,
   Scope, Facts and Clauses (**Add clause**), an optional **Reason for this
   change** and **Save playbook**. A **Changes** list shows the change log.
-- **Test**: **Try the playbook on a contract**, the **Test suite** editor
-  (**Save test suite**), the **Scored trial** (**Run scored trial**, then **Sign
-  off on this trial** for a passing trial) and the **Evaluation** panel.
+- **Test**: **Try the playbook on a contract**, **Proposed test cases**, the
+  **Test suite** editor (**Save test suite**), the **Scored trial** (**Run scored
+  trial**, then **Sign off on this trial** for a passing trial) and the
+  **Evaluation** panel.
 - **Publish**: **Publish playbook**. The panel lists what stops publishing
   until everything needed is in place.
 
-The app lists the findings of a run and records reviews (see [Review a
+The app shows a run as its contract with the findings beside it and records
+reviews (see [Contract review](./contract-review.md#reading-a-check) and [Review a
 finding](#review-a-finding)).
+
+### Proposed test cases on the Test step
+
+Readers of contract checks can propose a finding as a test case (see
+[Proposing a test case](./contract-review.md#proposing-a-test-case)). The Test
+step lists the open proposals under **Proposed test cases**, with their count,
+above the test suite. When there are none, the section is not shown. Each one
+names the contract and the clause, says what the verdict should be (for example
+**Should be Flagged**) and which red flags should or should not be triggered,
+gives the proposer's reason, who proposed it and when, and links to the check
+with **Open the check**.
+
+- **Accept** adds the expectation to the test suite, not approved, and the page
+  says "Added to the test suite, not yet approved." The test suite reloads to
+  show it. A new test case is named after the contract and says
+  **From a contract check:** with the reason; an expectation that joins an
+  existing test case for the same contract shows the reason under it. Check the
+  expectation and approve it before it counts.
+- Accepting also keeps the contract in the playbook's case as a test contract
+  (see [What accepting does to the contract](./contract-review.md#what-accepting-does-to-the-contract)).
+- **Decline…** asks for a reason, which the proposer sees on the check.
+- While the test suite has unsaved changes, **Accept** is not available and the
+  page says "Save or reload the test suite first."
+- If the test suite changed since the page loaded, the page says "The test
+  suite changed. Try again." If the contract was removed, or the clause is no
+  longer in the draft, the page says so and the proposal stays in the list;
+  decline it.
+
+Accepting, declining and listing proposals need the right to change the
+playbook. Through the API they are described in
+[Proposed test cases](./contract-analysis.md#proposed-test-cases).
 
 Runs use the clause format (`profileVersion` `2026-11`). A run started against a
 playbook in any other format is refused with `400` and the message "unsupported
