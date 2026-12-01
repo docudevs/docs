@@ -1,0 +1,71 @@
+---
+id: withdraw-contract-analysis-run-proposal
+title: "withdrawContractAnalysisRunProposal"
+description: "Withdraws an open proposal. Only the person or API key that proposed it may withdraw it."
+sidebar_label: "withdrawContractAnalysisRunProposal"
+hide_title: true
+hide_table_of_contents: true
+api: eJztV1uP2kYU/itH5yWJ5LDbNn2o+2SBk6KwgMBsUq1WaHZ8gMmaGWdmDEGI/16dwfZ6L6lUVelTeeAy5/hcvnOZjyN6sXYY36A02lsh/VuhRXFwyr21tFO0d3gbYU5OWlV6ZTTG+En5TW7F3oHQYErSUFpTGieKHkx0cQC/ISjJOqPBWEimQ7gnPhW+1qQclIetOMC+tgXK9zBCU5IV7GaYY4yNsF/HltShzSo9rT1ihKWwYkueLOdxRC22hDHaim1EqDjiUvgNRmjpa6Us5Rh7W1GETm5oKzA+oj+U/JDzVuk1nk5Ra6dJ7V8Yu2VlVxrtyLH858t3/PEY1CahFhGNpwjfvaQ6qwKuTWSgjYeVqXQe8TGDL0VRkIVc5UG4Ffd0LkqDWjD923PTWUcJ9sKBKCyJ/ABCSio95RHkJAulKWdfbazwejqbTCfzZLQcpP3hIB28wSj0FGnPbkRZFkqG0l58cezr2EGMXZL16ozPlpwTa3oBSjaZdwQ3jSRCXRXF81a1tBOFyoPfZVOxGASU1V0TT8jCVJ67WXhPzlMO9I1kFaTS6JVaV+e2hG3lPNwRtIYp70F6Nc3+XM7TLGYbLKnO2o4KkmxOG2DDIIUj14NsNkxGy9liPB6OP3A4rWKrBc6rooAN1wC8VaIAFQZtbcm5HszSZD4ZL7PJZDmanI3kVqw8OLEjWPObAEuCh7Awek3cGULDr5eXIDeCx4ms68Fi/HE8+TRevk/6WYjEc06wEtIDjwC7Dz9C/xTicGfMPeSGXGitjdhRD4bj62Q0HAQjy+tktEifmmJMCJQDrhO3Tmthpc62We2VqxW5vKwlN0ZJRmwxTxmvZdNmMayI8jsh78FoENCsL5AbkvcghWbbdwR7q7wnDd4ELwFfVylPkCtL0heH33kXKQeOtIcAd7uk2mr0YDzJlsmyPxlnM06y/0fa/8hJPhRMCs0O24cNr8KVNdtn4UXnxM+ic9WCGVvpHrSDlH4ezrN5fAZH6VzpdTuOoS2eLd+nMxg/Gvp/Ms8dW23KV8P5vG7X3Mhqy3CZ1SMXr9xDpuzN0tbseEJ4rxi/IQs8wCz4QtLX8L0914O+lST9eXDCXdG0nyxE5UI7WG6nQqy/04zsW6iwHCtHAaFKu6osjeVG3JHNlfTRgxlTeWm2FPam2rKa0JL4IiJdbXm/vLhAMMJmbPqjZDFPOwezdLB8P0o+YITNVFyns8Gwn3VOGqXlZJH1J1dpRzS8mk5mWTLu8+FgMR0N+0mWLtPP07SfJdlwMsYI24WDET7aJRjhk8XQCY2ns+PpYVhZ58l8YYQvdTxG+KQ/uyd123WPnnYPr2hRFGYv7gq65ll3/8P8I2A+nboU5aa9VG8j9MoXfKu+QKtSa42d1WQFT/yKcEt+Y5iP5VSQp0C5/AZjvHhGGi9spd3FMZCv00WzFtzF8YFGnQKPWplwi9eRDIysBrRzzBXx6R3eCgfN1imtkeQcL8RkOuxBKpzi/bkXB97z0ugdWQ8HU9l2VTmW5MILjHBH1p1t/9T7pXfJvKI0zm9FoCU18WuZaQMTNDgBE7AOAX0U7vGB9fxIolwTI0/f/EVZCBXYYmWLwKZCdV6g9MxaK80fcUOP2xLxYYfr3ka4Mc6zmePxTjha2OJ04uOvFdkDxje3Ee6EVTzHgXfnyvH3HOOVKBz9DSyvZ3VfvoHvZVIfCn3gcvGawBgxwns6tNyeSfp/6LQDzun2FOGGRE42pH5WSMKV2nn0GeflfwLtMA3SUZqleDr9BeJpjZA=
+sidebar_class_name: "delete api-method"
+info_path: docs/openapi/docudevs-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"withdrawContractAnalysisRunProposal"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"delete"}
+  path={"/contract-analysis/runs/{runId}/proposals/{proposalId}"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Withdraws an open proposal. Only the person or API key that proposed it may withdraw it.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"runId","in":"path","required":true,"schema":{"type":"string"}},{"name":"proposalId","in":"path","required":true,"schema":{"type":"string"}}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"204":{"description":"Proposal withdrawn"},"404":{"description":"Run or proposal not found, or the caller did not make the proposal"},"409":{"description":"The proposal was already accepted, declined or withdrawn (PROPOSAL_DECIDED)","content":{"application/json":{"schema":{"properties":{"message":{"type":"string"},"code":{"type":["string","null"],"description":"revalidation_required: a publication without an attested execution configuration must be revalidated. EMPTY_SET: an evaluation selected no test cases. TRIAL_RUNNING: a selected test case still has a trial in progress. REASON_TOO_LONG: a draft save gave a reason longer than 500 characters. UNKNOWN_FACT: a stated fact names a fact the playbook does not have. INVALID_FACT_VALUE: a stated fact value is null or does not fit the fact's value type or choices. USE_RUN_PROPOSAL: feedback on a contract check cannot be written to the test suite directly; it is sent as a proposed test case. NOT_A_CONTRACT_CHECK: a test case can be proposed only from a contract check, not from a draft test run. PROPOSAL_EXISTS: the finding already has an open proposal. PROPOSAL_DECIDED: the proposal was already accepted, declined or withdrawn. PROPOSAL_CONTRACT_MISSING: a document of the proposal's contract was removed. The other codes reject a test-suite expectation that names a clause or red flag the playbook does not contain or uses an unsupported verdict, red flag outcome, or importance.","enum":["revalidation_required","UNKNOWN_CLAUSE","UNKNOWN_RED_FLAG","INVALID_VERDICT","INVALID_RED_FLAG_OUTCOME","INVALID_IMPORTANCE","DUPLICATE_EXPECTATION","EMPTY_SET","TRIAL_RUNNING","REASON_TOO_LONG","UNKNOWN_FACT","INVALID_FACT_VALUE","USE_RUN_PROPOSAL","NOT_A_CONTRACT_CHECK","PROPOSAL_EXISTS","PROPOSAL_DECIDED","PROPOSAL_CONTRACT_MISSING"],"allowableValues":["revalidation_required","UNKNOWN_CLAUSE","UNKNOWN_RED_FLAG","INVALID_VERDICT","INVALID_RED_FLAG_OUTCOME","INVALID_IMPORTANCE","DUPLICATE_EXPECTATION","EMPTY_SET","TRIAL_RUNNING","REASON_TOO_LONG","UNKNOWN_FACT","INVALID_FACT_VALUE","USE_RUN_PROPOSAL","NOT_A_CONTRACT_CHECK","PROPOSAL_EXISTS","PROPOSAL_DECIDED","PROPOSAL_CONTRACT_MISSING"]}},"required":["message"],"title":"ContractAnalysisRunErrorResponse"}}}}}}
+>
+  
+</StatusCodes>
+
+
+      

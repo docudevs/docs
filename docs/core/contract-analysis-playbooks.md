@@ -301,6 +301,11 @@ stale revision returns
 `409`. The response carries `clauseId`, `correctedVerdict`,
 `correctedRedFlags`, `actor` and the new `reviewRevision`.
 
+A finding of a contract check (mode `published`) may be reviewed by anyone who
+may read the check: the playbook's case and, for a contract kept in another
+case, that case too. A finding of a draft test run needs the right to change the
+playbook.
+
 The actor is the authenticated user id, or `api-key:<keyId>` for an
 organization API key. Reviewing never rewrites the captured result, and a rerun
 starts without a disposition.
@@ -319,6 +324,14 @@ and its `resultFingerprint`, and both are keyed by clause: a test case holds one
 expectation per clause, and a new one for the same clause replaces the old one.
 Both fail with a clause error when the clause or red flag is gone from the run's
 playbook.
+
+Both routes take only draft test runs (mode `draft_trial`). A contract check
+(mode `published`) is refused with `400` and the body
+`{"code": "USE_RUN_PROPOSAL", "message": "Feedback on a contract check is sent as a proposed test case."}`,
+and the suite is unchanged. This is a breaking change for clients that sent
+findings of contract checks to these routes: propose a test case from the check
+instead, and let the playbook's authors accept it (see
+[Proposed test cases](./contract-analysis.md#proposed-test-cases)).
 
 **Confirm** records several expectations at once as approved. Send to
 `POST /knowledge-bases/{caseId}/profiles/contract-analysis/test-suite/confirmations`:

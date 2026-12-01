@@ -43,6 +43,7 @@ classification/review-classify-row	needs an existing resource id
 classification/start-classify	needs an existing resource id
 classification/wait-for-classify	needs an existing resource id
 configuration/delete-configuration	deletes or changes organization-wide settings
+contract-analysis/accept-test-case-proposal	needs an existing resource id
 contract-analysis/analyze-contract	needs an existing resource id
 contract-analysis/attest-trial	needs an existing resource id
 contract-analysis/check-readiness	needs an existing resource id
@@ -51,6 +52,7 @@ contract-analysis/create-draft-run	needs an existing resource id
 contract-analysis/create-run	needs an existing resource id
 contract-analysis/create-run-with-reference	needs an existing resource id
 contract-analysis/create-trial	needs an existing resource id
+contract-analysis/decline-test-case-proposal	needs an existing resource id
 contract-analysis/delete-run	needs an existing resource id
 contract-analysis/export-playbook	needs an existing resource id
 contract-analysis/generate-profile	needs an existing resource id
@@ -65,12 +67,15 @@ contract-analysis/get-trial	needs an existing resource id
 contract-analysis/import-playbook	needs an existing resource id
 contract-analysis/list-draft-revisions	needs an existing resource id
 contract-analysis/list-runs	needs an existing resource id
+contract-analysis/list-test-case-proposals	needs an existing resource id
 contract-analysis/list-unchecked-contracts	needs an existing resource id
 contract-analysis/list-run-reviews	needs an existing resource id
 contract-analysis/mark-test-contract	needs an existing resource id
 contract-analysis/prepare-test-package	needs an existing resource id
+contract-analysis/propose-check-test-case	needs an existing resource id
 contract-analysis/propose-test-case	needs an existing resource id
 contract-analysis/publish-with-attestation	needs an existing resource id
+contract-analysis/read-check-contract	needs an existing resource id
 contract-analysis/record-source-authority-decision	needs an existing resource id
 contract-analysis/review-finding	needs an existing resource id
 contract-analysis/suggest-source-roles	needs an existing resource id

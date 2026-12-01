@@ -768,7 +768,7 @@ docudevs knowledge-base contract-analysis review RUN_ID CLAUSE_ID \
 
 ### `knowledge-base contract-analysis propose-test-case`
 
-Propose an unapproved suite expectation from one clause finding.
+Propose an unapproved suite expectation from one finding of a draft test run.
 
 ```bash
 docudevs knowledge-base contract-analysis propose-test-case CASE_ID \
@@ -786,6 +786,95 @@ docudevs knowledge-base contract-analysis propose-test-case CASE_ID \
 - `--expected-verdict [satisfactory|mixed|flagged|ai_unsure|not_found|does_not_apply]`: Required
 - `--expected-red-flag TEXT`: Optional red flag as `id=triggered` or `id=not_triggered` (repeatable)
 - `--notes TEXT`: Optional notes
+
+A contract check (a run with mode `published`) is refused with `USE_RUN_PROPOSAL`; use `run-propose` for a check.
+
+### `knowledge-base contract-analysis run-contract`
+
+List the documents a check captured, with their roles and stated facts.
+
+```bash
+docudevs knowledge-base contract-analysis run-contract RUN_ID
+```
+
+### `knowledge-base contract-analysis run-contract-text`
+
+Print the text of one captured document of a check exactly as the check read it.
+
+```bash
+docudevs knowledge-base contract-analysis run-contract-text RUN_ID JOB_GUID > contract.txt
+```
+
+### `knowledge-base contract-analysis run-playbook`
+
+Get the playbook revision a check used, as captured for the check.
+
+```bash
+docudevs knowledge-base contract-analysis run-playbook RUN_ID
+```
+
+### `knowledge-base contract-analysis run-propose`
+
+Propose one finding of a contract check as a test case for the playbook's authors.
+
+```bash
+docudevs knowledge-base contract-analysis run-propose RUN_ID \
+  --result-fingerprint sha256:... \
+  --clause-id notice \
+  --expected-verdict flagged \
+  --reason "Two days of notice is too short." \
+  --idempotency-key notice-proposal-1
+```
+
+- `--result-fingerprint`, `--clause-id`, `--reason`, `--idempotency-key`: All required
+- `--expected-verdict [satisfactory|mixed|flagged|ai_unsure|not_found|does_not_apply]`: Required
+- `--expected-red-flag TEXT`: Optional red flag as `id=triggered` or `id=not_triggered` (repeatable)
+
+### `knowledge-base contract-analysis run-proposals`
+
+List the test cases proposed from a check, newest first, with their outcomes.
+
+```bash
+docudevs knowledge-base contract-analysis run-proposals RUN_ID
+```
+
+### `knowledge-base contract-analysis run-proposal-withdraw`
+
+Withdraw an open proposal you made from a check.
+
+```bash
+docudevs knowledge-base contract-analysis run-proposal-withdraw RUN_ID PROPOSAL_ID
+```
+
+### `knowledge-base contract-analysis proposals`
+
+List the test cases proposed to a playbook, oldest first.
+
+```bash
+docudevs knowledge-base contract-analysis proposals CASE_ID --status open
+```
+
+- `--status [open|accepted|declined|withdrawn]`: Only proposals in this status
+
+### `knowledge-base contract-analysis proposal-accept`
+
+Accept a proposed test case; its expectation joins the test suite, not approved.
+
+```bash
+docudevs knowledge-base contract-analysis proposal-accept CASE_ID PROPOSAL_ID --expected-suite-revision 3
+```
+
+- `--expected-suite-revision INTEGER`: The test suite revision you read (required)
+
+### `knowledge-base contract-analysis proposal-decline`
+
+Decline a proposed test case with a reason the proposer can read.
+
+```bash
+docudevs knowledge-base contract-analysis proposal-decline CASE_ID PROPOSAL_ID --reason "Not a playbook rule."
+```
+
+- `--reason TEXT`: Required
 
 ## Operations Management
 

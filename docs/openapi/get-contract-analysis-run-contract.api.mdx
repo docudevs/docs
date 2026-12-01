@@ -1,0 +1,71 @@
+---
+id: get-contract-analysis-run-contract
+title: "getContractAnalysisRunContract"
+description: "Lists the documents a run captured, the main document first, with the deal facts stated for the run."
+sidebar_label: "getContractAnalysisRunContract"
+hide_title: true
+hide_table_of_contents: true
+api: eJy9VMFu2zAM/RWBpw1Qk27rybeg7YoCOxTBdgpyYCwmUStLrkSlMwz/+yDZcd0mK3baKY4oUo+PfK8Fxl2AYgWls+yx5Au0aJqgw4WPNsBagqJQel2zdhYK+KEDB8F7EsqVsSLLQaDw0YoSa46elMzRCrUdr4it9oGleNG873MJjdhiyUEERiYlts7niI92BhJcTR7Tk/cKCtgRXw/4FgO8ZbTHI5BQo8eKmHzqpQWLFUEBPqZ0CToBr5H3IMHTc9SeFBTsI0kI5Z4qhKIFbuqUFNhru4OuW6fLoXY2UEjxr5eX6ectHddD01M2rBqbSh2CzOSS5ZSOdW10mVubP4ZUo51gqH1qnHX/4lhzAg+9xyb1xFSF05RHt7mLWp3pR8JWG+qZORP0zpwPMP3mxQG1wc2bGxvnDKFNV1xkoy19eKubUr96xSJHyGfqDLDeg1hLYM3pHfhgLW4G9vLb/UC+53mM6FbgNo+UF8hGY1JdVEqn2aB5mPDar8rbyd98tMJSPFFDSmyafFIbbDbOPeX7QqvZCR+vo/635pbDZkLXpVJXl1enu7mMVljHYuuiVVIM6Eo0hryosMlBT6iE7kmqiPdu0FsWFe+hgPmJNcyTNczbLK9uDGehbV2md2ggjeCGDkEsHu7hhMBj8DgoUXtXUgja7lLCTNxi0BRYvGAj2InS2QN5Fo2LfqI3dkIhI0g4kA997S+zb7PLtJq1C1xhVtlgCjticWRRHJkViauJn7xB2r7q93/Z36CetPbz2qDOMoveZMHnsZxx7CSX5NkSiqPzjbNZS9i7wCmvbTcY6Jc3XZeOnyP5BorVWsIBve71u2pB6ZC+FRRbNOH9+k85+bQcFvmz+Bv0o3nZZF0HNDH9AwlP1Iw+3a07CXtCRT4D6GOLsqSaJ1knBpqMetzcu9uf0HV/AKRMZW8=
+sidebar_class_name: "get api-method"
+info_path: docs/openapi/docudevs-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"getContractAnalysisRunContract"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/contract-analysis/runs/{runId}/contract"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Lists the documents a run captured, the main document first, with the deal facts stated for the run.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"runId","in":"path","required":true,"schema":{"type":"string"}}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"200":{"description":"Captured documents and stated facts","content":{"application/json":{"schema":{"properties":{"documents":{"type":"array","items":{"properties":{"jobGuid":{"type":"string"},"filename":{"type":"string"},"role":{"type":"string"},"textAvailable":{"type":"boolean"},"outlineAvailable":{"type":"boolean"}},"required":["filename","jobGuid","outlineAvailable","role","textAvailable"],"title":"ContractAnalysisRunContractDocument"}},"statedFacts":{"type":["object","null"],"additionalProperties":true,"description":"Deal facts stated for the run, keyed by the playbook fact id."}},"required":["documents"],"title":"ContractAnalysisRunContractResponse"}}}},"404":{"description":"Run not found, or the caller may not read it"}}}
+>
+  
+</StatusCodes>
+
+
+      

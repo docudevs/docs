@@ -23,6 +23,8 @@ Contract analysis is an information-extraction and review aid. It does not provi
 | Tag a run, pin a playbook revision or state deal facts | [Describe a run](#describe-a-run) |
 | Read a run's verdict counts, list runs or remove one | [Read a run's summary](#read-a-runs-summary), [List runs](#list-runs), [Remove a run](#remove-a-run) |
 | Find checked contracts that no run uses | [Contracts with no run](#contracts-with-no-run) |
+| Read the contract text and playbook revision a check used | [Read what a check captured](#read-what-a-check-captured) |
+| Send feedback on a check to the playbook's authors, and accept or decline it | [Proposed test cases](#proposed-test-cases) |
 | Record which guideline documents are policy, and read that record | [Source authority](#source-authority) |
 
 A run needs a playbook in the current format (`profileVersion` `2026-11`). A run against a playbook in any other format is refused with `400` and the message "unsupported contract analysis profile version".
@@ -485,6 +487,341 @@ for (JsonNode contract : unchecked.path("contracts")) {
 docudevs knowledge-base contract-analysis unchecked-contracts 42
 ```
 
+## Read what a check captured
+
+A check (a run with mode `published`) keeps the contract text and the playbook revision it read, so you can show its findings next to the words they are about, also after the playbook has changed.
+
+- `GET /contract-analysis/runs/{runId}/contract` lists the documents of the check, the main document first: `{"documents": [{"jobGuid", "filename", "role", "textAvailable", "outlineAvailable"}], "statedFacts"}`. `role` is the document's role in the package, such as `agreement` or `attachment`. When the captured text is gone, for example after its contract was removed, the documents are still listed with `textAvailable` and `outlineAvailable` set to `false`.
+- `GET /contract-analysis/runs/{runId}/contract/{jobGuid}/text` returns the text of one document as `text/plain; charset=utf-8`, exactly as the check read it. The `start` and `end` offsets of a finding's passages count characters of this text.
+- `GET /contract-analysis/runs/{runId}/contract/{jobGuid}/outline` returns the document's outline: its chapters and where they start in the text.
+- `GET /contract-analysis/runs/{runId}/playbook` returns the playbook revision the check used, in the shape of the playbook export, also after a newer revision is published. Use it for clause names and red flag wording.
+
+All four follow the access rule of `GET /contract-analysis/runs/{runId}`. A run you cannot read, a `jobGuid` that is not a document of the check, and a text, outline or playbook that is no longer kept answer `404`.
+
+**cURL**
+
+```bash
+RUN_ID="<run-id>"  # runId returned when the check was created
+
+curl -s -S -f "https://api.docudevs.ai/contract-analysis/runs/$RUN_ID/contract" \
+  -H "Authorization: $API_KEY" > contract.json
+jq -r '(.documents // [])[] | "\(.filename)  \(.role)  text: \(.textAvailable)"' contract.json
+
+MAIN_JOB_GUID=$(jq -r '.documents[0].jobGuid' contract.json)
+curl -s -S -f "https://api.docudevs.ai/contract-analysis/runs/$RUN_ID/contract/$MAIN_JOB_GUID/text" \
+  -H "Authorization: $API_KEY" > contract.txt
+```
+
+**Python**
+
+```python
+run_id = "<run-id>"  # runId returned when the check was created
+
+contract = (await client.get_contract_analysis_run_contract(run_id)).parsed
+documents = contract.get("documents", [])
+for document in documents:
+    print(document["filename"], document["role"], "text:", document["textAvailable"])
+
+text = await client.get_contract_analysis_run_contract_text(run_id, documents[0]["jobGuid"])
+with open("contract.txt", "w", encoding="utf-8") as handle:
+    handle.write(text)
+```
+
+**Java**
+
+```java
+import com.fasterxml.jackson.databind.JsonNode;
+
+String runId = "<run-id>"; // runId returned when the check was created
+
+JsonNode contract = client.getContractAnalysisRunContract(runId);
+for (JsonNode document : contract.path("documents")) {
+    System.out.println(document.path("filename").asText() + " " + document.path("role").asText()
+            + " text: " + document.path("textAvailable").asBoolean());
+}
+
+String mainJobGuid = contract.path("documents").get(0).path("jobGuid").asText();
+String text = client.getContractAnalysisRunContractText(runId, mainJobGuid);
+Files.writeString(Path.of("contract.txt"), text, StandardCharsets.UTF_8);
+```
+
+**CLI**
+
+```bash
+RUN_ID="<run-id>"  # runId returned when the check was created
+
+docudevs knowledge-base contract-analysis run-contract "$RUN_ID" > contract.json
+
+docudevs knowledge-base contract-analysis run-contract-text "$RUN_ID" "$(jq -r '.documents[0].jobGuid' contract.json)" > contract.txt
+```
+
+## Proposed test cases
+
+Feedback on a check does not change the playbook. A reader of a check who thinks a finding is wrong, or right in a way the playbook's tests should keep, proposes a test case: the contract, the clause, the verdict and red flag outcomes that are right, and the reason. The playbook's authors accept or decline it.
+
+### Propose a test case from a check
+
+`POST /contract-analysis/runs/{runId}/proposals` takes `resultFingerprint` (the check's `resultFingerprint`), `clauseId`, `expectedVerdict` (`satisfactory`, `mixed`, `flagged`, `ai_unsure`, `not_found` or `does_not_apply`), optional `expectedRedFlags` (a map of red flag id to `triggered` or `not_triggered`), a `reason` of at most 4000 characters, and an `idempotencyKey`. It answers `201` with the proposal in status `open`. Nothing changes in the playbook or its test suite.
+
+Anyone who may read the check may propose; you do not need the right to change the playbook. Recording your review of the finding first, with `PUT /contract-analysis/runs/{runId}/reviews/{clauseId}`, is a separate call (see [Review a finding](./contract-analysis-playbooks.md#review-a-finding)).
+
+| Answer | When |
+| --- | --- |
+| `400` `NOT_A_CONTRACT_CHECK` | The run is a draft test run. Use [Review findings into test cases](./contract-analysis-playbooks.md#review-findings-into-test-cases) for those. |
+| `400` `INVALID_VERDICT`, `UNKNOWN_RED_FLAG`, `INVALID_RED_FLAG_OUTCOME` | The verdict is not one of the six, a red flag is not on the clause in the check's playbook, or an outcome is not `triggered` or `not_triggered`. |
+| `400` | The reason is blank or too long, or the idempotency key is missing. |
+| `409` | The check has not completed, or the result fingerprint is not the check's. |
+| `409` `PROPOSAL_EXISTS` | The finding already has an open proposal. Withdraw it, or wait for a decision, before proposing again. |
+| `409` | The idempotency key was used before with a different request. The same request with the same key answers the first proposal again. |
+| `422` | The clause is not in the check's result. |
+
+**cURL**
+
+```bash
+RUN_ID="<run-id>"  # runId returned when the check was created
+RESULT_FINGERPRINT="<result-fingerprint>"  # resultFingerprint of that check
+
+curl -s -S -f -X POST "https://api.docudevs.ai/contract-analysis/runs/$RUN_ID/proposals" \
+  -H "Authorization: $API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "resultFingerprint": "'"$RESULT_FINGERPRINT"'",
+    "clauseId": "notice",
+    "expectedVerdict": "flagged",
+    "expectedRedFlags": {"short-notice": "triggered"},
+    "reason": "Two days of notice is too short for this supplier.",
+    "idempotencyKey": "notice-proposal-1"
+  }' | jq '{proposalId, status}'
+```
+
+**Python**
+
+```python
+run_id = "<run-id>"  # runId returned when the check was created
+result_fingerprint = "<result-fingerprint>"  # resultFingerprint of that check
+
+proposal = await client.propose_contract_analysis_run_test_case(
+    run_id,
+    result_fingerprint=result_fingerprint,
+    clause_id="notice",
+    expected_verdict="flagged",
+    expected_red_flags={"short-notice": "triggered"},
+    reason="Two days of notice is too short for this supplier.",
+    idempotency_key="notice-proposal-1",
+)
+print(proposal.parsed["proposalId"], proposal.parsed["status"])
+```
+
+**Java**
+
+```java
+import com.fasterxml.jackson.databind.JsonNode;
+import java.util.Map;
+
+String runId = "<run-id>"; // runId returned when the check was created
+String resultFingerprint = "<result-fingerprint>"; // resultFingerprint of that check
+
+JsonNode proposal = client.proposeContractAnalysisRunTestCase(
+        runId,
+        resultFingerprint,
+        "notice",
+        "flagged",
+        Map.of("short-notice", "triggered"),
+        "Two days of notice is too short for this supplier.",
+        "notice-proposal-1");
+System.out.println(proposal.path("proposalId").asText() + " " + proposal.path("status").asText());
+```
+
+**CLI**
+
+```bash
+RUN_ID="<run-id>"  # runId returned when the check was created
+RESULT_FINGERPRINT="<result-fingerprint>"  # resultFingerprint of that check
+
+docudevs knowledge-base contract-analysis run-propose "$RUN_ID" \
+  --result-fingerprint "$RESULT_FINGERPRINT" \
+  --clause-id notice \
+  --expected-verdict flagged \
+  --expected-red-flag short-notice=triggered \
+  --reason "Two days of notice is too short for this supplier." \
+  --idempotency-key notice-proposal-1
+```
+
+A proposal carries `proposalId`, `knowledgeBaseId`, `runId`, `clauseId`, `clauseName` (from the check's playbook), `contractName` (the main document's file name), `profileRevision`, `expectedVerdict`, `expectedRedFlags`, `reason`, `status` (`open`, `accepted`, `declined` or `withdrawn`), `proposedBy` and `createdAt`, and once decided `decidedBy`, `decidedAt` and, for a declined or withdrawn proposal, `decisionReason`.
+
+`GET /contract-analysis/runs/{runId}/proposals` lists the proposals made from a check, newest first and in every status, so the person who proposed can see the outcome. `DELETE /contract-analysis/runs/{runId}/proposals/{proposalId}` withdraws an open proposal and answers `204`; only the person who made it can withdraw it (`404` for anyone else), and a decided proposal answers `409` `PROPOSAL_DECIDED`. Removing a check withdraws its open proposals with the reason "The check was removed."; accepted and declined ones stay as they were.
+
+### Accept or decline a proposal
+
+The playbook's authors work through `GET /knowledge-bases/{caseId}/profiles/contract-analysis/test-suite/proposals`, which lists the playbook's proposals oldest first. Pass `status` (`open`, `accepted`, `declined` or `withdrawn`) to list one status only.
+
+**cURL**
+
+```bash
+CASE_ID=42  # id of the case that holds the playbook documents
+
+curl -s -S -f -G "https://api.docudevs.ai/knowledge-bases/$CASE_ID/profiles/contract-analysis/test-suite/proposals" \
+  -H "Authorization: $API_KEY" \
+  --data-urlencode "status=open" | jq -r '.[] | "\(.proposalId)  \(.contractName)  \(.clauseName)  \(.expectedVerdict)"'
+```
+
+**Python**
+
+```python
+case_id = 42  # id of the case that holds the playbook documents
+
+response = await client.list_contract_analysis_test_case_proposals(case_id, status="open")
+for proposal in response.parsed or []:
+    print(proposal["proposalId"], proposal["contractName"], proposal["clauseName"], proposal["expectedVerdict"])
+```
+
+**Java**
+
+```java
+import com.fasterxml.jackson.databind.JsonNode;
+
+long caseId = 42L; // id of the case that holds the playbook documents
+
+JsonNode proposals = client.listContractAnalysisTestCaseProposals(caseId, "open");
+for (JsonNode proposal : proposals) {
+    System.out.println(proposal.path("proposalId").asText() + " " + proposal.path("contractName").asText()
+            + " " + proposal.path("clauseName").asText() + " " + proposal.path("expectedVerdict").asText());
+}
+```
+
+**CLI**
+
+```bash
+CASE_ID=42  # id of the case that holds the playbook documents
+
+docudevs knowledge-base contract-analysis proposals "$CASE_ID" --status open
+```
+
+`POST /knowledge-bases/{caseId}/profiles/contract-analysis/test-suite/proposals/{proposalId}/accept` takes `{"expectedSuiteRevision"}`, the test suite revision you read, and answers `{"proposal", "suite"}`. In one step it:
+
+- adds the proposal's expectation to the test suite, not approved, with importance `mandatory` and the proposer's reason as its notes. When the suite already has a test case for the same contract documents, the expectation joins that case and replaces an expectation for the same clause; otherwise a new test case named after the contract is added;
+- turns the contract's checked documents in the playbook's case into test contracts that are kept (see [Test contracts](./contract-analysis-playbooks.md#test-contracts)). A contract document held in another case stays where it is and is referenced from there. Removing the check later, also with `removeContract=true`, does not remove these documents;
+- marks the proposal `accepted`.
+
+Only approved expectations count toward coverage, so an author approves the new expectation in the test suite once they have checked it (see [Approve](./contract-analysis-playbooks.md#3-approve)).
+
+**cURL**
+
+```bash
+CASE_ID=42  # id of the case that holds the playbook documents
+PROPOSAL_ID="<proposal-id>"  # proposalId from the list of proposals
+
+SUITE_REVISION=$(curl -s -S -f "https://api.docudevs.ai/knowledge-bases/$CASE_ID/profiles/contract-analysis/test-suite" \
+  -H "Authorization: $API_KEY" | jq '.revision')
+
+curl -s -S -f -X POST "https://api.docudevs.ai/knowledge-bases/$CASE_ID/profiles/contract-analysis/test-suite/proposals/$PROPOSAL_ID/accept" \
+  -H "Authorization: $API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"expectedSuiteRevision": '"$SUITE_REVISION"'}' | jq '{status: .proposal.status, suiteRevision: .suite.revision}'
+```
+
+**Python**
+
+```python
+case_id = 42  # id of the case that holds the playbook documents
+proposal_id = "<proposal-id>"  # proposalId from the list of proposals
+
+suite = (await client.get_contract_analysis_test_suite(case_id)).parsed
+
+accepted = await client.accept_contract_analysis_test_case_proposal(
+    case_id, proposal_id, expected_suite_revision=suite["revision"]
+)
+print(accepted.parsed["proposal"]["status"], accepted.parsed["suite"]["revision"])
+```
+
+**Java**
+
+```java
+import com.fasterxml.jackson.databind.JsonNode;
+
+long caseId = 42L; // id of the case that holds the playbook documents
+String proposalId = "<proposal-id>"; // proposalId from the list of proposals
+
+JsonNode suite = client.getContractAnalysisTestSuite(caseId);
+
+JsonNode accepted = client.acceptContractAnalysisTestCaseProposal(
+        caseId, proposalId, suite.path("revision").asLong());
+System.out.println(accepted.path("proposal").path("status").asText() + " "
+        + accepted.path("suite").path("revision").asLong());
+```
+
+**CLI**
+
+```bash
+CASE_ID=42  # id of the case that holds the playbook documents
+PROPOSAL_ID="<proposal-id>"  # proposalId from the list of proposals
+
+docudevs knowledge-base contract-analysis suite-get "$CASE_ID" > suite.json
+
+docudevs knowledge-base contract-analysis proposal-accept "$CASE_ID" "$PROPOSAL_ID" \
+  --expected-suite-revision "$(jq '.revision' suite.json)"
+```
+
+If accepting fails, the proposal stays `open` and neither the suite nor the documents change:
+
+| Answer | When |
+| --- | --- |
+| `409` | The suite changed since you read it. The body carries the current revision; read the suite again and retry. |
+| `409` `PROPOSAL_CONTRACT_MISSING` | A document of the proposal's contract was removed: "The contract of this proposal was removed. Decline the proposal." |
+| `409` `UNKNOWN_CLAUSE` | The clause is no longer in the draft playbook. |
+| `409` `PROPOSAL_DECIDED` | The proposal was already accepted, declined or withdrawn. |
+
+`POST …/test-suite/proposals/{proposalId}/decline` takes `{"reason"}`, required, and marks the proposal `declined` with that reason as `decisionReason`. It changes neither the suite nor the documents.
+
+**cURL**
+
+```bash
+CASE_ID=42  # id of the case that holds the playbook documents
+PROPOSAL_ID="<proposal-id>"  # proposalId from the list of proposals
+
+curl -s -S -f -X POST "https://api.docudevs.ai/knowledge-bases/$CASE_ID/profiles/contract-analysis/test-suite/proposals/$PROPOSAL_ID/decline" \
+  -H "Authorization: $API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"reason": "The notice period is a commercial choice, not a playbook rule."}' | jq '{status, decisionReason}'
+```
+
+**Python**
+
+```python
+case_id = 42  # id of the case that holds the playbook documents
+proposal_id = "<proposal-id>"  # proposalId from the list of proposals
+
+declined = await client.decline_contract_analysis_test_case_proposal(
+    case_id, proposal_id, reason="The notice period is a commercial choice, not a playbook rule."
+)
+print(declined.parsed["status"])
+```
+
+**Java**
+
+```java
+import com.fasterxml.jackson.databind.JsonNode;
+
+long caseId = 42L; // id of the case that holds the playbook documents
+String proposalId = "<proposal-id>"; // proposalId from the list of proposals
+
+JsonNode declined = client.declineContractAnalysisTestCaseProposal(
+        caseId, proposalId, "The notice period is a commercial choice, not a playbook rule.");
+System.out.println(declined.path("status").asText());
+```
+
+**CLI**
+
+```bash
+CASE_ID=42  # id of the case that holds the playbook documents
+PROPOSAL_ID="<proposal-id>"  # proposalId from the list of proposals
+
+docudevs knowledge-base contract-analysis proposal-decline "$CASE_ID" "$PROPOSAL_ID" \
+  --reason "The notice period is a commercial choice, not a playbook rule."
+```
+
+Listing, accepting and declining need the right to change the playbook; anyone else gets `404`. Proposing, withdrawing, accepting and declining are done by a signed-in user or an organization API key.
+
 ## Read a playbook
 
 `GET /knowledge-bases/{caseId}/profiles/contract-analysis` returns the playbook's draft (`view=draft`, the default) or its published revision (`view=published`). The response carries the lifecycle `status` (`GENERATING`, `DRAFT`, `PUBLISHED` or `FAILED`), `draftRevision`, `publishedRevision` and the playbook as `profile`. A case without a playbook returns `404`. For the canonical form that can be edited and imported again, use the export route (see [Import and export a playbook](./contract-analysis-playbooks.md#import-and-export-a-playbook)).
@@ -729,8 +1066,8 @@ The example gives every document the role `policy`; set the role of each documen
 | `publishContractAnalysisProfile(caseId, draftRevision[, acknowledgedWarningCodes[, trialAttestationId]])` | Publish the draft; pass the attestation of a scored trial. |
 | `getContractAnalysisTestSuite(caseId)` | Read the current test-suite revision. |
 | `updateContractAnalysisTestSuite(caseId, revision, cases)` | Create the next suite revision. |
-| `confirmContractAnalysisFindings(caseId, request)` | Record several run findings as approved expectations. |
-| `proposeContractAnalysisFindingTestCase(caseId, proposal)` | Turn a run finding into an unapproved suite expectation. |
+| `confirmContractAnalysisFindings(caseId, request)` | Record several findings of a draft test run as approved expectations; a check is refused with `USE_RUN_PROPOSAL`. |
+| `proposeContractAnalysisFindingTestCase(caseId, proposal)` | Turn a finding of a draft test run into an unapproved suite expectation; a check is refused with `USE_RUN_PROPOSAL`. |
 | `estimateContractAnalysisTrial(caseId, anchorJobGuid, suiteRevision, trialKind, suiteCaseId, packageId)` | Estimate a trial; the result carries the fingerprints a launch needs. |
 | `createContractAnalysisTrial(caseId, anchorJobGuid, idempotencyKey, suiteRevision, trialKind, suiteCaseId, estimateFingerprint, executionFingerprint)` | Launch a scored trial from an estimate. |
 | `getContractAnalysisTrial(caseId, trialId)` | Read trial status and its report. |
@@ -745,6 +1082,16 @@ The example gives every document the role `policy`; set the role of each documen
 | `getContractAnalysisRunResult(runId)` | Read the immutable run result. |
 | `getContractAnalysisRunReviews(runId)` | Read the current dispositions for a run. |
 | `putContractAnalysisRunReview(runId, clauseId, review)` | Record a disposition for one clause. |
+| `getContractAnalysisRunContract(runId)` | List the documents a check captured. |
+| `getContractAnalysisRunContractText(runId, jobGuid)` | Read a document's text as the check read it (returns `String`). |
+| `getContractAnalysisRunContractOutline(runId, jobGuid)` | Read a captured document's outline. |
+| `getContractAnalysisRunPlaybook(runId)` | Read the playbook revision a check used. |
+| `proposeContractAnalysisRunTestCase(runId, resultFingerprint, clauseId, expectedVerdict, expectedRedFlags, reason, idempotencyKey)` | Propose a test case from a finding of a check. |
+| `listContractAnalysisRunProposals(runId)` | List a check's proposals with their outcomes. |
+| `withdrawContractAnalysisRunProposal(runId, proposalId)` | Withdraw your open proposal. |
+| `listContractAnalysisTestCaseProposals(caseId, status)` | List a playbook's proposals; `status` may be `null`. |
+| `acceptContractAnalysisTestCaseProposal(caseId, proposalId, expectedSuiteRevision)` | Accept a proposal into the test suite. |
+| `declineContractAnalysisTestCaseProposal(caseId, proposalId, reason)` | Decline a proposal with a reason. |
 
 ## CLI
 
@@ -753,6 +1100,9 @@ The CLI covers the run lifecycle and most of the setup: run `docudevs knowledge-
 - `run-create` accepts optional JSON files through `--package-members`, `--expected-missing` and `--excluded-documents`; include the anchor in the member list. It also takes `--client-reference`, `--metadata KEY=VALUE` (repeat for several entries), `--profile-revision` and `--stated-facts`, a JSON object or `@file.json`.
 - `run-list` lists runs with the filters of the list call; `--status` takes one status or several separated by commas. `run-delete RUN_ID [--remove-contract]` removes a run.
 - `unchecked-contracts KNOWLEDGE_BASE_ID` lists the playbook's checked contracts that no run uses.
+- `run-contract RUN_ID`, `run-contract-text RUN_ID JOB_GUID` and `run-playbook RUN_ID` read what a check captured.
+- `run-propose RUN_ID`, `run-proposals RUN_ID` and `run-proposal-withdraw RUN_ID PROPOSAL_ID` propose test cases from a check and follow them; `proposals CASE_ID [--status]`, `proposal-accept CASE_ID PROPOSAL_ID --expected-suite-revision N` and `proposal-decline CASE_ID PROPOSAL_ID --reason TEXT` are for the playbook's authors.
+- `propose-test-case` works for draft test runs only; a check is refused with `USE_RUN_PROPOSAL`.
 - `publish` takes `--trial-attestation-id` for the attestation of a scored trial.
 - Submit the one-document operation with `docudevs operations submit --type contract-analysis --parameter knowledgeBaseId=<id>`; add `--wait` to wait for completion. The `--llm-type` option is refused for this operation.
 - There is no command for source authority.

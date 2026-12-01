@@ -1694,10 +1694,109 @@ await client.put_contract_analysis_run_review(
 
 ### propose_contract_analysis_finding_test_case
 
-Add an unapproved finding expectation to a new test-suite revision, seeded from one immutable run finding.
+Add an unapproved clause expectation to a new test-suite revision, seeded from one finding of a draft test run. A contract check (a run with mode `published`) is refused with `400` `USE_RUN_PROPOSAL`, and `confirm_contract_analysis_findings` refuses it the same way; use `propose_contract_analysis_run_test_case` for a check.
 
 ```python
-async def propose_contract_analysis_finding_test_case(self, case_id: int, *, run_id: str, result_fingerprint: str, criterion_id: str, target_key: str, name: str, expected_assessment: str, reason: str, expected_suite_revision: int, idempotency_key: str, scenario_tags: list[str] | None = None)
+await client.propose_contract_analysis_finding_test_case(
+    case_id,
+    run_id=run_id,
+    result_fingerprint=fingerprint,
+    clause_id="hours",
+    name="Hours threshold",
+    expected_verdict="flagged",
+    reason="Reviewer correction",
+    expected_suite_revision=suite_revision,
+    idempotency_key="proposal-1",
+)
+```
+
+### get_contract_analysis_run_contract
+
+List the documents a check captured, the main document first. `.parsed` is `{documents, statedFacts}`; each document has `jobGuid`, `filename`, `role`, `textAvailable` and `outlineAvailable`. It raises when the run is not found or you may not read it.
+
+```python
+contract = (await client.get_contract_analysis_run_contract(run_id)).parsed
+```
+
+### get_contract_analysis_run_contract_text
+
+Return the text of one captured document as a `str`, exactly as the check read it; passage offsets in the result count characters of this text. It raises when the run, the document or its captured text is not found.
+
+```python
+text = await client.get_contract_analysis_run_contract_text(run_id, job_guid)
+```
+
+### get_contract_analysis_run_contract_outline
+
+Return the outline of one captured document: its chapters and where they start in the text.
+
+```python
+outline = (await client.get_contract_analysis_run_contract_outline(run_id, job_guid)).parsed
+```
+
+### get_contract_analysis_run_playbook
+
+Return the playbook revision a check used, in the shape of the playbook export, also after a newer revision is published.
+
+```python
+playbook = (await client.get_contract_analysis_run_playbook(run_id)).parsed
+```
+
+### propose_contract_analysis_run_test_case
+
+Propose one finding of a contract check as a test case for the playbook's authors. Nothing changes in the playbook until an author accepts. A finding has at most one open proposal; a second one raises with `409` `PROPOSAL_EXISTS`. `expected_red_flags` maps red flag ids to `triggered` or `not_triggered`.
+
+```python
+proposal = await client.propose_contract_analysis_run_test_case(
+    run_id,
+    result_fingerprint=fingerprint,
+    clause_id="notice",
+    expected_verdict="flagged",
+    reason="Two days of notice is too short.",
+    idempotency_key="notice-proposal-1",
+)
+```
+
+### list_contract_analysis_run_proposals
+
+List the proposals made from a check, newest first, with their status and outcome.
+
+```python
+proposals = (await client.list_contract_analysis_run_proposals(run_id)).parsed
+```
+
+### withdraw_contract_analysis_run_proposal
+
+Withdraw an open proposal you made. It raises with `409` `PROPOSAL_DECIDED` when the proposal was already decided.
+
+```python
+await client.withdraw_contract_analysis_run_proposal(run_id, proposal_id)
+```
+
+### list_contract_analysis_test_case_proposals
+
+List a playbook's proposals, oldest first; `status` (`open`, `accepted`, `declined` or `withdrawn`) lists one status only. Needs the right to change the playbook.
+
+```python
+open_proposals = (await client.list_contract_analysis_test_case_proposals(case_id, status="open")).parsed
+```
+
+### accept_contract_analysis_test_case_proposal
+
+Accept a proposal: its expectation joins the test suite, not approved, and the contract's checked documents in the playbook's case become kept test contracts. Pass the suite revision you read. `.parsed` is `{proposal, suite}`. On a stale revision, a removed contract (`PROPOSAL_CONTRACT_MISSING`) or a clause gone from the draft (`UNKNOWN_CLAUSE`) it raises with `409` and the proposal stays open.
+
+```python
+accepted = await client.accept_contract_analysis_test_case_proposal(
+    case_id, proposal_id, expected_suite_revision=suite_revision
+)
+```
+
+### decline_contract_analysis_test_case_proposal
+
+Decline a proposal with a reason the proposer can read.
+
+```python
+await client.decline_contract_analysis_test_case_proposal(case_id, proposal_id, reason="Not a playbook rule.")
 ```
 
 ## Document Compare

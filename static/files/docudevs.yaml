@@ -3071,6 +3071,214 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
+  /contract-analysis/runs/{runId}/contract:
+    get:
+      tags:
+      - contract-analysis-runs
+      description: "Lists the documents a run captured, the main document first, with\
+        \ the deal facts stated for the run."
+      operationId: getContractAnalysisRunContract
+      parameters:
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Captured documents and stated facts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunContractResponse"
+        "404":
+          description: "Run not found, or the caller may not read it"
+  /contract-analysis/runs/{runId}/contract/{jobGuid}/outline:
+    get:
+      tags:
+      - contract-analysis-runs
+      description: Returns the outline of one captured document as the run read it.
+      operationId: getContractAnalysisRunContractOutline
+      parameters:
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: jobGuid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Captured document outline
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "404":
+          description: "Run, document or captured outline not found, or the caller\
+            \ may not read the run"
+  /contract-analysis/runs/{runId}/contract/{jobGuid}/text:
+    get:
+      tags:
+      - contract-analysis-runs
+      description: Returns the text of one captured document exactly as the run read
+        it. Passage offsets in the run result index into this text.
+      operationId: getContractAnalysisRunContractText
+      parameters:
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: jobGuid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Captured document text
+          content:
+            text/plain:
+              schema:
+                type: string
+        "404":
+          description: "Run, document or captured text not found, or the caller may\
+            \ not read the run"
+  /contract-analysis/runs/{runId}/playbook:
+    get:
+      tags:
+      - contract-analysis-runs
+      description: "Returns the playbook revision the run used, in the shape of the\
+        \ playbook export."
+      operationId: getContractAnalysisRunPlaybook
+      parameters:
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Playbook as captured for the run
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "404":
+          description: "Run or its captured playbook not found, or the caller may\
+            \ not read the run"
+  /contract-analysis/runs/{runId}/proposals:
+    get:
+      tags:
+      - contract-analysis-reviews
+      description: "Lists the test cases proposed from a check, newest first, in every\
+        \ status."
+      operationId: listContractAnalysisRunProposals
+      parameters:
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Proposals of the check
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TestCaseProposalResponse"
+                types:
+                - array
+        "404":
+          description: "Run not found, or the caller may not read it"
+    post:
+      tags:
+      - contract-analysis-reviews
+      description: Proposes a test case for the playbook from one finding of a completed
+        contract check. The playbook's authors accept or decline it; proposing does
+        not change the playbook or its test suite.
+      operationId: proposeContractAnalysisRunTestCase
+      parameters:
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTestCaseProposalRequest"
+        required: true
+      responses:
+        "201":
+          description: "Proposal recorded, status open"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestCaseProposalResponse"
+        "400":
+          description: "Not a contract check (NOT_A_CONTRACT_CHECK), unsupported verdict\
+            \ (INVALID_VERDICT), red flag not on the clause (UNKNOWN_RED_FLAG), unsupported\
+            \ red flag outcome, or a missing or too long reason"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
+        "404":
+          description: "Run not found, or the caller may not read it"
+        "409":
+          description: "The run has no completed result, the result fingerprint is\
+            \ stale, the finding already has an open proposal (PROPOSAL_EXISTS), or\
+            \ the idempotency key was used for a different proposal"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
+        "422":
+          description: The clause is not in the run result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
+  /contract-analysis/runs/{runId}/proposals/{proposalId}:
+    delete:
+      tags:
+      - contract-analysis-reviews
+      description: Withdraws an open proposal. Only the person or API key that proposed
+        it may withdraw it.
+      operationId: withdrawContractAnalysisRunProposal
+      parameters:
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: proposalId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: Proposal withdrawn
+        "404":
+          description: "Run or proposal not found, or the caller did not make the\
+            \ proposal"
+        "409":
+          description: "The proposal was already accepted, declined or withdrawn (PROPOSAL_DECIDED)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
   /contract-analysis/runs/{runId}/result:
     get:
       tags:
@@ -3114,7 +3322,9 @@ paths:
       tags:
       - contract-analysis-reviews
       description: Records a review of one clause finding. clauseId is the clause
-        id from the run result.
+        id from the run result. A contract check (mode published) may be reviewed
+        by anyone who may read it; a draft test run needs the right to change the
+        playbook.
       operationId: putContractAnalysisRunReview
       parameters:
       - name: runId
@@ -5970,6 +6180,56 @@ paths:
               schema:
                 $ref: "#/components/schemas/ConfirmFindingsResponse"
   /knowledge-bases/{caseId}/profiles/contract-analysis/test-suite/proposals:
+    get:
+      tags:
+      - contract-analysis-trials
+      description: "Lists the test cases proposed from contract checks of this playbook,\
+        \ oldest first."
+      operationId: listContractAnalysisTestCaseProposals
+      parameters:
+      - name: caseId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: status
+        in: query
+        description: Only proposals in this status.
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
+          enum:
+          - open
+          - accepted
+          - declined
+          - withdrawn
+          allowableValues:
+          - open
+          - accepted
+          - declined
+          - withdrawn
+      responses:
+        "200":
+          description: Proposals of the playbook
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TestCaseProposalResponse"
+                types:
+                - array
+        "400":
+          description: "status is not open, accepted, declined or withdrawn"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
+        "404":
+          description: "Playbook not found, or the caller may not change it"
     post:
       tags:
       - contract-analysis-trials
@@ -5994,6 +6254,99 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProposeFindingTestCaseResponse"
+  /knowledge-bases/{caseId}/profiles/contract-analysis/test-suite/proposals/{proposalId}/accept:
+    post:
+      tags:
+      - contract-analysis-trials
+      description: "Accepts a proposal: adds its expectation, not approved, to a test\
+        \ case named after the contract (or to the case that already holds the same\
+        \ documents) and keeps the contract's checked documents in the playbook's\
+        \ case as test contracts, in one transaction."
+      operationId: acceptContractAnalysisTestCaseProposal
+      parameters:
+      - name: caseId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: proposalId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptTestCaseProposalRequest"
+        required: true
+      responses:
+        "200":
+          description: Proposal accepted and the new test suite revision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcceptTestCaseProposalResponse"
+        "404":
+          description: "Playbook or proposal not found, or the caller may not change\
+            \ the playbook"
+        "409":
+          description: "The suite revision is stale (the body carries the current\
+            \ revision), a document of the contract was removed (PROPOSAL_CONTRACT_MISSING),\
+            \ the clause is no longer in the draft playbook (UNKNOWN_CLAUSE), or the\
+            \ proposal was already decided (PROPOSAL_DECIDED). Nothing is changed."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
+  /knowledge-bases/{caseId}/profiles/contract-analysis/test-suite/proposals/{proposalId}/decline:
+    post:
+      tags:
+      - contract-analysis-trials
+      description: Declines a proposal with a reason. Changes neither the test suite
+        nor the contract's documents.
+      operationId: declineContractAnalysisTestCaseProposal
+      parameters:
+      - name: caseId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: proposalId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeclineTestCaseProposalRequest"
+        required: true
+      responses:
+        "200":
+          description: Proposal declined
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestCaseProposalResponse"
+        "400":
+          description: The reason is missing or too long
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
+        "404":
+          description: "Playbook or proposal not found, or the caller may not change\
+            \ the playbook"
+        "409":
+          description: The proposal was already decided (PROPOSAL_DECIDED)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
   /knowledge-bases/{caseId}/profiles/contract-analysis/test-suite/split:
     post:
       tags:
@@ -7675,7 +8028,8 @@ paths:
           - "null"
       responses:
         "200":
-          description: Server-sent agent session events
+          description: "Server-sent agent session events. An agent.turn.needs_input\
+            \ event includes turnId, status, and questionId."
           content:
             text/event-stream:
               schema:
@@ -7820,6 +8174,8 @@ paths:
     post:
       tags:
       - agent-sessions
+      description: Send a message or answer the pending document workspace question
+        with inReplyToQuestionId.
       operationId: submitAgentSessionMessage
       parameters:
       - name: sessionId
@@ -7842,8 +8198,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/AcceptedAgentTurn"
         "409":
-          description: Turn already active or client message ID reused with a different
-            message
+          description: "Turn already active, client message ID reused with a different\
+            \ message, or reply does not match the pending question"
         "503":
           description: Session runner unavailable
   /v1/agent/sessions/{sessionId}/turns:
@@ -7940,6 +8296,22 @@ paths:
                 $ref: "#/components/schemas/AcceptedAgentTurn"
 components:
   schemas:
+    AcceptTestCaseProposalRequest:
+      properties:
+        expectedSuiteRevision:
+          type: integer
+          format: int64
+      required:
+      - expectedSuiteRevision
+    AcceptTestCaseProposalResponse:
+      properties:
+        proposal:
+          $ref: "#/components/schemas/TestCaseProposalResponse"
+        suite:
+          $ref: "#/components/schemas/ProfileTestSuiteResponse"
+      required:
+      - proposal
+      - suite
     AcceptedAgentTurn:
       properties:
         turnId:
@@ -8365,6 +8737,28 @@ components:
           format: uuid
       required:
       - sessions
+    AgentSessionQuestion:
+      description: The document workspace question awaiting an answer.
+      properties:
+        questionId:
+          type: string
+          format: uuid
+        turnId:
+          type: string
+          format: uuid
+        text:
+          type: string
+        draftExpiresAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+          description: "Retention deadline for the temporary workspace draft, when\
+            \ the runner saved a checkpoint."
+      required:
+      - questionId
+      - text
+      - turnId
     AgentSessionView:
       properties:
         sessionId:
@@ -8396,6 +8790,13 @@ components:
             $ref: "#/components/schemas/AgentTurnView"
         links:
           $ref: "#/components/schemas/AgentSessionLinks"
+        pendingQuestion:
+          type:
+          - "null"
+          - object
+          allOf:
+          - $ref: "#/components/schemas/AgentSessionQuestion"
+          description: The document workspace question awaiting an answer.
       required:
       - capabilities
       - eventCursor
@@ -8452,6 +8853,8 @@ components:
           format: uuid
         status:
           type: string
+          description: Document workspace turns enter NEEDS_INPUT when they ask a
+            question.
         userText:
           type: string
         assistantText:
@@ -9824,6 +10227,39 @@ components:
       - reviewRevision
       - runId
       - timestamp
+    ContractAnalysisRunContractDocument:
+      properties:
+        jobGuid:
+          type: string
+        filename:
+          type: string
+        role:
+          type: string
+        textAvailable:
+          type: boolean
+        outlineAvailable:
+          type: boolean
+      required:
+      - filename
+      - jobGuid
+      - outlineAvailable
+      - role
+      - textAvailable
+    ContractAnalysisRunContractResponse:
+      properties:
+        documents:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContractAnalysisRunContractDocument"
+        statedFacts:
+          type:
+          - object
+          - "null"
+          additionalProperties: true
+          description: "Deal facts stated for the run, keyed by the playbook fact\
+            \ id."
+      required:
+      - documents
     ContractAnalysisRunDocument:
       properties:
         jobGuid:
@@ -9847,9 +10283,16 @@ components:
             \ in progress. REASON_TOO_LONG: a draft save gave a reason longer than\
             \ 500 characters. UNKNOWN_FACT: a stated fact names a fact the playbook\
             \ does not have. INVALID_FACT_VALUE: a stated fact value is null or does\
-            \ not fit the fact's value type or choices. The other codes reject a test-suite\
-            \ expectation that names a clause or red flag the playbook does not contain\
-            \ or uses an unsupported verdict, red flag outcome, or importance."
+            \ not fit the fact's value type or choices. USE_RUN_PROPOSAL: feedback\
+            \ on a contract check cannot be written to the test suite directly; it\
+            \ is sent as a proposed test case. NOT_A_CONTRACT_CHECK: a test case can\
+            \ be proposed only from a contract check, not from a draft test run. PROPOSAL_EXISTS:\
+            \ the finding already has an open proposal. PROPOSAL_DECIDED: the proposal\
+            \ was already accepted, declined or withdrawn. PROPOSAL_CONTRACT_MISSING:\
+            \ a document of the proposal's contract was removed. The other codes reject\
+            \ a test-suite expectation that names a clause or red flag the playbook\
+            \ does not contain or uses an unsupported verdict, red flag outcome, or\
+            \ importance."
           enum:
           - revalidation_required
           - UNKNOWN_CLAUSE
@@ -9863,6 +10306,11 @@ components:
           - REASON_TOO_LONG
           - UNKNOWN_FACT
           - INVALID_FACT_VALUE
+          - USE_RUN_PROPOSAL
+          - NOT_A_CONTRACT_CHECK
+          - PROPOSAL_EXISTS
+          - PROPOSAL_DECIDED
+          - PROPOSAL_CONTRACT_MISSING
           allowableValues:
           - revalidation_required
           - UNKNOWN_CLAUSE
@@ -9876,6 +10324,11 @@ components:
           - REASON_TOO_LONG
           - UNKNOWN_FACT
           - INVALID_FACT_VALUE
+          - USE_RUN_PROPOSAL
+          - NOT_A_CONTRACT_CHECK
+          - PROPOSAL_EXISTS
+          - PROPOSAL_DECIDED
+          - PROPOSAL_CONTRACT_MISSING
       required:
       - message
     ContractAnalysisRunListResponse:
@@ -10424,6 +10877,43 @@ components:
       - resultMode
       - slug
       - title
+    CreateTestCaseProposalRequest:
+      properties:
+        resultFingerprint:
+          type: string
+        clauseId:
+          type: string
+        expectedVerdict:
+          type: string
+          enum:
+          - satisfactory
+          - mixed
+          - flagged
+          - ai_unsure
+          - not_found
+          - does_not_apply
+          allowableValues:
+          - satisfactory
+          - mixed
+          - flagged
+          - ai_unsure
+          - not_found
+          - does_not_apply
+        expectedRedFlags:
+          additionalProperties:
+            type: string
+          description: "Expected outcome per red flag id of the clause: triggered\
+            \ or not_triggered."
+        reason:
+          type: string
+        idempotencyKey:
+          type: string
+      required:
+      - clauseId
+      - expectedVerdict
+      - idempotencyKey
+      - reason
+      - resultFingerprint
     DatasetClassifyDefaults:
       properties:
         targetDepth:
@@ -10520,6 +11010,12 @@ components:
       - caseId
       - datasetType
       - mappingVersion
+    DeclineTestCaseProposalRequest:
+      properties:
+        reason:
+          type: string
+      required:
+      - reason
     DependencyInfo:
       properties:
         guid:
@@ -16764,6 +17260,12 @@ components:
           items:
             type: string
             format: uuid
+        inReplyToQuestionId:
+          type:
+          - string
+          - "null"
+          format: uuid
+          description: Required when answering the pending document workspace question.
       required:
       - clientMessageId
       - text
@@ -16916,6 +17418,75 @@ components:
           additionalProperties: {}
       required:
       - fields
+    TestCaseProposalResponse:
+      properties:
+        proposalId:
+          type: string
+        knowledgeBaseId:
+          type: integer
+          format: int64
+        runId:
+          type: string
+        clauseId:
+          type: string
+        clauseName:
+          type: string
+        contractName:
+          type: string
+        profileRevision:
+          type:
+          - integer
+          - "null"
+          format: int64
+        expectedVerdict:
+          type: string
+        expectedRedFlags:
+          additionalProperties:
+            type: string
+        reason:
+          type: string
+        status:
+          type: string
+          enum:
+          - open
+          - accepted
+          - declined
+          - withdrawn
+          allowableValues:
+          - open
+          - accepted
+          - declined
+          - withdrawn
+        proposedBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        decidedBy:
+          type:
+          - string
+          - "null"
+        decidedAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        decisionReason:
+          type:
+          - string
+          - "null"
+      required:
+      - clauseId
+      - clauseName
+      - contractName
+      - createdAt
+      - expectedVerdict
+      - knowledgeBaseId
+      - proposalId
+      - proposedBy
+      - reason
+      - runId
+      - status
     TestSuiteCase:
       properties:
         id:

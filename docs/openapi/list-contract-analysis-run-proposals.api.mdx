@@ -1,0 +1,71 @@
+---
+id: list-contract-analysis-run-proposals
+title: "listContractAnalysisRunProposals"
+description: "Lists the test cases proposed from a check, newest first, in every status."
+sidebar_label: "listContractAnalysisRunProposals"
+hide_title: true
+hide_table_of_contents: true
+api: eJytVUuP20YM/isDnlpAu962ix5027yKAEWxMNJcFj4wGtqeZDSjDCk7gqH/XnAk27LlBAjQkx58DPnx4zcHENwwlC9QxSAJK7nDgL5jx3eJdo72DKsCLHGVXCMuBijhb8fCRrZkhFhMhUxsmhSbyGTNOsXaoKm2VH0pTKC9+qxdYimMC4Z2lDrDgtLyPRQQG0qoid9bKME7ltdjJU9jIcs2POfk6BkKaDBhTUJJyz5AwJqghNRqggKcFtigbKGARF9bl8hCKamlArjaUo1QHkC6RoNYkgsb6PuVOnMTAxOr/feHB31ctn0qwsR17j63CEWGjoJoBDaNd1XuZ/GZNewwPxZTwk5rFarzcYodJXF0+tJzFJBZqQV8CXHvyW7oFTJd+LggtKEEBaxjqlGGX38+atSAz618lcf2KtG18Z+M8S3zOKrvOjQprp2nJe0cuwGOwedlUm1ovVeWzaumbw1VQvYjJesquXnE0WdJ9p3PZD4AWut0BuifL6C9nruOHXla1yTxwNG5qQAKba0txIYCFIBVRY2Q0s9S5V3Ir3snW5twH7Q19D7u8ZOnj+hb4p8JHlDMu/Wquz2FRChkn27gMwHVotCduJo0xFLl7GXCl3PMMJCz2zTzzO1HR+jMl1cIz8/pp6v6cibkBf2uyDbtes6T+ZYU07W6QPTEgeIkIuPkVwWIE69wfiCW18h01IDlqBbaqLaVJzrs9arvtaPHh8e5hCzbYEIUs45tsIWJadAR9J6SqbHLxkRojZNMz5pkG1UYNyRZ+2QLJSxmYr1IbeDFITfQL5qJXLqwjhn8sZM3sWrf0I7N0/N7uFb2k1Ffagqisl4RswsbDbg3b5GdCvoeOyPRVDHsKInpYpuMHYNYLRYFoYAdpWHx4bf7P+4fsiZElhozI0bxVtU3R9k3R903itZU+S9qPZxl9/+9kMYFEvomi8ajC1pzm3yW5oz/jctyII8+yiOJzkNYFbCNLBp4OHxCpn+T73v9/bWl1EH5sipgh8mpQORLzTrWdwvlGj3TD1r/ZTluzq/me7Ufb52gXN+p/kAJuiLUnS7OXrd9S2gp5QIG21PWpknU7HrTm/PE0b/efoC+/w91auMP
+sidebar_class_name: "get api-method"
+info_path: docs/openapi/docudevs-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"listContractAnalysisRunProposals"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/contract-analysis/runs/{runId}/proposals"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Lists the test cases proposed from a check, newest first, in every status.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"runId","in":"path","required":true,"schema":{"type":"string"}}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"200":{"description":"Proposals of the check","content":{"application/json":{"schema":{"type":"array","items":{"properties":{"proposalId":{"type":"string"},"knowledgeBaseId":{"type":"integer","format":"int64"},"runId":{"type":"string"},"clauseId":{"type":"string"},"clauseName":{"type":"string"},"contractName":{"type":"string"},"profileRevision":{"type":["integer","null"],"format":"int64"},"expectedVerdict":{"type":"string"},"expectedRedFlags":{"additionalProperties":{"type":"string"}},"reason":{"type":"string"},"status":{"type":"string","enum":["open","accepted","declined","withdrawn"],"allowableValues":["open","accepted","declined","withdrawn"]},"proposedBy":{"type":"string"},"createdAt":{"type":"string","format":"date-time"},"decidedBy":{"type":["string","null"]},"decidedAt":{"type":["string","null"],"format":"date-time"},"decisionReason":{"type":["string","null"]}},"required":["clauseId","clauseName","contractName","createdAt","expectedVerdict","knowledgeBaseId","proposalId","proposedBy","reason","runId","status"],"title":"TestCaseProposalResponse"},"types":["array"]}}}},"404":{"description":"Run not found, or the caller may not read it"}}}
+>
+  
+</StatusCodes>
+
+
+      

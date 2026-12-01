@@ -678,6 +678,30 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "openapi/get-contract-analysis-run-contract",
+          label: "getContractAnalysisRunContract",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "openapi/get-contract-analysis-run-contract-outline",
+          label: "getContractAnalysisRunContractOutline",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "openapi/get-contract-analysis-run-contract-text",
+          label: "getContractAnalysisRunContractText",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "openapi/get-contract-analysis-run-playbook",
+          label: "getContractAnalysisRunPlaybook",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
           id: "openapi/get-contract-analysis-run-result",
           label: "getContractAnalysisRunResult",
           className: "api-method get",
@@ -694,6 +718,24 @@ const sidebar: SidebarsConfig = {
       type: "category",
       label: "contract-analysis-reviews",
       items: [
+        {
+          type: "doc",
+          id: "openapi/list-contract-analysis-run-proposals",
+          label: "listContractAnalysisRunProposals",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "openapi/propose-contract-analysis-run-test-case",
+          label: "proposeContractAnalysisRunTestCase",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "openapi/withdraw-contract-analysis-run-proposal",
+          label: "withdrawContractAnalysisRunProposal",
+          className: "api-method delete",
+        },
         {
           type: "doc",
           id: "openapi/get-contract-analysis-run-reviews",
@@ -1338,8 +1380,26 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "openapi/list-contract-analysis-test-case-proposals",
+          label: "listContractAnalysisTestCaseProposals",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
           id: "openapi/propose-contract-analysis-finding-test-case",
           label: "proposeContractAnalysisFindingTestCase",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "openapi/accept-contract-analysis-test-case-proposal",
+          label: "acceptContractAnalysisTestCaseProposal",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "openapi/decline-contract-analysis-test-case-proposal",
+          label: "declineContractAnalysisTestCaseProposal",
           className: "api-method post",
         },
         {

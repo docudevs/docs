@@ -1,0 +1,71 @@
+---
+id: get-contract-analysis-run-contract-outline
+title: "getContractAnalysisRunContractOutline"
+description: "Returns the outline of one captured document as the run read it."
+sidebar_label: "getContractAnalysisRunContractOutline"
+hide_title: true
+hide_table_of_contents: true
+api: eJy9VD1v2zAQ/SvETS3AWG6bSVuQBEGmBkY7BR7O1NliKpEKeXQrCPzvxcmSncRth6LoJOm+7717GoBxF6F8BOMdBzR8gQ6bPtp4EZKLsNZQUTTBdmy9gxJWxCm4qLgm5RM31pHyW+UdKYMdp0CVqrxJLTlWeIgLyalAWCnLC9DgOwoo5e4rKGFHfD31vppar5KbTZ8PLUBDhwFbYgoy7gAOW4ISQpIqGqzM1iHXoCHQc7KBKig5JNIQTU0tQjkA950kRQ7W7SBnfazz5Dd3yf59pbUEx867SFH8H5dLebzG7voMIH9cT/Anx5KEXddYMyJUPEXJHM47+80TGQYNWFVWQrF5CIIsW5lA5s05Zw2Xy8vzSVbJ6RdThBN3M6fOs9r65CotbmHRYNNQUC32o3MkdGJXoISWuPYToyNfXEMJxdlhFXJYxTAyl4/uYpgoyMUJFOu2ftzZciNL33iTbmgf1dXDPby9zKPzZt6rC95QjNbtJGGhbjFaiqy+Y6/YK+PdngKr3qdwBCOKp0JG0LCnEA+1Pyw+LZaQNXQ+cosjJdPl7IjVfK1qvmC1Su5kPR3xq4mHE+n/QlbTYTD94KJr0DqZN4VGGh3I+IXK5chF5xrKWUpzjNhOsphJWWuofWQpNgwbjPQ1NDmL+TlR6KF8XGvYY7C4EcoeB6hslPcKyi02kf4AwrvVpLf36nf7TEZ0vfCDTZIv0PCN+uPfQGT9H5vOGOV11lATVhTGvQ/eK2Oo4xd5Z+qWf8dRO3e3XyDnn6YW8Ik=
+sidebar_class_name: "get api-method"
+info_path: docs/openapi/docudevs-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"getContractAnalysisRunContractOutline"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/contract-analysis/runs/{runId}/contract/{jobGuid}/outline"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Returns the outline of one captured document as the run read it.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"runId","in":"path","required":true,"schema":{"type":"string"}},{"name":"jobGuid","in":"path","required":true,"schema":{"type":"string"}}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"200":{"description":"Captured document outline","content":{"application/json":{"schema":{"type":"object","additionalProperties":true}}}},"404":{"description":"Run, document or captured outline not found, or the caller may not read the run"}}}
+>
+  
+</StatusCodes>
+
+
+      
