@@ -481,6 +481,10 @@ save them again:
 
 <Example name="contract-analysis/update-test-suite" />
 
+Saving test cases that are the same as the current revision's writes no new
+revision: the response carries the current revision and fingerprint, and
+existing sign-offs stay current. Any real change writes the next revision.
+
 ### 3. Approve
 
 A person who has checked an expectation saves the suite again with `approved`
@@ -514,6 +518,8 @@ contract fails, the whole trial fails with a reason and cannot be attested.
 `POST /trials/{trialId}/attest` with the report's `reportId` and an optional
 `reason` records that a user or an API key accepts the report. The attestation
 stores who attested: the user id, or `api-key:<keyId>` for an API key.
+A trial started by an evaluation cannot be attested; the request is refused
+with 409 and code `EVALUATION_TRIAL`. Run a scored trial of the case instead.
 
 <Example name="contract-analysis/attest-trial" />
 
@@ -525,6 +531,26 @@ Publishing is possible only when the list is empty. A blocker appears when the
 draft changed after the trial, when an expectation names a clause or red flag
 that was removed from the draft (a stale expectation), when a scenario is not
 covered, or when source authority is required and not confirmed.
+
+Readiness also lists `cases`: each test case that has at least one
+expectation, with the state of its latest scored trial for the current draft
+and suite revision. Use it to show where each case stands, for example after a
+page reload. Each entry has:
+
+- `suiteCaseId` and `name`;
+- `trialId` and `status` of that trial (`PENDING`, `PASSED`, `FAILED` or
+  `ERROR`), or null when the case has no trial yet;
+- `passed`: whether that trial passed, null while it runs or when there is no
+  trial;
+- `attested`: whether that trial has been signed off;
+- `current`: whether the case counts toward readiness now;
+- `runnable`: whether every expectation of the case is approved, which a
+  scored trial needs before it can start;
+- `mandatory`: whether the case has a mandatory expectation, so publishing
+  needs it signed off.
+
+Trials run by an evaluation are not listed and never count toward readiness.
+The list is omitted when the suite has no expectations.
 
 <Example name="contract-analysis/check-readiness" />
 

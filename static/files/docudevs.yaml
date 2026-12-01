@@ -15283,6 +15283,55 @@ components:
       - suiteRevision
       - timeoutSeconds
       - trialKind
+    ProfileTrialReadinessCase:
+      description: A test case of the current suite and the state of its latest scored
+        trial.
+      properties:
+        suiteCaseId:
+          type: string
+        name:
+          type: string
+        trialId:
+          type:
+          - string
+          - "null"
+          description: "The latest scored trial of this case for the current suite\
+            \ revision and draft, not counting trials run by an evaluation. Null when\
+            \ there is none."
+        status:
+          type:
+          - string
+          - "null"
+          description: "Status of that trial: PENDING, PASSED, FAILED or ERROR. Null\
+            \ when there is no trial."
+        passed:
+          type:
+          - boolean
+          - "null"
+          description: Whether that trial passed. Null while it is running or when
+            there is no trial.
+        attested:
+          type: boolean
+          description: Whether that trial has been signed off.
+        current:
+          type: boolean
+          description: "Whether this case currently counts toward publish readiness:\
+            \ a passing, signed-off trial for the current draft, suite and configuration."
+        runnable:
+          type: boolean
+          description: "Whether every expectation of this case is approved, so a scored\
+            \ trial of it can start."
+        mandatory:
+          type: boolean
+          description: "Whether this case has a mandatory expectation, so publishing\
+            \ needs it signed off."
+      required:
+      - attested
+      - current
+      - mandatory
+      - name
+      - runnable
+      - suiteCaseId
     ProfileTrialReadinessResponse:
       properties:
         ready:
@@ -15329,6 +15378,13 @@ components:
             in the draft playbook.
           items:
             $ref: "#/components/schemas/TrialStaleExpectation"
+        cases:
+          type: array
+          description: "Each test case of the current suite that has at least one\
+            \ expectation, with its latest scored trial for the current suite revision\
+            \ and draft. Trials run by an evaluation are not listed."
+          items:
+            $ref: "#/components/schemas/ProfileTrialReadinessCase"
       required:
       - attestationCurrent
       - blockers
