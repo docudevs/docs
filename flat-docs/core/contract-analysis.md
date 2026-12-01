@@ -22,6 +22,7 @@ Contract analysis is an information-extraction and review aid. It does not provi
 | Analyze a package of several documents | [Analyze a package of documents](#analyze-a-package-of-documents) |
 | Tag a run, pin a playbook revision or state deal facts | [Describe a run](#describe-a-run) |
 | Read a run's verdict counts, list runs or remove one | [Read a run's summary](#read-a-runs-summary), [List runs](#list-runs), [Remove a run](#remove-a-run) |
+| Find checked contracts that no run uses | [Contracts with no run](#contracts-with-no-run) |
 | Record which guideline documents are policy, and read that record | [Source authority](#source-authority) |
 
 A run needs a playbook in the current format (`profileVersion` `2026-11`). A run against a playbook in any other format is refused with `400` and the message "unsupported contract analysis profile version".
@@ -321,7 +322,7 @@ The summary counts the findings by verdict and says whether the contract needs a
 | Query parameter | Meaning |
 | --- | --- |
 | `knowledgeBaseId` | Only runs of this playbook's case. |
-| `status` | Only runs in this status, for example `COMPLETED`. |
+| `status` | Only runs in this status, for example `COMPLETED`, ignoring case. Give several statuses separated by commas, such as `ERROR,TIMEOUT`, to list runs in any of them; blank entries are ignored. More than 10 statuses are refused with `400`. |
 | `mode` | `published` (the default) or `draft_trial`. |
 | `from`, `to` | Only runs created at or after `from` and at or before `to`, as ISO 8601 times. `from` later than `to` is refused with `400`. |
 | `clientReference` | Only runs created with this client reference. |
@@ -434,7 +435,55 @@ docudevs knowledge-base contract-analysis run-delete "$RUN_ID" --remove-contract
 
 A checked contract is a contract that you check against a playbook and keep in the playbook's case. Upload it like a test contract (see [Test contracts](./contract-analysis-playbooks.md#test-contracts)), with `datasetType=contract`. A checked contract is never a guideline source and is never indexed for case search. It stays in the case until you remove it, either with `DELETE /cases/{caseId}/documents/{documentId}` or by removing a run with `removeContract=true`.
 
+While a run uses a checked contract, as its anchor or among its contract documents, the contract cannot be deleted on its own. This holds for runs of every mode, including draft test runs. `DELETE /cases/{caseId}/documents/{documentId}` answers `409` with the body `{"code": "DOCUMENT_USED_BY_CHECK", "message": "This contract is used by a contract check. Remove the check first."}`. Remove the run with `removeContract=true` instead. Other documents, such as guidelines and test contracts, are not affected by this rule.
+
 A checked contract counts toward the case's limit of 200 documents, like guidelines and test contracts. When the case holds 200 documents, an upload is refused with `409` and the body `{"code": "CASE_DOCUMENT_LIMIT", "message": "This case holds the maximum of 200 documents. Remove documents to upload more."}`. An organization API key can upload to a playbook case that a user created.
+
+## Contracts with no run
+
+A checked contract that was uploaded for a run that was never started stays in the playbook's case. `GET /contract-analysis/unchecked-contracts?knowledgeBaseId={caseId}` lists the playbook's checked contracts that no run of your organization uses, oldest first, as `{"contracts": [{"documentId", "filename", "processingStatus", "createdAt"}]}`. An empty list may come back without the `contracts` field.
+
+- Runs of every mode count, including draft test runs, and so do runs that you cannot read yourself.
+- A contract is listed only once it can no longer be about to start a run: 15 minutes after upload when its processing has finished (`COMPLETED` or `FAILED`), and 24 hours after upload while it is still `PENDING` or `PROCESSING`.
+- Test contracts, guidelines and documents of other cases are never listed.
+
+You may call it when you may remove runs of that playbook. An organization API key follows the playbook access rule. An unknown case, a case that is not a playbook, or one you cannot change answers `404`. Remove a listed contract with `DELETE /cases/{caseId}/documents/{documentId}`; if a run started using it in the meantime, the delete is refused as described in [Checked contracts](#checked-contracts).
+
+**cURL**
+
+```bash
+curl -s -S -f -G "https://api.docudevs.ai/contract-analysis/unchecked-contracts" \
+  -H "Authorization: $API_KEY" \
+  --data-urlencode "knowledgeBaseId=42" | jq -r '(.contracts // [])[] | "\(.documentId)  \(.filename)  \(.processingStatus)"'
+```
+
+**Python**
+
+```python
+response = await client.list_unchecked_contracts(42)
+
+for contract in (response.parsed or {}).get("contracts", []):
+    print(contract["documentId"], contract["filename"], contract["processingStatus"])
+```
+
+**Java**
+
+```java
+import com.fasterxml.jackson.databind.JsonNode;
+
+JsonNode unchecked = client.listUncheckedContracts(42L);
+
+for (JsonNode contract : unchecked.path("contracts")) {
+    System.out.println(contract.path("documentId").asText() + " " + contract.path("filename").asText()
+            + " " + contract.path("processingStatus").asText());
+}
+```
+
+**CLI**
+
+```bash
+docudevs knowledge-base contract-analysis unchecked-contracts 42
+```
 
 ## Read a playbook
 
@@ -692,6 +741,7 @@ The example gives every document the role `policy`; set the role of each documen
 | `getContractAnalysisRun(runId)` | Read run status. |
 | `listContractAnalysisRuns(ContractAnalysisRunListOptions options)` | List runs with filters and paging. |
 | `deleteContractAnalysisRun(runId, removeContract)` | Remove a run, and optionally the checked contracts no other run uses. |
+| `listUncheckedContracts(knowledgeBaseId)` | List the playbook's checked contracts that no run uses. |
 | `getContractAnalysisRunResult(runId)` | Read the immutable run result. |
 | `getContractAnalysisRunReviews(runId)` | Read the current dispositions for a run. |
 | `putContractAnalysisRunReview(runId, clauseId, review)` | Record a disposition for one clause. |
@@ -701,7 +751,8 @@ The example gives every document the role `policy`; set the role of each documen
 The CLI covers the run lifecycle and most of the setup: run `docudevs knowledge-base contract-analysis --help` for every command, and see the [CLI reference](../reference/cli-reference.md#contract-analysis).
 
 - `run-create` accepts optional JSON files through `--package-members`, `--expected-missing` and `--excluded-documents`; include the anchor in the member list. It also takes `--client-reference`, `--metadata KEY=VALUE` (repeat for several entries), `--profile-revision` and `--stated-facts`, a JSON object or `@file.json`.
-- `run-list` lists runs with the filters of the list call; `run-delete RUN_ID [--remove-contract]` removes a run.
+- `run-list` lists runs with the filters of the list call; `--status` takes one status or several separated by commas. `run-delete RUN_ID [--remove-contract]` removes a run.
+- `unchecked-contracts KNOWLEDGE_BASE_ID` lists the playbook's checked contracts that no run uses.
 - `publish` takes `--trial-attestation-id` for the attestation of a scored trial.
 - Submit the one-document operation with `docudevs operations submit --type contract-analysis --parameter knowledgeBaseId=<id>`; add `--wait` to wait for completion. The `--llm-type` option is refused for this operation.
 - There is no command for source authority.

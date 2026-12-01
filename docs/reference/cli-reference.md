@@ -435,7 +435,7 @@ docudevs cases get-document CASE_ID DOCUMENT_ID
 
 ### `cases delete-document`
 
-Remove a document from a case.
+Remove a document from a case. A checked contract that a contract check uses is refused with status `409`; remove the check first.
 
 ```bash
 docudevs cases delete-document CASE_ID DOCUMENT_ID
@@ -692,7 +692,7 @@ docudevs knowledge-base contract-analysis run-list --knowledge-base-id 42 --clie
 ```
 
 - `--knowledge-base-id INTEGER`: Only runs of this playbook's case
-- `--status TEXT`: Only runs in this status
+- `--status TEXT`: Only runs in this status, or in any of several statuses separated by commas (`ERROR,TIMEOUT`)
 - `--mode [published|draft_trial]`: Run mode (default: `published`)
 - `--from TEXT`: Only runs created at or after this ISO 8601 time
 - `--to TEXT`: Only runs created at or before this ISO 8601 time
@@ -701,6 +701,14 @@ docudevs knowledge-base contract-analysis run-list --knowledge-base-id 42 --clie
 - `--actor-id TEXT`: Only runs started by this actor: a user id, or `api-key:<id>`
 - `--page INTEGER`: Zero-based page (default: `0`)
 - `--size INTEGER`: Page size (default: `25`, at most `100`)
+
+### `knowledge-base contract-analysis unchecked-contracts`
+
+List the playbook's checked contracts that no check uses, oldest first.
+
+```bash
+docudevs knowledge-base contract-analysis unchecked-contracts KNOWLEDGE_BASE_ID
+```
 
 ### `knowledge-base contract-analysis run-delete`
 

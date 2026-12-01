@@ -1262,7 +1262,7 @@ document = await client.get_case_document(123, "doc-uuid")
 
 ### delete_case_document
 
-Delete a document from a case.
+Delete a document from a case. A checked contract that a contract check uses is refused: the response has status code 409 and the code `DOCUMENT_USED_BY_CHECK`. Remove the check first.
 
 ```python
 await client.delete_case_document(123, "doc-uuid")
@@ -1628,7 +1628,7 @@ run = await client.create_contract_analysis_run(
 
 ### list_contract_analysis_runs
 
-List the contract-analysis runs you may read, newest first. The filters are optional: `knowledge_base_id`, `status`, `mode` (`"published"` by default), `from_`, `to`, `client_reference`, `anchor_job_guid` and `actor_id` (a user id such as `"42"`, or `"api-key:7"` for an API key); `page` starts at 0 and `size` defaults to 25 (at most 100). The response body is `{runs, page, size, total}`.
+List the contract-analysis runs you may read, newest first. The filters are optional: `knowledge_base_id`, `status` (one status, or several separated by commas such as `"ERROR,TIMEOUT"`), `mode` (`"published"` by default), `from_`, `to`, `client_reference`, `anchor_job_guid` and `actor_id` (a user id such as `"42"`, or `"api-key:7"` for an API key); `page` starts at 0 and `size` defaults to 25 (at most 100). The response body is `{runs, page, size, total}`.
 
 ```python
 response = await client.list_contract_analysis_runs(
@@ -1636,6 +1636,15 @@ response = await client.list_contract_analysis_runs(
     client_reference="deal-17",
 )
 runs = response.parsed.get("runs", [])
+```
+
+### list_unchecked_contracts
+
+List the playbook's checked contracts that no contract-analysis run uses, oldest first. Runs of every mode count. A contract is listed 15 minutes after upload once its processing has finished, or 24 hours after upload while it is still processing. The response body is `{contracts}`; each entry has `documentId`, `filename`, `processingStatus` and `createdAt`. It raises when the playbook is not found or you may not change it.
+
+```python
+response = await client.list_unchecked_contracts(knowledge_base_id)
+contracts = (response.parsed or {}).get("contracts", [])
 ```
 
 ### delete_contract_analysis_run

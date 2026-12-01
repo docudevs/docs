@@ -14,7 +14,7 @@ Open it from **Contract review** in the **Contracts** group of the sidebar.
 
 The list shows one row per check, newest first. Each row names the contract, the playbook and its revision, the status, how many clauses are flagged, mixed or AI unsure, who started the check (**You**, **A team member** or **API key**), when it started, and how many findings have been reviewed. Choose the contract name to open the check. Draft test runs of a playbook are not listed.
 
-You can filter the list by playbook, status, date range, client reference, and checks you started yourself. The dates are days in your own time zone. The list shows 10, 25, 50 or 100 checks per page, and it refreshes by itself while a listed check is still running.
+You can filter the list by playbook, status, date range, client reference, and checks you started yourself. The status filter offers **Waiting to start**, **Running**, **Completed** and **Failed**; **Failed** includes checks that ran out of time or were cancelled. The dates are days in your own time zone. The list shows 10, 25, 50 or 100 checks per page, and it refreshes by itself while a listed check is still running.
 
 ## Checking a contract
 
@@ -44,9 +44,13 @@ Select one or more rows and choose **Remove**. When every row on the page is sel
 
 Removing a check removes its findings and its reviews. Contracts uploaded for the check are removed too, unless another check or a test case uses them. Contracts held in other cases are kept. A check that is still running is kept, and the result says how many checks were removed and how many were kept. Removal cannot be undone.
 
+A contract that a check uses cannot be deleted on its own from the playbook's case. The case page says "This contract is used by a contract check. Remove the check first." Remove the check here instead; its contract goes with it.
+
 ## Contracts with no check
 
-Files uploaded on the **Check a contract** page stay in the playbook's case even when the check is never started, for example when you leave the page or choose another playbook before the check starts. When the list is filtered to one playbook, it says how many of that playbook's uploaded contracts no check uses, and **Remove them** removes them after you confirm. Contracts uploaded in the last 15 minutes are not counted, because a check may be about to use them.
+Files uploaded on the **Check a contract** page stay in the playbook's case even when the check is never started, for example when you leave the page or choose another playbook before the check starts. When the list is filtered to one playbook, it says how many of that playbook's uploaded contracts no check uses, and **Remove them** removes them after you confirm. Contracts uploaded in the last 15 minutes are not counted, because a check may be about to use them. A contract that is still being read is counted only after 24 hours. Draft test runs on the playbook count as checks here, so a contract used by one is not offered for removal.
+
+Just before removing, the page asks again which contracts have no check and removes only those. If a check started using one of them in the meantime, it is kept and counted among those that could not be removed.
 
 ## The 200-file limit
 

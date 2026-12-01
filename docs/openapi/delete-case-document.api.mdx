@@ -5,7 +5,7 @@ description: "deleteCaseDocument"
 sidebar_label: "deleteCaseDocument"
 hide_title: true
 hide_table_of_contents: true
-api: eJy9U02P00AM/Ssjn0CK2i4gDrkh2sNKHBCCE+rBm7jtaJOZWY9TiKL8d+y0TQu7EuLCKTP+ePPeszOA4D5D+R0qzJRhW0BMxCg+hvsaSqipIaGPmlzHqmspCBSQkLHVMFvnAEEvWmoI2lOAD3pLKAc9Mz11nkmhhDsqIFcHahHKAaRP1uWD0J5YS3eRW5RT6P07GMdihq7Pb/87fBb2Ya9gWyvOKQaTqfk3q5V9asoV+2R6X1TrtM5dGo3TXzuUlXpziFf3JseUbgnLyeXlcLJqXF50aegqcZw07uKkwktjMgx8TcfsPny+hz85zMmZdOJYUc6q3BoWboPZUxb3A3sn0VUxHInF9bFjN3OwTI2Ciq/ZfMK+W7xdrEBlp5ilxWCkLkOZxDnT7m7E/8ZtnoPQT1mmBnV4CtZxY7mTK5fdK6CcV2gmZdGb6esUD0rEmobhQau/cTOOFn7qiHuN6/GI7PHBfNPlrH22s05jh02mZ/zUCzHiJbz6cl6m105ffZH3OYihN5Ow6eymx0fqrz+A7e1/fPXGnXE73izfevNp83WjO/sL+zpSgw==
+api: eJy9VE1v2zAM/SsCTy2gJd1WDJh36pIAK/aJrj0MQVAwMhNrtSVXpLMZhv/7ICVxsjaXXeaLbYp8Ivke2YHgmiGbg0EmhoUGX1NAsd5d55BBTiUJTZBp6k1TkRPQUGPAioRCjOzAYUWQJYTrHDRYBxnUKAVoCPTY2EA5ZBIa0sCmoAoh60DaOkZZJ7SmABpWPlQoW9ObS+h7PUDnu7v/HZ4lWLeGvl9EZ669i2VmHby6uIyvnNgEW8d6IYN9jWpbdg69hstTjrEhyge1T0w5L2rlG5fraJaClMGypKAqbNOhKdCtaXfCtEV++xz5tqADqmUVaEWBnKFcLdsUjkbshlTdLEvLBeXKeCcBjbxAh2XLllUd/MqWNFJP0VCZgszDUZCSAiXa9//JQTVMrJCVFVboTOFDrAsr79bJNrjv0VmdGZ+Tmn6d3H2efbm9v/s+m96//3E/+TCbfDx/pwJVfrNrQLpiZQPLCDRErCisrAOs69KaJL/xT44N6Y44rUMUp9gtg/G6E0xrqIgZ16fO+mPFzLcIB/+FBrFS0o7fvRgm3q1Ka+RmJx/o46Of8HZyUCqSwh/GKI2OFJDBOI3buNvOTD8eujjuDlrvk9hXPhWySyyCT2nD6urbNTzNYTgcdFwHb4jZunUMGKkZsiUW9QtbJT6yuKEgqvVNOGJSvMpREDRsKPAW++Xo9egidrf2LBUmZvbTmYpTaSaOiv8rt4EKod8yrku0LoI1oUzEpq7sl5CGbNglQ1LRerQGFhoKzxKDum6JTHeh7PtofmwotJDNFxo2GCwuY9/mHeSW43cO2QpLpmf5DSqEs5udRs4V6NN574zo2tgkLJv4BxoeqD1swrjA/uOtR93pF72GgjCnkGrfOlwZQ7UchT6btrglB81OZ59mtzPo+z+LMxz/
 sidebar_class_name: "delete api-method"
 info_path: docs/openapi/docudevs-api
 custom_edit_url: null
@@ -62,7 +62,7 @@ deleteCaseDocument
 <StatusCodes
   id={undefined}
   label={undefined}
-  responses={{"200":{"description":"deleteCaseDocument 200 response"}}}
+  responses={{"204":{"description":"Document deleted"},"404":{"description":"Case or document not found, or the caller may not change the case"},"409":{"description":"The document is referenced by the active published contract-analysis profile. The document is a checked contract that a contract check uses as its anchor or among its contract documents (code DOCUMENT_USED_BY_CHECK); remove the check first.","content":{"application/json":{"schema":{"properties":{"code":{"type":"string"},"message":{"type":"string"}},"required":["code","message"],"title":"CaseDocumentConflictResponse"}}}}}}
 >
   
 </StatusCodes>

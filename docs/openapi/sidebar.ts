@@ -682,6 +682,12 @@ const sidebar: SidebarsConfig = {
           label: "getContractAnalysisRunResult",
           className: "api-method get",
         },
+        {
+          type: "doc",
+          id: "openapi/list-unchecked-contracts",
+          label: "listUncheckedContracts",
+          className: "api-method get",
+        },
       ],
     },
     {

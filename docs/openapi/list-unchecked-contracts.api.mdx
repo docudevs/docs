@@ -1,0 +1,71 @@
+---
+id: list-unchecked-contracts
+title: "listUncheckedContracts"
+description: "Lists the playbook's checked contracts that no contract-analysis run of the organization uses, in any mode, oldest first. A contract whose processing finished is listed 15 minutes after upload; one still pending or processing is listed 24 hours after upload."
+sidebar_label: "listUncheckedContracts"
+hide_title: true
+hide_table_of_contents: true
+api: eJztVk1vIzcM/SsEL9sCEye7TXtwT1PHuzDqtQPHTlsEgaFoaI82GmlWlJy4gf97wfFHJol3Lz22lxgRyScOH/nEJ4xqydi9Qe1dDErHE+WUXbPhk5Ac422GBbEOpo7GO+zi0HBkiCVBbdX6zvv7dwy6JH1PBexBxEFFcB7ewEJIDvyiQfBhqZz5Wwk0JCbOwDhQbg2VLygDbwviCAsTOHYgP4DBQ+mZoA5eE7NxS1gYZ7ikAgyDNRypgPc/Q2VcisSgFpECpNp6VfwK3hFwNNZCTa6QaB/aWM8QH86h9Cm8BOhghr6m0GQ9KLCL4j1zuxr09iXADGsVVEWRglT4CZ2qCLt47/yDpWJJvymmQYEZGins10RhjRkG+ppMoAK7MSTKkB5r6wvC7kJZpgxZl1Qp7D5hXNeCZ1ykJQXMcOFDpeL26Jdz3GxuBY5r75hYIj6cncnPS0Z7b8h7MLFsyBPLSxowazqFXBQgVdfW6KYSp19Y0J5a+dVB6hTN9u4DfCt1FYKSbzaRKn4bUnidKnJRqnyI4RiMW+Imw4WxtK3pEeMzoVdRxcRHnXQgFanI47P1Zm/O0CVrZQAOZS1UpJNoKsLNpk3UTTvTVl5HsrjNMJpoJY03LYOb17DPNftenIzkZEezYGwyPD87f0v05W5gwfkIC59ckUnryyRqZS0FqNS6MepSuSWB+Rd0V8Sslse50U0/f6fiL/MOtFLWFM298315uqCgTnf7fJqe9SmCcqBipGZ+6ZF0aqzau4VZpu3QQpU4wh3BAZiKDvQ/X07/ml/1p13BEEvaejNZ0gLnPAgwaMXEHZhOBvlwPpmNRoPRJ0nn4Hjw2ulMqRgUxGCUFYGrg18GYu7ApJ9fjUfz6Xg8H463IEVQiwisVgRL+aMgkGLvwHq3JGFLOfj57Ew4EvIpcAdmo99H4z9G8495b9pkEuWbYCFaKZ0o1zf/tHUbCk/c0F2qFXVgMLrOh4OLBmR+nQ9n/ddQUhMSfRSepHUOCAuzxRa3d7xzFHrFS5fe6KZiovmxpADSAQyBvpCOUhrieMLJRAJ6rEnHbeW3j8guf21V4gYvSD5WLb/xNdKwyjjxlDdF2EyOU137IF+yolAYHbNnGJ+i9hU1w2AqcVNOk+g8uVRJgx7tQMxwX/feMJ9d9VsHk/7F/OMw/4QZ7st63Z9cDHrT1sneaT6eTXvjz/2WafD5cjyZ5qOeHF7MLoeDXj7tz/t/XvZ703w6GI8ww0PHYoYvmhEzfNVZrdSE3tZNz2zL4Clr/YO6s3QtDPJ/6NtfS+9ev1rCu9fbfLfKTJLrh+DDC+3dZFhRLL0sBkuKzRYQS+zi6ZtV6DTtlfxEt7YG4xa+UcfdtRdepwtaMeSXA3ytjQfjxe4Fam8y+eWgA33FRvToQa0hNgvZikKEtU8yv9sgFkuhosIMVxR4i/2+81PnrHlLPcdKNXK/22Fk5YHDQwTtpedFfk/Pz8f/m6Moyu4tjPQYT2urjJP6pmCbB7RplCOrOGZ4rFVuMyw9Rwl5erpTTLNgNxs53u6SsnMWhmWci8P6+E16fpjsuv9H+Fae97Q+ur82co9dRFk4VyoYuRK7N7ebDEtSBYUml214rjXVsRX1ZqsQlMMMfepPcbP5B6lHXNU=
+sidebar_class_name: "get api-method"
+info_path: docs/openapi/docudevs-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"listUncheckedContracts"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/contract-analysis/unchecked-contracts"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Lists the playbook's checked contracts that no contract-analysis run of the organization uses, in any mode, oldest first. A contract whose processing finished is listed 15 minutes after upload; one still pending or processing is listed 24 hours after upload.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"knowledgeBaseId","in":"query","required":true,"explode":false,"schema":{"type":"integer","format":"int64"}}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"200":{"description":"Checked contracts with no check, oldest first","content":{"application/json":{"schema":{"properties":{"contracts":{"type":"array","items":{"properties":{"documentId":{"type":"string"},"filename":{"type":"string"},"processingStatus":{"type":"string"},"createdAt":{"type":["string","null"],"format":"date-time"}},"required":["documentId","filename","processingStatus"],"title":"UncheckedContract"}}},"required":["contracts"],"title":"UncheckedContractListResponse"}}}},"404":{"description":"Playbook not found, or the caller may not change it","content":{"application/json":{"schema":{"properties":{"message":{"type":"string"},"code":{"type":["string","null"],"description":"revalidation_required: a publication without an attested execution configuration must be revalidated. EMPTY_SET: an evaluation selected no test cases. TRIAL_RUNNING: a selected test case still has a trial in progress. REASON_TOO_LONG: a draft save gave a reason longer than 500 characters. UNKNOWN_FACT: a stated fact names a fact the playbook does not have. INVALID_FACT_VALUE: a stated fact value is null or does not fit the fact's value type or choices. The other codes reject a test-suite expectation that names a clause or red flag the playbook does not contain or uses an unsupported verdict, red flag outcome, or importance.","enum":["revalidation_required","UNKNOWN_CLAUSE","UNKNOWN_RED_FLAG","INVALID_VERDICT","INVALID_RED_FLAG_OUTCOME","INVALID_IMPORTANCE","DUPLICATE_EXPECTATION","EMPTY_SET","TRIAL_RUNNING","REASON_TOO_LONG","UNKNOWN_FACT","INVALID_FACT_VALUE"],"allowableValues":["revalidation_required","UNKNOWN_CLAUSE","UNKNOWN_RED_FLAG","INVALID_VERDICT","INVALID_RED_FLAG_OUTCOME","INVALID_IMPORTANCE","DUPLICATE_EXPECTATION","EMPTY_SET","TRIAL_RUNNING","REASON_TOO_LONG","UNKNOWN_FACT","INVALID_FACT_VALUE"]}},"required":["message"],"title":"ContractAnalysisRunErrorResponse"}}}}}}
+>
+  
+</StatusCodes>
+
+
+      

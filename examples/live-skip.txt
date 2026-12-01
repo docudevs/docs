@@ -65,6 +65,7 @@ contract-analysis/get-trial	needs an existing resource id
 contract-analysis/import-playbook	needs an existing resource id
 contract-analysis/list-draft-revisions	needs an existing resource id
 contract-analysis/list-runs	needs an existing resource id
+contract-analysis/list-unchecked-contracts	needs an existing resource id
 contract-analysis/list-run-reviews	needs an existing resource id
 contract-analysis/mark-test-contract	needs an existing resource id
 contract-analysis/prepare-test-package	needs an existing resource id

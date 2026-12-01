@@ -1154,8 +1154,20 @@ paths:
         schema:
           type: string
       responses:
-        "200":
-          description: deleteCaseDocument 200 response
+        "204":
+          description: Document deleted
+        "404":
+          description: "Case or document not found, or the caller may not change the\
+            \ case"
+        "409":
+          description: The document is referenced by the active published contract-analysis
+            profile. The document is a checked contract that a contract check uses
+            as its anchor or among its contract documents (code DOCUMENT_USED_BY_CHECK);
+            remove the check first.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaseDocumentConflictResponse"
     patch:
       tags:
       - cases
@@ -2899,6 +2911,9 @@ paths:
           format: int64
       - name: status
         in: query
+        description: "Live status to match, case-insensitively. Several statuses may\
+          \ be given separated by commas (for example ERROR,TIMEOUT); a run matches\
+          \ any of them. Blank entries are ignored; at most 10 statuses."
         explode: false
         schema:
           type:
@@ -2969,7 +2984,8 @@ paths:
               schema:
                 $ref: "#/components/schemas/ContractAnalysisRunListResponse"
         "400":
-          description: "Unsupported mode, or from is later than to"
+          description: "Unsupported mode, from is later than to, or status names more\
+            \ than 10 statuses"
           content:
             application/json:
               schema:
@@ -3124,6 +3140,36 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ContractAnalysisReviewResponse"
+  /contract-analysis/unchecked-contracts:
+    get:
+      tags:
+      - contract-analysis-runs
+      description: "Lists the playbook's checked contracts that no contract-analysis\
+        \ run of the organization uses, in any mode, oldest first. A contract whose\
+        \ processing finished is listed 15 minutes after upload; one still pending\
+        \ or processing is listed 24 hours after upload."
+      operationId: listUncheckedContracts
+      parameters:
+      - name: knowledgeBaseId
+        in: query
+        required: true
+        explode: false
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: "Checked contracts with no check, oldest first"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UncheckedContractListResponse"
+        "404":
+          description: "Playbook not found, or the caller may not change it"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractAnalysisRunErrorResponse"
   /document/acroform-metadata:
     post:
       tags:
@@ -8595,6 +8641,15 @@ components:
       - filename
       - organizationId
       - processingStatus
+    CaseDocumentConflictResponse:
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+      required:
+      - code
+      - message
     CaseDocumentLimitResponse:
       properties:
         code:
@@ -17457,6 +17512,31 @@ components:
       - estimatedCriteria
       - estimatedDocuments
       - estimatedUnits
+    UncheckedContract:
+      properties:
+        documentId:
+          type: string
+        filename:
+          type: string
+        processingStatus:
+          type: string
+        createdAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+      required:
+      - documentId
+      - filename
+      - processingStatus
+    UncheckedContractListResponse:
+      properties:
+        contracts:
+          type: array
+          items:
+            $ref: "#/components/schemas/UncheckedContract"
+      required:
+      - contracts
     UpdateConnectionRequest:
       properties:
         fieldValues:

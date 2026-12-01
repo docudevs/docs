@@ -83,6 +83,8 @@ Deleting a [records](./records-datasets.md) case also removes its records, searc
 
 <Example name="cases/delete-document" />
 
+A delete is refused with `409` in two cases. The first is a guideline document that the active published playbook was built from. The second is a checked contract that a contract check uses; its body is `{"code": "DOCUMENT_USED_BY_CHECK", "message": "This contract is used by a contract check. Remove the check first."}` (see [Checked contracts](../core/contract-analysis.md#checked-contracts)).
+
 ## Document Summaries
 
 When documents are uploaded to a case, DocuDevs automatically generates AI-powered summaries for each document. These summaries include a text overview, document type classification, key entities, and a section breakdown — useful for quick triage, compliance checks, and building evaluation workflows.
