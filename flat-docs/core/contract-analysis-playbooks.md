@@ -27,7 +27,8 @@ contracts and every finding before relying on them.
 Playbooks come from import: you write or edit the playbook as JSON and import
 it. The format is described in [Playbook format](../reference/playbook-format.md),
 which also carries the JSON Schema. You can also build the first set of clauses
-from uploaded guideline documents (see [Build clauses from guidelines](#build-clauses-from-guidelines)).
+from uploaded guideline documents (see [Build clauses from guidelines](#build-clauses-from-guidelines)),
+and rebuild them when the guidelines change (see [Rebuilding from guidelines](#rebuilding-from-guidelines)).
 You can edit clauses, test a draft against contracts with known answers and
 publish it through the API or CLI (see [Edit a playbook](#edit-a-playbook) and
 [Test and publish a playbook](#test-and-publish-a-playbook)), and in the app. Runs
@@ -1918,10 +1919,10 @@ Changing the documents makes the confirmation stale.
 The request starts a background job and returns its job ID. When the job
 finishes, the draft holds the generated clauses.
 
-The build is available only for the first build. If the playbook already has
-clauses, the request fails with `400` and the message "Rebuilding a playbook
-that already has clauses is not available yet." Change an existing playbook by
-exporting it, editing the JSON and importing it again.
+On a playbook that already has clauses the same request starts a rebuild; see
+[Rebuilding from guidelines](#rebuilding-from-guidelines). A first build without
+both sides fails with `400`, status `REJECTED` and the message "A first build
+needs both parties: ourParty and counterparty."
 
 ### Suggested roles and sides
 
@@ -2122,6 +2123,302 @@ written until you save the suite, which sets `recordedBy` as for any expectation
 clause that already has an expectation in that test case gets no suggestion. The Upload
 step shows the facts of an example source under its suggestion as "Sample contract:
 \<type>, \<parties>, governed by \<law>, \<date>".
+
+## Rebuilding from guidelines
+
+The clauses of a playbook come from the guidelines it was built from. When you
+add, replace, remove or exclude a guideline, the clauses do not follow on their
+own: rebuild them from the guidelines, review what would change, and apply it to
+the draft.
+
+### What triggers a rebuild
+
+Changing the guidelines makes their roles unconfirmed. The profile reports the
+difference: `guidelinesChangedSinceBuild` is `true` and `guidelineChanges` lists
+the file names `added` and `removed` since the clauses were built. Excluded
+guidelines are left out of that comparison. The draft can still be saved, edited
+and tested; it cannot be published until its guidelines are the current ones.
+Publishing such a draft fails with `422`, validation error code
+`SOURCE_SET_MISMATCH` and the message "The clauses were built from other
+guidelines than the playbook has now. Rebuild from guidelines, or remove or
+exclude the guidelines that changed."
+
+In the app, the playbook page says which guidelines changed on every step and
+offers **Rebuild from guidelines** on the Upload step once the roles are
+confirmed again. A guideline the published revision uses can be excluded but not
+deleted while that revision is live.
+
+Through the API, confirm the roles (see [Source authority](./contract-analysis.md#source-authority))
+and send `POST /knowledge-bases/{caseId}/profiles/contract-analysis/generate`
+again. On a playbook with clauses this starts a rebuild: it reads all current
+guidelines that are not excluded and uses the draft's sides and scope, so sides
+and scope in the request are ignored. A rebuild uses credits like a build. It
+fails with `409` and validation error code `SOURCE_AUTHORITY_UNCONFIRMED` while
+the roles are not confirmed for the current guidelines.
+
+**cURL**
+
+```bash
+CASE_ID=42  # id of the case that holds the playbook and its guidelines
+
+# A rebuild uses the draft's sides and scope, so the body can be empty
+curl -s -S -f -X POST "https://api.docudevs.ai/knowledge-bases/$CASE_ID/profiles/contract-analysis/generate" \
+  -H "Authorization: $API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}' | jq .
+
+deadline=$((SECONDS + 3000))
+while [ "$SECONDS" -lt "$deadline" ]; do
+  STATE=$(curl -s -S -f "https://api.docudevs.ai/knowledge-bases/$CASE_ID/profiles/contract-analysis?view=draft" \
+    -H "Authorization: $API_KEY" | jq -r '.pendingRebuild.state // "none"')
+  echo "Rebuild: $STATE"
+  case "$STATE" in
+    ready|failed|none) break ;;
+  esac
+  sleep 15
+done
+```
+
+**Python**
+
+```python
+case_id = 42  # id of the case that holds the playbook and its guidelines
+
+# A rebuild uses the draft's sides and scope; the sides given here are ignored
+started = await client.generate_contract_analysis_profile(
+    case_id,
+    our_party="Acme Corp",
+    counterparty="Globex Ltd",
+)
+print(f"Rebuild job: {started.parsed['jobGuid']}")
+
+deadline = time.monotonic() + 3000
+state = "running"
+while state == "running" and time.monotonic() < deadline:
+    await asyncio.sleep(15)
+    profile = await client.get_contract_analysis_profile(case_id, view="draft")
+    pending = profile.parsed.get("pendingRebuild") or {}
+    state = pending.get("state", "none")
+    print(f"Rebuild: {state}")
+```
+
+**Java**
+
+```java
+import com.fasterxml.jackson.databind.JsonNode;
+
+long caseId = 42L; // id of the case that holds the playbook and its guidelines
+
+// A rebuild uses the draft's sides and scope; the sides given here are ignored
+JsonNode started = client.generateContractAnalysisProfile(caseId, "Acme Corp", "Globex Ltd");
+System.out.println("Rebuild job: " + started.path("jobGuid").asText());
+
+long deadline = System.currentTimeMillis() + 3_000_000L;
+String state = "running";
+while (state.equals("running") && System.currentTimeMillis() < deadline) {
+    Thread.sleep(15_000L);
+    JsonNode profile = client.getContractAnalysisProfile(caseId, "draft");
+    state = profile.path("pendingRebuild").path("state").asText("none");
+    System.out.println("Rebuild: " + state);
+}
+```
+
+**CLI**
+
+```bash
+CASE_ID=42  # id of the case that holds the playbook and its guidelines
+
+# A rebuild uses the draft's sides and scope; the sides given here are ignored
+docudevs knowledge-base contract-analysis generate "$CASE_ID" \
+  --our-party "Acme Corp" \
+  --counterparty "Globex Ltd"
+```
+
+While the rebuild runs, the draft stays editable and testable and the published
+revision stays live. The profile reports the rebuild as `pendingRebuild` with its
+`generationJobGuid`, `startedAt`, `baseDraftRevision` and a `state`: `running`,
+`ready`, or `failed` with the reason in `failure`. A failed rebuild leaves the
+draft as it was. Starting a rebuild while one is running returns the running one;
+starting one while a ready rebuild is waiting replaces it. Nothing in the draft
+changes until a rebuild is applied.
+
+### The review
+
+`GET .../generations/{generationJobGuid}/comparison` compares a ready rebuild
+with the draft as it is now, clause by clause. Each entry of `elements` is a
+clause with its `clauseId`, the `current` and the `proposed` clause, and a
+`kind`:
+
+| Kind | Meaning | Default action |
+| --- | --- | --- |
+| `added` | The guidelines describe a provision the playbook lacks | `accept_proposed` (add it) |
+| `changed` | A clause built from the guidelines would read differently | `accept_proposed` |
+| `removed` | No current guideline supports a clause built from guidelines | `accept_proposed` (remove it) |
+| `edited_by_person` | The clause, or a red flag, alternative, risk factor or identification hint in it, was written or changed by hand, and the rebuild would change or remove it | `keep_current` |
+
+Unchanged clauses are not listed. A clause and its rebuilt version that differ
+only in how they are written (spacing, the order of fields or passages, an empty
+list against a missing one) count as unchanged. Old and new clauses are matched
+by id first and then by the guideline passages they cite, so a clause the
+rebuild names differently keeps its id, and with it its test expectations and
+finding reviews.
+
+Each entry also says what applying it costs: `lostEdits` names the hand-made
+parts that using the rebuilt clause would replace (for example `the clause text`
+or `red flag "…"`), `expectationCount` the test expectations that name the
+clause, and `droppedPassages` the passages of the current clause that cite a
+guideline the rebuild did not read. `facts` lists the deal facts the rebuild
+adds, changes or removes, and `guidelines` the file names the rebuild read that
+the draft was not built from (`added`) and the reverse (`removed`).
+`draftChangedSinceRebuild` is `true` when the draft was edited after the rebuild
+started; the comparison is then against the draft as it is now.
+
+A rebuild that is not ready is refused with `409` and its `state` (`running`,
+`failed`, `superseded`, `applied` or `rejected`).
+
+In the app, **Review rebuild** lists the clauses grouped as edited by a person,
+removed, changed and added, says in words what would change, and offers **Use
+the rebuilt clause** or **Keep the current clause** for each one.
+
+### Applying a rebuild
+
+`POST .../generations/{generationJobGuid}/apply` takes the
+`expectedDraftRevision` and `expectedDraftFingerprint` from the comparison and
+`decisions` keyed by clause id, each `{"action": "accept_proposed"}` or
+`{"action": "keep_current"}`. A listed clause without a decision takes its
+default action. To leave an added clause out, keep the current state with
+`keep_current`; to keep a clause the rebuild removed, also use `keep_current`.
+
+**cURL**
+
+```bash
+CASE_ID=42  # id of the case that holds the playbook
+REBUILD_JOB="<rebuild-job>"  # pendingRebuild.generationJobGuid from the profile
+
+COMPARISON=$(curl -s -S -f "https://api.docudevs.ai/knowledge-bases/$CASE_ID/profiles/contract-analysis/generations/$REBUILD_JOB/comparison" \
+  -H "Authorization: $API_KEY")
+echo "$COMPARISON" | jq -r '(.elements // [])[] | "\(.clauseId): \(.kind), default \(.defaultAction)"'
+
+# Keep the current version of one clause; every other listed clause takes its default
+REQUEST=$(echo "$COMPARISON" | jq --arg job "$REBUILD_JOB" '{
+  generationJobGuid: $job,
+  expectedDraftRevision: .currentDraftRevision,
+  expectedDraftFingerprint: .currentDraftFingerprint,
+  decisions: {"liability_cap": {"action": "keep_current"}}
+}')
+
+curl -s -S -f -X POST "https://api.docudevs.ai/knowledge-bases/$CASE_ID/profiles/contract-analysis/generations/$REBUILD_JOB/apply" \
+  -H "Authorization: $API_KEY" \
+  -H "Content-Type: application/json" \
+  -d "$REQUEST" | jq '{draftRevision, changed, staleExpectations}'
+```
+
+**Python**
+
+```python
+case_id = 42  # id of the case that holds the playbook
+rebuild_job = "<rebuild-job>"  # pendingRebuild.generationJobGuid from the profile
+
+comparison = await client.get_contract_analysis_generation_comparison(case_id, rebuild_job)
+if comparison.status_code != 200:
+    raise SystemExit(f"The rebuild cannot be reviewed: {comparison.status_code}")
+for element in comparison.parsed.get("elements", []):
+    print(f"{element['clauseId']}: {element['kind']}, default {element['defaultAction']}")
+
+# Keep the current version of one clause; every other listed clause takes its default
+applied = await client.apply_contract_analysis_generation(
+    case_id,
+    rebuild_job,
+    expected_draft_revision=comparison.parsed["currentDraftRevision"],
+    expected_draft_fingerprint=comparison.parsed["currentDraftFingerprint"],
+    decisions={"liability_cap": {"action": "keep_current"}},
+)
+if applied.status_code != 200:
+    raise SystemExit(f"The rebuild was not applied: {applied.status_code}")
+print(f"Draft revision {applied.parsed['draftRevision']}, changed: {applied.parsed['changed']}")
+```
+
+**Java**
+
+```java
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+long caseId = 42L; // id of the case that holds the playbook
+String rebuildJob = "<rebuild-job>"; // pendingRebuild.generationJobGuid from the profile
+
+JsonNode comparison = client.getContractAnalysisGenerationComparison(caseId, rebuildJob);
+for (JsonNode element : comparison.path("elements")) {
+    System.out.println(element.path("clauseId").asText() + ": " + element.path("kind").asText()
+            + ", default " + element.path("defaultAction").asText());
+}
+
+// Keep the current version of one clause; every other listed clause takes its default
+JsonNode decisions = new ObjectMapper().readTree("{\"liability_cap\": {\"action\": \"keep_current\"}}");
+JsonNode applied = client.applyContractAnalysisGeneration(caseId, rebuildJob,
+        comparison.path("currentDraftRevision").asLong(),
+        comparison.path("currentDraftFingerprint").asText(),
+        decisions);
+System.out.println("Draft revision " + applied.path("draftRevision").asLong()
+        + ", changed: " + applied.path("changed").asBoolean());
+```
+
+**CLI**
+
+```bash
+CASE_ID=42  # id of the case that holds the playbook
+REBUILD_JOB="<rebuild-job>"  # pendingRebuild.generationJobGuid from the profile
+
+docudevs knowledge-base contract-analysis generation-compare "$CASE_ID" "$REBUILD_JOB"
+
+# Keep the current version of one clause; every other listed clause takes its default
+cat > decisions.json <<'JSON'
+{"liability_cap": {"action": "keep_current"}}
+JSON
+
+docudevs knowledge-base contract-analysis generation-apply "$CASE_ID" "$REBUILD_JOB" \
+  --decisions decisions.json
+```
+
+Applying writes one new draft revision:
+
+- An accepted clause is the rebuilt clause, under the current clause's id; it
+  and its line items count as built from guidelines again.
+- A kept clause keeps its text and its authorship. Its passages that cite a
+  guideline the rebuild did not read are dropped; a clause or line item left
+  without passages counts as written by hand.
+- A clause written entirely by hand, with no guideline passages, is never
+  proposed for removal and stays.
+- Deal facts follow the clauses. A fact is kept while any remaining clause or
+  risk factor refers to it, added when an accepted clause needs it, and removed
+  only when nothing refers to it and it was built from guidelines, not written by
+  hand. A removed fact appears in the comparison's `facts`; a system that states
+  facts by id when it checks a contract must stop sending a removed one.
+- The draft's guidelines become the ones the rebuild read. The name, description,
+  sides, scope and settings of the playbook do not change.
+
+The answer has the new `draftRevision` and `draftFingerprint`, the
+`appliedClauseIds`, `keptClauseIds` and `removedClauseIds`, `staleExpectations`
+(test expectations whose clause, red flag or deal fact is gone),
+`droppedPassages`, and `changed`. When the result is the draft as it is,
+nothing is written and `changed` is `false`.
+
+`rejectProposal: true` discards the rebuild without changing the draft. A
+decision for a clause the comparison does not list, or an action other than the
+two above, fails with `400` and code `invalid_rebuild_decision`, and nothing is
+written. When the draft changed after the comparison was read, the request fails
+with `409`: code `draft_revision_conflict` when the revision moved, or code
+`generation_apply_conflict` with `currentDraftRevision` when the content
+differs; read the comparison again. A rebuild that is not ready answers `409`
+with its `state`, so of two applies of the same rebuild the second is refused.
+
+### Tests and sign-off afterwards
+
+Applying a rebuild changes the draft like any other edit. Expectations follow a
+clause, red flag or fact that kept its id. An expectation whose clause, red flag
+or fact is gone is stale and blocks publishing until you edit or remove it. Run
+the scored trials again and sign them off before you publish. An open proposed
+test case whose clause is gone can only be declined.
 
 ## Model level
 

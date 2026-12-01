@@ -45,6 +45,7 @@ classification/wait-for-classify	needs an existing resource id
 configuration/delete-configuration	deletes or changes organization-wide settings
 contract-analysis/accept-test-case-proposal	needs an existing resource id
 contract-analysis/analyze-contract	needs an existing resource id
+contract-analysis/apply-rebuild	needs an existing resource id
 contract-analysis/attest-trial	needs an existing resource id
 contract-analysis/check-readiness	needs an existing resource id
 contract-analysis/confirm-findings	needs an existing resource id
@@ -76,6 +77,7 @@ contract-analysis/propose-check-test-case	needs an existing resource id
 contract-analysis/propose-test-case	needs an existing resource id
 contract-analysis/publish-with-attestation	needs an existing resource id
 contract-analysis/read-check-contract	needs an existing resource id
+contract-analysis/rebuild-from-guidelines	needs an existing resource id
 contract-analysis/record-source-authority-decision	needs an existing resource id
 contract-analysis/review-finding	needs an existing resource id
 contract-analysis/suggest-source-roles	needs an existing resource id

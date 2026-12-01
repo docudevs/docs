@@ -26,7 +26,8 @@ contracts and every finding before relying on them.
 Playbooks come from import: you write or edit the playbook as JSON and import
 it. The format is described in [Playbook format](../reference/playbook-format.md),
 which also carries the JSON Schema. You can also build the first set of clauses
-from uploaded guideline documents (see [Build clauses from guidelines](#build-clauses-from-guidelines)).
+from uploaded guideline documents (see [Build clauses from guidelines](#build-clauses-from-guidelines)),
+and rebuild them when the guidelines change (see [Rebuilding from guidelines](#rebuilding-from-guidelines)).
 You can edit clauses, test a draft against contracts with known answers and
 publish it through the API or CLI (see [Edit a playbook](#edit-a-playbook) and
 [Test and publish a playbook](#test-and-publish-a-playbook)), and in the app. Runs
@@ -631,10 +632,10 @@ Changing the documents makes the confirmation stale.
 The request starts a background job and returns its job ID. When the job
 finishes, the draft holds the generated clauses.
 
-The build is available only for the first build. If the playbook already has
-clauses, the request fails with `400` and the message "Rebuilding a playbook
-that already has clauses is not available yet." Change an existing playbook by
-exporting it, editing the JSON and importing it again.
+On a playbook that already has clauses the same request starts a rebuild; see
+[Rebuilding from guidelines](#rebuilding-from-guidelines). A first build without
+both sides fails with `400`, status `REJECTED` and the message "A first build
+needs both parties: ourParty and counterparty."
 
 ### Suggested roles and sides
 
@@ -736,6 +737,137 @@ written until you save the suite, which sets `recordedBy` as for any expectation
 clause that already has an expectation in that test case gets no suggestion. The Upload
 step shows the facts of an example source under its suggestion as "Sample contract:
 \<type>, \<parties>, governed by \<law>, \<date>".
+
+## Rebuilding from guidelines
+
+The clauses of a playbook come from the guidelines it was built from. When you
+add, replace, remove or exclude a guideline, the clauses do not follow on their
+own: rebuild them from the guidelines, review what would change, and apply it to
+the draft.
+
+### What triggers a rebuild
+
+Changing the guidelines makes their roles unconfirmed. The profile reports the
+difference: `guidelinesChangedSinceBuild` is `true` and `guidelineChanges` lists
+the file names `added` and `removed` since the clauses were built. Excluded
+guidelines are left out of that comparison. The draft can still be saved, edited
+and tested; it cannot be published until its guidelines are the current ones.
+Publishing such a draft fails with `422`, validation error code
+`SOURCE_SET_MISMATCH` and the message "The clauses were built from other
+guidelines than the playbook has now. Rebuild from guidelines, or remove or
+exclude the guidelines that changed."
+
+In the app, the playbook page says which guidelines changed on every step and
+offers **Rebuild from guidelines** on the Upload step once the roles are
+confirmed again. A guideline the published revision uses can be excluded but not
+deleted while that revision is live.
+
+Through the API, confirm the roles (see [Source authority](./contract-analysis.md#source-authority))
+and send `POST /knowledge-bases/{caseId}/profiles/contract-analysis/generate`
+again. On a playbook with clauses this starts a rebuild: it reads all current
+guidelines that are not excluded and uses the draft's sides and scope, so sides
+and scope in the request are ignored. A rebuild uses credits like a build. It
+fails with `409` and validation error code `SOURCE_AUTHORITY_UNCONFIRMED` while
+the roles are not confirmed for the current guidelines.
+
+<Example name="contract-analysis/rebuild-from-guidelines" />
+
+While the rebuild runs, the draft stays editable and testable and the published
+revision stays live. The profile reports the rebuild as `pendingRebuild` with its
+`generationJobGuid`, `startedAt`, `baseDraftRevision` and a `state`: `running`,
+`ready`, or `failed` with the reason in `failure`. A failed rebuild leaves the
+draft as it was. Starting a rebuild while one is running returns the running one;
+starting one while a ready rebuild is waiting replaces it. Nothing in the draft
+changes until a rebuild is applied.
+
+### The review
+
+`GET .../generations/{generationJobGuid}/comparison` compares a ready rebuild
+with the draft as it is now, clause by clause. Each entry of `elements` is a
+clause with its `clauseId`, the `current` and the `proposed` clause, and a
+`kind`:
+
+| Kind | Meaning | Default action |
+| --- | --- | --- |
+| `added` | The guidelines describe a provision the playbook lacks | `accept_proposed` (add it) |
+| `changed` | A clause built from the guidelines would read differently | `accept_proposed` |
+| `removed` | No current guideline supports a clause built from guidelines | `accept_proposed` (remove it) |
+| `edited_by_person` | The clause, or a red flag, alternative, risk factor or identification hint in it, was written or changed by hand, and the rebuild would change or remove it | `keep_current` |
+
+Unchanged clauses are not listed. A clause and its rebuilt version that differ
+only in how they are written (spacing, the order of fields or passages, an empty
+list against a missing one) count as unchanged. Old and new clauses are matched
+by id first and then by the guideline passages they cite, so a clause the
+rebuild names differently keeps its id, and with it its test expectations and
+finding reviews.
+
+Each entry also says what applying it costs: `lostEdits` names the hand-made
+parts that using the rebuilt clause would replace (for example `the clause text`
+or `red flag "…"`), `expectationCount` the test expectations that name the
+clause, and `droppedPassages` the passages of the current clause that cite a
+guideline the rebuild did not read. `facts` lists the deal facts the rebuild
+adds, changes or removes, and `guidelines` the file names the rebuild read that
+the draft was not built from (`added`) and the reverse (`removed`).
+`draftChangedSinceRebuild` is `true` when the draft was edited after the rebuild
+started; the comparison is then against the draft as it is now.
+
+A rebuild that is not ready is refused with `409` and its `state` (`running`,
+`failed`, `superseded`, `applied` or `rejected`).
+
+In the app, **Review rebuild** lists the clauses grouped as edited by a person,
+removed, changed and added, says in words what would change, and offers **Use
+the rebuilt clause** or **Keep the current clause** for each one.
+
+### Applying a rebuild
+
+`POST .../generations/{generationJobGuid}/apply` takes the
+`expectedDraftRevision` and `expectedDraftFingerprint` from the comparison and
+`decisions` keyed by clause id, each `{"action": "accept_proposed"}` or
+`{"action": "keep_current"}`. A listed clause without a decision takes its
+default action. To leave an added clause out, keep the current state with
+`keep_current`; to keep a clause the rebuild removed, also use `keep_current`.
+
+<Example name="contract-analysis/apply-rebuild" />
+
+Applying writes one new draft revision:
+
+- An accepted clause is the rebuilt clause, under the current clause's id; it
+  and its line items count as built from guidelines again.
+- A kept clause keeps its text and its authorship. Its passages that cite a
+  guideline the rebuild did not read are dropped; a clause or line item left
+  without passages counts as written by hand.
+- A clause written entirely by hand, with no guideline passages, is never
+  proposed for removal and stays.
+- Deal facts follow the clauses. A fact is kept while any remaining clause or
+  risk factor refers to it, added when an accepted clause needs it, and removed
+  only when nothing refers to it and it was built from guidelines, not written by
+  hand. A removed fact appears in the comparison's `facts`; a system that states
+  facts by id when it checks a contract must stop sending a removed one.
+- The draft's guidelines become the ones the rebuild read. The name, description,
+  sides, scope and settings of the playbook do not change.
+
+The answer has the new `draftRevision` and `draftFingerprint`, the
+`appliedClauseIds`, `keptClauseIds` and `removedClauseIds`, `staleExpectations`
+(test expectations whose clause, red flag or deal fact is gone),
+`droppedPassages`, and `changed`. When the result is the draft as it is,
+nothing is written and `changed` is `false`.
+
+`rejectProposal: true` discards the rebuild without changing the draft. A
+decision for a clause the comparison does not list, or an action other than the
+two above, fails with `400` and code `invalid_rebuild_decision`, and nothing is
+written. When the draft changed after the comparison was read, the request fails
+with `409`: code `draft_revision_conflict` when the revision moved, or code
+`generation_apply_conflict` with `currentDraftRevision` when the content
+differs; read the comparison again. A rebuild that is not ready answers `409`
+with its `state`, so of two applies of the same rebuild the second is refused.
+
+### Tests and sign-off afterwards
+
+Applying a rebuild changes the draft like any other edit. Expectations follow a
+clause, red flag or fact that kept its id. An expectation whose clause, red flag
+or fact is gone is stale and blocks publishing until you edit or remove it. Run
+the scored trials again and sign them off before you publish. An open proposed
+test case whose clause is gone can only be declined.
 
 ## Model level
 

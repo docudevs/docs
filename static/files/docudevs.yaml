@@ -5801,13 +5801,26 @@ paths:
         required: true
       responses:
         "200":
-          description: Profile generation operation
+          description: "Profile generation operation. On a playbook without clauses\
+            \ this is the first build, which writes the draft when it finishes. On\
+            \ a playbook with clauses it is a rebuild from guidelines: it reads all\
+            \ current guidelines, uses the draft's perspective and scope, leaves the\
+            \ draft and the published revision unchanged, and produces a proposal\
+            \ reported as pendingRebuild on the profile. A rebuild that is already\
+            \ running is returned instead of starting another; a ready rebuild that\
+            \ was not applied is replaced."
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/SubmitOperationResponse"
         "400":
-          description: Profile generation request rejected
+          description: "Profile generation request refused, with status REJECTED and\
+            \ the reason in message, for example \"A first build needs both parties:\
+            \ ourParty and counterparty.\" when a first build has no perspective"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmitOperationResponse"
         "404":
           description: Profile capability is disabled or profile is absent
           content:
@@ -5815,8 +5828,15 @@ paths:
               schema:
                 $ref: "#/components/schemas/ProfileCapabilityUnavailableResponse"
         "409":
-          description: Candidate job is linked to a review or is not a pristine profile
-            compilation job
+          description: "A rebuild was requested while the guideline roles are not\
+            \ confirmed for the current guidelines: this body, with validation error\
+            \ code SOURCE_AUTHORITY_UNCONFIRMED. A candidate job that is linked to\
+            \ a review or is not a pristine profile compilation job is refused with\
+            \ a standard error body whose message says why."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileValidationErrorResponse"
         "503":
           description: Timed out while acquiring the candidate job admission lock
   /knowledge-bases/{caseId}/profiles/contract-analysis/generations/{generationJobGuid}/apply:
@@ -5840,27 +5860,49 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ProfileProposalApplyRequest"
+              $ref: "#/components/schemas/RebuildApplyRequest"
         required: true
       responses:
         "200":
-          description: Applied reviewed profile generation
+          description: "The rebuild was applied to the draft as one new draft revision,\
+            \ or discarded when rejectProposal is true. changed is false when nothing\
+            \ was written: the rebuild was discarded, or it matched the draft in meaning."
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProfileProposalApplyResponse"
+                $ref: "#/components/schemas/RebuildApplyResponse"
+        "400":
+          description: "code invalid_rebuild_decision: a decision names a clause the\
+            \ comparison does not list, or an action other than accept_proposed or\
+            \ keep_current; nothing was written. Also returned without a body when\
+            \ generationJobGuid in the body differs from the path."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileValidationErrorResponse"
         "401":
           description: An authenticated user or organization API key is required
         "404":
           description: Generation proposal or case is absent
         "409":
-          description: Draft changed or proposal conflicts remain unresolved
+          description: "Nothing was written. code generation_apply_conflict with state\
+            \ when the rebuild is not ready (running, failed, superseded, applied\
+            \ or rejected) or is a first build; code generation_apply_conflict with\
+            \ currentDraftRevision when the draft has other content than the review\
+            \ was made against. When expectedDraftRevision is not the current draft\
+            \ revision the body is a ProfileRevisionConflictResponse instead: code\
+            \ draft_revision_conflict with expectedRevision and actualRevision."
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProfileGenerationApplyConflictResponse"
         "422":
-          description: Applied profile does not pass structural validation
+          description: The applied playbook does not pass validation; nothing was
+            written
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileValidationErrorResponse"
   /knowledge-bases/{caseId}/profiles/contract-analysis/generations/{generationJobGuid}/comparison:
     get:
       tags:
@@ -5880,13 +5922,20 @@ paths:
           type: string
       responses:
         "200":
-          description: Three-way regeneration comparison
+          description: "The rebuild compared with the current draft, clause by clause"
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProfileGenerationComparisonResponse"
+                $ref: "#/components/schemas/RebuildComparisonResponse"
         "404":
           description: Generation proposal or case is absent
+        "409":
+          description: "The build is not a rebuild, or the rebuild is not ready for\
+            \ review; state says which"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileGenerationApplyConflictResponse"
   /knowledge-bases/{caseId}/profiles/contract-analysis/import:
     post:
       tags:
@@ -5980,7 +6029,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ProfileRevisionConflictResponse"
         "422":
-          description: Profile validation or source-authority failure
+          description: "Profile validation, readiness or source-authority failure.\
+            \ Validation error code SOURCE_SET_MISMATCH: \"The clauses were built\
+            \ from other guidelines than the playbook has now. Rebuild from guidelines,\
+            \ or remove or exclude the guidelines that changed.\" Validation error\
+            \ code SOURCE_AUTHORITY_UNCONFIRMED: \"Confirm the guideline roles before\
+            \ publishing.\""
           content:
             application/json:
               schema:
@@ -8029,7 +8083,8 @@ paths:
       responses:
         "200":
           description: "Server-sent agent session events. An agent.turn.needs_input\
-            \ event includes turnId, status, and questionId."
+            \ event includes turnId, status, and questionId. An agent.workspace.state_changed\
+            \ event includes turnId, status, and workspaceRuntime."
           content:
             text/event-stream:
               schema:
@@ -8797,6 +8852,14 @@ components:
           allOf:
           - $ref: "#/components/schemas/AgentSessionQuestion"
           description: The document workspace question awaiting an answer.
+        workspaceRuntime:
+          type:
+          - "null"
+          - object
+          allOf:
+          - $ref: "#/components/schemas/WorkspaceRuntimeView"
+          description: The interactive workspace's last confirmed retained runtime
+            state.
       required:
       - capabilities
       - eventCursor
@@ -12358,15 +12421,21 @@ components:
     GenerateContractAnalysisProfileRequest:
       properties:
         perspective:
-          $ref: "#/components/schemas/PlaybookPerspective"
+          type:
+          - "null"
+          - object
+          allOf:
+          - $ref: "#/components/schemas/PlaybookPerspective"
+          description: Whose interests the playbook protects. Required for a first
+            build. A rebuild uses the draft's perspective and ignores this.
         scope:
           type:
           - "null"
           - object
           allOf:
           - $ref: "#/components/schemas/PlaybookScope"
-      required:
-      - perspective
+          description: What the clauses apply to. A rebuild uses the draft's scope
+            and ignores this.
     GenerativeTaskRequest:
       properties:
         prompt:
@@ -12524,8 +12593,33 @@ components:
           type:
           - string
           - "null"
+        guidelinesChangedSinceBuild:
+          type: boolean
+          description: "True when the guidelines the draft's clauses were built from\
+            \ differ from the playbook's current guidelines, ignoring excluded guidelines.\
+            \ The draft can still be saved; it cannot be published until it is rebuilt\
+            \ or the changed guidelines are removed or excluded."
+        guidelineChanges:
+          type:
+          - "null"
+          - object
+          allOf:
+          - $ref: "#/components/schemas/ProfileGuidelineChanges"
+          description: "The guidelines added and removed since the draft's clauses\
+            \ were built, by file name. Absent when guidelinesChangedSinceBuild is\
+            \ false."
+        pendingRebuild:
+          type:
+          - "null"
+          - object
+          allOf:
+          - $ref: "#/components/schemas/ProfilePendingRebuild"
+          description: "The latest rebuild from guidelines while it runs, when it\
+            \ is ready to review, or when it failed and no later build exists. Absent\
+            \ after a first build and once a rebuild is applied, rejected or replaced."
       required:
       - draftRevision
+      - guidelinesChangedSinceBuild
       - publishedRevision
       - status
       - uncompiledSourceDocumentIds
@@ -14100,19 +14194,21 @@ components:
       - nodes
       - warnings
     PlaybookPerspective:
+      description: Whose interests the playbook protects. Required for a first build.
+        A rebuild uses the draft's perspective and ignores this.
       properties:
         ourParty:
           type: string
           maxLength: 8192
-          minLength: 1
         counterparty:
           type: string
           maxLength: 8192
-          minLength: 1
       required:
       - counterparty
       - ourParty
     PlaybookScope:
+      description: What the clauses apply to. A rebuild uses the draft's scope and
+        ignores this.
       properties:
         contractTypes:
           type: array
@@ -14831,40 +14927,22 @@ components:
           type: string
         message:
           type: string
+        state:
+          type:
+          - string
+          - "null"
+          description: "The rebuild's state when it is not ready: running, failed,\
+            \ superseded, applied or rejected."
+        currentDraftRevision:
+          type:
+          - integer
+          - "null"
+          format: int64
+          description: The current draft revision when the draft changed while the
+            rebuild was being reviewed.
       required:
       - code
       - message
-    ProfileGenerationComparisonResponse:
-      properties:
-        generationJobGuid:
-          type: string
-        baseDraftRevision:
-          type: integer
-          format: int64
-        currentDraftRevision:
-          type: integer
-          format: int64
-        currentDraftFingerprint:
-          type: string
-        classification:
-          type: string
-        elements:
-          type: array
-          items:
-            additionalProperties: {}
-        contractModelChanges:
-          type:
-          - array
-          - "null"
-          items:
-            additionalProperties: {}
-      required:
-      - baseDraftRevision
-      - classification
-      - currentDraftFingerprint
-      - currentDraftRevision
-      - elements
-      - generationJobGuid
     ProfileGenerationReviewSummary:
       properties:
         generationJobGuid:
@@ -14888,82 +14966,54 @@ components:
       - generationJobGuid
       - reviewStatus
       - status
-    ProfileProposalApplyRequest:
+    ProfileGuidelineChanges:
+      description: "The guidelines added and removed since the draft's clauses were\
+        \ built, by file name. Absent when guidelinesChangedSinceBuild is false."
+      properties:
+        added:
+          type: array
+          description: File names of current guidelines that the draft's clauses were
+            not built from.
+          items:
+            type: string
+        removed:
+          type: array
+          description: File names of guidelines the draft's clauses were built from
+            that are no longer current.
+          items:
+            type: string
+      required:
+      - added
+      - removed
+    ProfilePendingRebuild:
+      description: "The latest rebuild from guidelines while it runs, when it is ready\
+        \ to review, or when it failed and no later build exists. Absent after a first\
+        \ build and once a rebuild is applied, rejected or replaced."
       properties:
         generationJobGuid:
           type: string
-        expectedDraftRevision:
-          type: integer
-          format: int64
-        expectedDraftFingerprint:
+        state:
           type: string
-        decisions:
-          additionalProperties:
-            $ref: "#/components/schemas/ProfileProposalElementDecision"
-      required:
-      - decisions
-      - expectedDraftFingerprint
-      - expectedDraftRevision
-      - generationJobGuid
-    ProfileProposalApplyResponse:
-      properties:
-        generationJobGuid:
-          type: string
-        draftRevision:
-          type: integer
-          format: int64
-        draftFingerprint:
-          type: string
-        appliedLineageIds:
-          type: array
-          items:
-            type: string
-        retainedLineageIds:
-          type: array
-          items:
-            type: string
-        invalidatedSuiteRevision:
+          description: "running, ready or failed."
+        failure:
           type:
           - string
           - "null"
-        invalidatedTrialIds:
-          type: array
-          items:
-            type: string
-        invalidatedAttestationIds:
-          type: array
-          items:
-            type: string
-        invalidatedReadinessIds:
-          type: array
-          items:
-            type: string
-        requiresSuiteRerun:
-          type: boolean
-        publishedRevision:
-          type: integer
-          format: int64
-      required:
-      - appliedLineageIds
-      - draftFingerprint
-      - draftRevision
-      - generationJobGuid
-      - invalidatedAttestationIds
-      - invalidatedReadinessIds
-      - invalidatedTrialIds
-      - publishedRevision
-      - requiresSuiteRerun
-      - retainedLineageIds
-    ProfileProposalElementDecision:
-      properties:
-        action:
-          type: string
-        reason:
+          description: Why the rebuild did not finish. Present only when state is
+            failed.
+        startedAt:
           type:
           - string
           - "null"
+          format: date-time
+        baseDraftRevision:
+          type: integer
+          format: int64
+          description: The draft revision the rebuild started from.
       required:
-      - action
+      - baseDraftRevision
+      - generationJobGuid
+      - state
     ProfileRevisionConflictResponse:
       properties:
         code:
@@ -15673,6 +15723,68 @@ components:
       - expectedReviewRevision
       - idempotencyKey
       - resultFingerprint
+    RebuildApplyRequest:
+      properties:
+        generationJobGuid:
+          type: string
+        expectedDraftRevision:
+          type: integer
+          format: int64
+        expectedDraftFingerprint:
+          type: string
+        decisions:
+          additionalProperties:
+            $ref: "#/components/schemas/RebuildDecision"
+        rejectProposal:
+          type: boolean
+      required:
+      - decisions
+      - expectedDraftFingerprint
+      - expectedDraftRevision
+      - generationJobGuid
+      - rejectProposal
+    RebuildApplyResponse:
+      properties:
+        draftRevision:
+          type: integer
+          format: int64
+        draftFingerprint:
+          type: string
+        appliedClauseIds:
+          type: array
+          items:
+            type: string
+        keptClauseIds:
+          type: array
+          items:
+            type: string
+        removedClauseIds:
+          type: array
+          items:
+            type: string
+        staleExpectations:
+          type: integer
+          format: int32
+        droppedPassages:
+          type: integer
+          format: int32
+        publishedRevision:
+          type: integer
+          format: int64
+        changed:
+          type: boolean
+          description: "False when no draft revision was written: the rebuild was\
+            \ discarded, or it matched the draft in meaning."
+      required:
+      - appliedClauseIds
+      - changed
+      - draftFingerprint
+      - draftRevision
+      - droppedPassages
+      - keptClauseIds
+      - publishedRevision
+      - removedClauseIds
+      - staleExpectations
     RebuildChangeCounts:
       properties:
         added:
@@ -15691,6 +15803,112 @@ components:
       - added
       - changed
       - conflicting
+      - removed
+    RebuildClauseChange:
+      properties:
+        clauseId:
+          type: string
+        kind:
+          type: string
+        defaultAction:
+          type: string
+        current:
+          type:
+          - "null"
+          - object
+          additionalProperties: true
+        proposed:
+          type:
+          - "null"
+          - object
+          additionalProperties: true
+        editedByPerson:
+          type: boolean
+        lostEdits:
+          type: array
+          items:
+            type: string
+        expectationCount:
+          type: integer
+          format: int32
+        droppedPassages:
+          type: integer
+          format: int32
+      required:
+      - clauseId
+      - defaultAction
+      - droppedPassages
+      - editedByPerson
+      - expectationCount
+      - kind
+      - lostEdits
+    RebuildComparisonResponse:
+      properties:
+        generationJobGuid:
+          type: string
+        baseDraftRevision:
+          type: integer
+          format: int64
+        currentDraftRevision:
+          type: integer
+          format: int64
+        currentDraftFingerprint:
+          type: string
+        draftChangedSinceRebuild:
+          type: boolean
+        elements:
+          type: array
+          items:
+            $ref: "#/components/schemas/RebuildClauseChange"
+        facts:
+          type: array
+          items:
+            $ref: "#/components/schemas/RebuildFactChange"
+        guidelines:
+          $ref: "#/components/schemas/RebuildGuidelineChange"
+      required:
+      - baseDraftRevision
+      - currentDraftFingerprint
+      - currentDraftRevision
+      - draftChangedSinceRebuild
+      - elements
+      - facts
+      - generationJobGuid
+      - guidelines
+    RebuildDecision:
+      properties:
+        action:
+          type: string
+      required:
+      - action
+    RebuildFactChange:
+      properties:
+        factId:
+          type: string
+        kind:
+          type: string
+        label:
+          type: string
+        expectationCount:
+          type: integer
+          format: int32
+      required:
+      - expectationCount
+      - factId
+      - kind
+      - label
+    RebuildGuidelineChange:
+      properties:
+        added:
+          type: array
+          items:
+            type: string
+        removed:
+          type: array
+          items:
+            type: string
+      required:
+      - added
       - removed
     RecordBatchItem:
       properties:
@@ -19023,3 +19241,22 @@ components:
       - sha256
       - sizeBytes
       - turnId
+    WorkspaceRuntimeState:
+      enum:
+      - WARM
+      - SUSPENDED
+      - EXPIRED
+    WorkspaceRuntimeView:
+      description: The interactive workspace's last confirmed retained runtime state.
+      properties:
+        state:
+          $ref: "#/components/schemas/WorkspaceRuntimeState"
+        expiresAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+          description: Retention deadline for the temporary draft while the workspace
+            is warm or suspended.
+      required:
+      - state

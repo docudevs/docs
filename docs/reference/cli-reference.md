@@ -509,7 +509,7 @@ docudevs knowledge-base contract-analysis get CASE_ID --view draft
 
 ### `knowledge-base contract-analysis generate`
 
-Start the first build of clauses from the guideline documents of a playbook. A playbook that already has clauses is refused with status `400` (`REJECTED`); change such a playbook by exporting, editing and importing it.
+Start the first build of clauses from the guideline documents of a playbook, or rebuild a playbook that has clauses. A rebuild uses the draft's sides and scope, ignores the ones given and leaves the draft unchanged until it is applied with `generation-apply`. See [Rebuilding from guidelines](/docs/core/contract-analysis-playbooks#rebuilding-from-guidelines).
 
 ```bash
 docudevs knowledge-base contract-analysis generate CASE_ID --our-party "Example Supplier" --counterparty "Example Customer"
@@ -520,7 +520,7 @@ docudevs knowledge-base contract-analysis generate CASE_ID --our-party "Example 
 
 ### `knowledge-base contract-analysis generation-compare`
 
-Show the comparison for a build job. For a playbook in the clause format it is empty: the call answers `200` with `classification` `unchanged` and no `elements`. An unknown job ID returns `404`.
+Compare a ready rebuild with the current draft, clause by clause: each listed clause has its `clauseId`, `kind` (`added`, `changed`, `removed` or `edited_by_person`) and `defaultAction`. Unchanged clauses are not listed. A rebuild that is not ready returns `409` with its `state`, and an unknown job ID `404`.
 
 ```bash
 docudevs knowledge-base contract-analysis generation-compare CASE_ID GENERATION_JOB_GUID
@@ -528,13 +528,13 @@ docudevs knowledge-base contract-analysis generation-compare CASE_ID GENERATION_
 
 ### `knowledge-base contract-analysis generation-apply`
 
-Apply per-element decisions from a comparison. For a playbook in the clause format there is nothing to apply and the draft is not changed: any decision returns `409` (code `generation_apply_conflict`), and an empty decisions object returns `422` with the problem `UNKNOWN_FIELD` at `criteria`.
+Apply a rebuild to the draft as one new draft revision. The command reads the comparison first and sends its draft revision and fingerprint. A listed clause without a decision takes its default action, so an empty decisions object applies every default. A clause id the comparison does not list, or an action other than `accept_proposed` or `keep_current`, returns `400` with code `invalid_rebuild_decision`.
 
 ```bash
 docudevs knowledge-base contract-analysis generation-apply CASE_ID GENERATION_JOB_GUID --decisions decisions.json
 ```
 
-- `--decisions PATH`: JSON object mapping each changed lineage ID to an explicit action and optional reason (required)
+- `--decisions PATH`: JSON object mapping a clause id from the comparison to `{"action": "accept_proposed"}` or `{"action": "keep_current"}` (required)
 
 ### `knowledge-base contract-analysis update`
 

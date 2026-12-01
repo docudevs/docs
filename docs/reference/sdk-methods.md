@@ -1425,7 +1425,7 @@ profile = await client.get_contract_analysis_profile(case_id, view="draft")
 
 ### get_contract_analysis_workflow
 
-Read where a case is in contract-analysis setup. `.parsed` has the `step` (`upload`, `build`, `review`, `test` or `publish`), `draftRevision`, `publishedRevision`, `ruleCount` (the number of clauses), `testCaseCount`, `readyToPublish` and `publishWarnings`. While a clause build runs or after it failed, `build` holds the `generationJobGuid`, its `status` and, on failure, an `error`. After a build has finished, `pendingRebuild` can appear with the counts of added, changed, removed and conflicting rules; for a playbook in the clause format all four are 0 and there is nothing to apply. A case without a profile reports the step `upload`. The method does not raise on an error status; check `status_code`.
+Read where a case is in contract-analysis setup. `.parsed` has the `step` (`upload`, `build`, `review`, `test` or `publish`), `draftRevision`, `publishedRevision`, `ruleCount` (the number of clauses), `testCaseCount`, `readyToPublish` and `publishWarnings`. While a clause build runs or after it failed, `build` holds the `generationJobGuid`, its `status` and, on failure, an `error`. When a rebuild from guidelines is ready to review, `pendingRebuild` holds its `generationJobGuid`, a `reviewStatus` (`RECONCILIATION_REQUIRED` when the draft was edited after the rebuild started, otherwise `PENDING`) and the `counts` of clauses the rebuild adds, changes and removes, with `conflicting` counting the clauses edited by a person that it would change. A case without a profile reports the step `upload`. The method does not raise on an error status; check `status_code`.
 
 ```python
 workflow = await client.get_contract_analysis_workflow(case_id)
@@ -1434,15 +1434,15 @@ print(workflow.parsed["step"])
 
 ### generate_contract_analysis_profile
 
-Start the first build of clauses from the guideline documents of a playbook. The response carries the job ID; when the job finishes the draft holds the generated clauses. A playbook that already has clauses is refused with status `400` (the body has `status` `REJECTED` and a `message`); change such a playbook by exporting it, editing it and importing it again.
+Start the first build of clauses from the guideline documents of a playbook, or rebuild a playbook that has clauses. The response carries the job ID. A first build needs both sides and writes the generated clauses into the draft when the job finishes. A rebuild uses the draft's sides and scope, ignores the ones given, leaves the draft unchanged and is reported as `pendingRebuild` on the profile; review it with `get_contract_analysis_generation_comparison` and apply it with `apply_contract_analysis_generation`. A rebuild while the guideline roles are not confirmed returns `409` with validation error code `SOURCE_AUTHORITY_UNCONFIRMED`. See [Rebuilding from guidelines](/docs/core/contract-analysis-playbooks#rebuilding-from-guidelines).
 
 ```python
-generation = await client.generate_contract_analysis_profile(case_id)
+generation = await client.generate_contract_analysis_profile(case_id, our_party="Example Supplier", counterparty="Example Customer")
 ```
 
 ### get_contract_analysis_generation_comparison
 
-Get the comparison for a build job. For a playbook in the clause format the comparison is empty: the call answers `200` with `classification` `unchanged` and no `elements`, because only the earlier rule-based format has elements to compare. An unknown job ID returns `404`. Use the draft revisions to see what a build changed.
+Compare a ready rebuild with the current draft, clause by clause. `elements` lists the clauses the rebuild adds, changes or removes and those edited by a person, each with `clauseId`, `kind` (`added`, `changed`, `removed` or `edited_by_person`), `defaultAction`, the `current` and `proposed` clause, `lostEdits`, `expectationCount` and `droppedPassages`; unchanged clauses are not listed. `facts` lists the deal facts that change and `guidelines` the guideline file names `added` and `removed`. The answer also carries the `currentDraftRevision` and `currentDraftFingerprint` that applying needs. A rebuild that is not ready returns `409` with its `state`, and an unknown job ID `404`.
 
 ```python
 comparison = await client.get_contract_analysis_generation_comparison(case_id, generation_job_guid)
@@ -1450,7 +1450,7 @@ comparison = await client.get_contract_analysis_generation_comparison(case_id, g
 
 ### apply_contract_analysis_generation
 
-Apply reviewed decisions from a comparison. For a playbook in the clause format there is nothing to apply and the draft is not changed: sending any decision returns `409` (code `generation_apply_conflict`), and sending none returns `422` with the problem `UNKNOWN_FIELD` at `criteria` in `validation.errors`. A stale `expected_draft_revision` returns `409`, and an unknown job ID `404`.
+Apply a rebuild to the draft as one new draft revision. `decisions` maps a clause id from the comparison to `{"action": "accept_proposed"}` or `{"action": "keep_current"}`; a listed clause without a decision takes its `defaultAction`, and an empty mapping applies every default. A decision for a clause the comparison does not list, or any other action, returns `400` with code `invalid_rebuild_decision` and writes nothing; decisions keyed by the lineage ids of the rule format are refused that way. The answer has the new `draftRevision`, `appliedClauseIds`, `keptClauseIds`, `removedClauseIds`, `staleExpectations` and `changed`, which is `false` when the rebuild matched the draft and nothing was written. A draft that changed since the comparison returns `409`; read the comparison again. An unknown job ID returns `404`.
 
 ```python
 async def apply_contract_analysis_generation(self, case_id, generation_job_guid, *, expected_draft_revision: int, expected_draft_fingerprint: str, decisions: Mapping[str, Mapping[str, Any]])
