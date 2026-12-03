@@ -21,6 +21,11 @@ The token packs available to your organization are configured in DocuDevs.
 
 - **LLM usage**: Each usage event with `event_type=llm` and `unit=token` is charged
   as blended tokens using the tier multiplier (`llm_tier`).
+- **Cached input tokens**: Prompt tokens that the model provider served from its
+  prompt cache are charged at the model's cached-input rate, which is much lower
+  than its input rate. In `STEPS` extraction the document is shared by every
+  step, so later steps on the same tier usually read most of their input from
+  the cache.
 - **OCR usage**: Each usage event with `event_type=ocr` and `unit=page` is charged
   using the provider-specific tokens-per-page rate.
 - **BYO providers**: If `provider_key` starts with `provider:` or
