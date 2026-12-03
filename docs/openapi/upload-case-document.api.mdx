@@ -5,7 +5,7 @@ description: "uploadCaseDocument"
 sidebar_label: "uploadCaseDocument"
 hide_title: true
 hide_table_of_contents: true
-api: eJyFVE1v2zAM/SuCThvgNunaDVh26tIdelrRdacgB8ZiEmG2pEl0ViPwfx8pO3a/sN30wUc+ko88aoJd0ouVLiFh0utC+4ARyHp3a/RCN6HyYJb8eePLpkZHutABItRIGAV51I4vbCoeGFNo6/gWgPZ8jvi7sRHZFcUGC53KPdagF0dNbRCUdYQ7jGy69bEG6p8+XemuW/dwTPTVm1YwpWdrpsDHuqnIMhGaCe7MAGWvk/8QJROynBXfzIn9FDlRtG73NPDGOoit7got7hLSQ7Y8IVYTxDVVpddsSMxuyawilHSPQo4r9y9I97Qmq4mXOENXeiPWLwgPafdsNIRQ2TK3aOZLQjrjGAg1x8BHbpdhoy1UCbvueTTpQH5IwbvU1+XD/CJHw1RGG3ry+tRq1XcfjUpNWWJKW84h1+dq/vk17FpFLH00SYkUlPGYlPOkgLGB1Cmj9EXZOvhIo7l1iRCMOP44v/wvHwWmtinxn7JJNQ4OYCvYVKgl3+fQN/XL2t17UXfwqdcza3WhZ3kGZsdeyN1sJJw1vfW5rZYqHCjd4CGp67tb/TLo+DkSZzFK/bi3AjhX3yCxMEn9gVaRV9zgA2tVtb6JU53kJ+u60Pybet8X55fnc6mUcK8ha20YwKE6kqx6ku0zbqP6CR9pFirgYWVnTazyzORCnJZBoRfjTE+14KncS9nY7Hjc8P/PWHWdPPOo8vQsVnw8QLS5I7IfjE1yNoMsXzEap1q/ux/E+l5xzDeZDo/gWikLVI3c+PgL22kHdTJNe5YULxZh0H8u+zhneY4m8FubRHbPqJK77z8e2H4zLKE6T1jeGkN3xiPnzjP3F8v82kQ=
+api: eJyFVE1vGzcQ/SvEnBKAlpwmLdDtyZV9MJA0gaOcBCEYkSMtWy654czKFoT97wG5qw/LbnvbJflm3sybeXsQ3DBUCzDIxLDUEFtKKC6GewsVdK2PaGfIdBtN11AQ0NBiwoaEUkbuIWBDUJUI9xY0uAAVtCg1aEj0o3OJLFSSOtLApqYGodqD7NqMckFoQwk0rGNqUIaj3z5A3y8HOLH8Ge0uY0wMkilUe2g6L67FJNOMu7IoJeopfptyJeKI8589sD9lZkkubM4Tr1zAtINeQw7HJPPy8oBYnCCh8x6WvQYhllkMktDIA2VyLob/gvTnPVmceOVgFEy0+fUF4bHsgQ1g23pnikTTaITkiiURNqCBnlofLUG1Rs/U98+zZQXKAbcx8NCXX67flWzEJrl2IA8HqdWgPlnFnTHEvO68L/35cP37S9iNSmRisqzyKCgbiVWIotAYakUdKuI/lGvamOT43AUWQjtRF4mViWHtnRFWj05qhUGhEbcllWjr6FGlLkzUvKYhIfpEaHeqjt6ykppUg0+u6RoVumZFScX1iYR6Y6IlNbv5evf99vPs26e7v+bfP95/up+/nYA+n7Tzfv/Ng7r/NmamdP9yxHoNDTHj5rW7i4EoEU7vlxrEic+A8yX86BonD6OQMAj96/X7/5VSoW0cs4tBOVZdwC06jytPhcdz6Kur35DUMRtDG3mwAqmhgmmxj+l+8IB+emxzsYN1LHWPdeRot7RldfPlHi6THi+PxNsU8+i5sMmAibpDdsSiHnGnJOYR2VIStYtdOlNXoiqWoGFLiYfY7ybvJ9dZjMy9wSLk6F1jd3Kx6qzaZ9yOygk9ybT16EIO1iVf5qA04uCjGqqjHZ56sdRQ57ZVC9jvV8j0Lfm+z8c/Oko7qBZLDVtMriiSrdU6zt923OgXjI5jCm8exiF6q0C/znQ8xLDLbUHf5T/Q8A/tTvbdZyOqCS2lwmC4nA15rooFncCvmXCvD6Cbsvdnz19sUrb440R9+fx1DhpWo9c3ZZWKOY9KHj+rxbLv+59v51if
 sidebar_class_name: "post api-method"
 info_path: docs/openapi/docudevs-api
 custom_edit_url: null
@@ -62,7 +62,7 @@ uploadCaseDocument
 <StatusCodes
   id={undefined}
   label={undefined}
-  responses={{"201":{"description":"Document uploaded successfully"},"409":{"description":"A records case does not accept documents; import records instead"},"503":{"description":"Document upload admission is unavailable"}}}
+  responses={{"201":{"description":"Document uploaded successfully"},"409":{"description":"A records case does not accept documents; import records instead. Document upload conflicts with an active review run. The case already holds the maximum number of documents (code CASE_DOCUMENT_LIMIT).","content":{"application/json":{"schema":{"properties":{"code":{"type":"string"},"message":{"type":"string"}},"required":["code","message"],"title":"CaseDocumentLimitResponse"}}}},"503":{"description":"Document upload admission is unavailable"}}}
 >
   
 </StatusCodes>

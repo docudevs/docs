@@ -4,7 +4,7 @@ description: Complete Python SDK reference for DocuDevs including document proce
 sidebar_position: 4
 ---
 
-Complete reference for the DocuDevs Python SDK (`docudevs-sdk`).
+Complete reference for the DocuDevs Python SDK (`docudevs-sdk`). For a table of every public method with its parameters, see the [SDK Method Index](/docs/reference/sdk-method-index).
 
 ## Client Initialization
 
@@ -18,7 +18,7 @@ import os
 
 client = DocuDevsClient(
     api_url="https://api.docudevs.ai",  # Optional, defaults to production
-    token=os.getenv("DOCUDEVS_API_KEY") # Required
+    token=os.getenv("API_KEY") # Required
 )
 ```
 
@@ -709,7 +709,7 @@ await client.fill("invoice", request)
 Manage bring-your-own LLM and OCR providers and the logical key bindings that route requests to them. See [Bring Your Own LLM](/docs/administration/bring-your-own-llm) and [Bring Your Own OCR](/docs/administration/bring-your-own-ocr) for the provider model and setup steps.
 
 :::warning
-`create_llm_provider`, `update_llm_provider`, `create_ocr_provider`, and `update_ocr_provider` are thin convenience wrappers that currently send outdated field names and do not match the current provider contract. Use the generated API functions (see [Bring Your Own LLM](/docs/administration/bring-your-own-llm)) or call the REST API directly instead of these four methods.
+`create_llm_provider`, `update_llm_provider`, `create_ocr_provider`, and `update_ocr_provider` send field names the API does not accept. The create methods are rejected with `400`; the update methods change only the name (and the endpoint for OCR), and other fields are ignored. Call the REST API or use the Java SDK for these steps: see the cURL examples in [Bring Your Own LLM](/docs/administration/bring-your-own-llm) and [Bring Your Own OCR](/docs/administration/bring-your-own-ocr).
 :::
 
 ### list_llm_providers
@@ -844,13 +844,15 @@ Create an embedding provider and its initial embedding revision. Changing endpoi
 provider = await client.create_embedding_provider(
     name="Org Azure OpenAI embeddings",
     provider_type="azure-openai",
-    api_url="https://my-resource.openai.azure.com",
+    api_url="https://example.openai.azure.com",
     deployment_name="text-embedding-3-large",
     dimensions=3072,
     similarity_metric="cosine",
     credential_id=credential_id,
 )
 ```
+
+The API answers `201`, which the client does not parse: `provider.parsed` is `None`. Read the created provider from `provider.content` (JSON).
 
 ### get_embedding_provider
 
@@ -938,11 +940,11 @@ Case-bound agent chat, pending actions, headless runs, holdout evaluations and m
 
 ### agent_chat
 
-Send a chat message to the agent. With `case_id` the agent works on that case, with `playbook` (`general` or `investigate-flagged`) and an optional `context` (`classify:{jobId}:{rowId}`). Returns the job, with `jobGuid`.
+Send a chat message to the agent. With `case_id` the agent works on that case, with `playbook` (`general` or `investigate-flagged`) and an optional `context` (`classify:{jobId}:{rowId}`). Returns the job, with `jobGuid`. `messages` is a plain string for a single user message; pass a list of `{"role", "content"}` dicts to send several.
 
 ```python
 job = await client.agent_chat(
-    [{"role": "user", "content": "Summarise the flagged rows of job 55."}],
+    "Summarise the flagged rows of job 55.",
     session_id="week-41",
     case_id=42,
     playbook="investigate-flagged",
@@ -1104,6 +1106,8 @@ credential = await client.create_model_credential(
 )
 ```
 
+The API answers `201`, which the client does not parse: `credential.parsed` is `None`. Read the credential ID from `credential.content` (JSON).
+
 ### rotate_model_credential
 
 Rotate a shared credential's secret without changing embedding vectors.
@@ -1156,11 +1160,11 @@ For generated AcroForm PDFs, this metadata reflects the widgets embedded in the 
 
 ### agent_chat
 
-Send a chat message to the agent and receive a job GUID.
+Send a chat message to the agent and receive a job GUID. `messages` is a plain string for a single user message; pass a list of `{"role", "content"}` dicts to send several.
 
 ```python
 response = await client.agent_chat(
-    messages=[{"role": "user", "content": "Help me extract invoice line items"}],
+    messages="Help me extract invoice line items",
     session_id="session-123"
 )
 ```
@@ -1179,7 +1183,7 @@ Send a message and wait for the completed response.
 
 ```python
 result = await client.agent_chat_and_wait(
-    messages=[{"role": "user", "content": "Create a schema for insurance claims"}],
+    messages="Create a schema for insurance claims",
     session_id="session-123"
 )
 print(result["response"]["message"])
@@ -1197,6 +1201,14 @@ from docudevs.models import CreateCaseBody
 case = await client.create_case(
     body=CreateCaseBody(name="Q1 Invoices")
 )
+```
+
+### create_case_id
+
+Create a case and return its id as an integer. It raises `RecordsApiError` when the case is not created. `create_case` returns the full response instead.
+
+```python
+case_id = await client.create_case_id("Q1 Invoices", description="Invoices received in Q1")
 ```
 
 ### list_cases
@@ -1249,7 +1261,7 @@ document = await client.get_case_document(123, "doc-uuid")
 
 ### delete_case_document
 
-Delete a document from a case.
+Delete a document from a case. A checked contract that a contract check uses is refused: the response has status code 409 and the code `DOCUMENT_USED_BY_CHECK`. Remove the check first.
 
 ```python
 await client.delete_case_document(123, "doc-uuid")
@@ -1306,7 +1318,7 @@ knowledge_bases = await client.list_knowledge_bases()
 
 ### promote_knowledge_base
 
-Mark a case as a knowledge base.
+Mark a case as a knowledge base. The optional `profile_type` accepts only `"contract-analysis"`, which makes the case a playbook; any other value is rejected with `400`.
 
 ```python
 await client.promote_knowledge_base(case_id)
@@ -1328,9 +1340,80 @@ Remove the knowledge base designation from a case. The case itself is not delete
 await client.delete_knowledge_base(case_id)
 ```
 
+## Records and Classification
+
+These methods work on a [records dataset](/docs/advanced/records-datasets) and its [classify jobs](/docs/advanced/classification). They return the decoded JSON of the response as a `dict` and raise `RecordsApiError` (with `status_code` and `body`) when the API answers an error status.
+
+### records_case
+
+Return a `RecordsCase` handle for an existing case. It makes no request. The handle binds the case id to the records, category tree, classify, evaluation and case agent methods; see [Create a records case in one call](/docs/advanced/records-datasets#create-a-records-case-in-one-call) for the list. `create_records_case` returns the same kind of handle after it creates the case.
+
+```python
+case = client.records_case(case_id)
+hits = await case.search("Soft sports sock", top_k=5)
+```
+
+### list_records_page
+
+Read one page of records ordered by key: `{records, continuation?}`. Filter with `label`, `subtree`, `label_source` and `attributes` (`{name: value}`). `limit` is 1 to 200 (default 50). Pass the returned `continuation` back for the next page. `list_records` follows the tokens for you.
+
+```python
+page = await client.list_records_page(case_id, subtree="4.12", limit=100)
+for record in page.get("records", []):
+    print(record["key"], record.get("label"))
+```
+
+### search
+
+Search the records or the documents of a case with one synchronous call. `kind` is `"records"` or `"documents"`; any other value raises `ValueError`. Settings are `top_k`, `exhaustive`, `oversampling`, `hybrid`, `semantic_rerank` and `filters` (`subtree`, `attributes`, `label_source`, `document_ids`); an unknown setting raises `TypeError`. The response has `kind`, `generationId`, `results` and `settingsUsed`. See [Case search](/docs/advanced/case-search) for the limits and the `409`, `502` and `503` answers. `search_records` is the same call with `kind="records"`.
+
+```python
+hits = await client.search(case_id, "documents", "termination notice period", top_k=5)
+for result in hits.get("results", []):
+    print(result.get("filename"), result.get("pageNumber"), result.get("score"))
+```
+
+### get_classify
+
+Read a classify job: its `status`, `counts`, token `usage`, the pinned `treeVersionId`, `memoVersion` and `recordsTableVersion`, and timestamps. A job that does not exist for the case raises with status `404`.
+
+```python
+job = await client.get_classify(case_id, job_id)
+print(job["status"], job.get("counts"))
+```
+
+### list_classify_jobs
+
+List one page of the case's classify jobs, newest first: `{items, continuation?}`. Each item has the shape of `get_classify`. `limit` is 1 to 200 (default 50); pass the returned `continuation` back for the next page.
+
+```python
+page = await client.list_classify_jobs(case_id, limit=20)
+for job in page.get("items", []):
+    print(job["jobId"], job["status"])
+```
+
+### commit_classify
+
+Queue a classify job whose rows you uploaded as a file in blocks. Pass `block_count`, the number of blocks you uploaded (1 to 50,000), so blocks left by an earlier attempt are discarded. Committing a job that is already queued returns it unchanged. The response has `jobId`, `jobGuid` and `status`. A job with no uploaded file, an expired upload or a missing block raises with status `409`.
+
+```python
+accepted = await client.commit_classify(case_id, job_id, block_count=3)
+print(accepted["status"])
+```
+
+### get_classify_results_page
+
+Read one page of a classify job's rows: `{rows, continuation?, complete, status}`. `complete` is `False` while the job is still running and more rows may follow. Filter with `flag`, `review_required`, `level` with `code`, and `decision` (`accept`, `correct`, `feedback` or `none`). `routing` lists the flags that send a row to review and overrides the job's own rule, so you can recompute which rows need review without a rerun. `limit` is 1 to 1,000 (default 100). An unknown flag, decision or routing flag raises with status `400`.
+
+```python
+page = await client.get_classify_results_page(case_id, job_id, review_required=True, limit=100)
+for row in page.get("rows", []):
+    print(row["rowId"], row.get("review"))
+```
+
 ## Contract Analysis
 
-Contract analysis compiles a knowledge base into a reviewable profile, runs immutable analysis runs against it, and supports expert review and test-suite curation. See [Contract Analysis](/docs/core/contract-analysis) for the profile/draft/publish lifecycle and the run/review model.
+Contract analysis compiles a knowledge base into a reviewable profile, runs immutable analysis runs against it, and supports expert review and test-suite curation. See [Contract-analysis playbooks](/docs/core/contract-analysis-playbooks) for building, testing, publishing and running a playbook, and [Contract Analysis](/docs/core/contract-analysis) for the one-document shortcut, package runs and source authority.
 
 ### get_contract_analysis_profile
 
@@ -1340,17 +1423,26 @@ Get a contract-analysis profile draft or its currently published version.
 profile = await client.get_contract_analysis_profile(case_id, view="draft")
 ```
 
-### generate_contract_analysis_profile
+### get_contract_analysis_workflow
 
-Start profile compilation from the eligible knowledge-base documents. Returns a generation job whose proposal can be compared and applied.
+Read where a case is in contract-analysis setup. `.parsed` has the `step` (`upload`, `build`, `review`, `test` or `publish`), `draftRevision`, `publishedRevision`, `ruleCount` (the number of clauses), `testCaseCount`, `readyToPublish` and `publishWarnings`. While a clause build runs or after it failed, `build` holds the `generationJobGuid`, its `status` and, on failure, an `error`. When a rebuild from guidelines is ready to review, `pendingRebuild` holds its `generationJobGuid`, a `reviewStatus` (`RECONCILIATION_REQUIRED` when the draft was edited after the rebuild started, otherwise `PENDING`) and the `counts` of clauses the rebuild adds, changes and removes, with `conflicting` counting the clauses edited by a person that it would change. A case without a profile reports the step `upload`. The method does not raise on an error status; check `status_code`.
 
 ```python
-generation = await client.generate_contract_analysis_profile(case_id)
+workflow = await client.get_contract_analysis_workflow(case_id)
+print(workflow.parsed["step"])
+```
+
+### generate_contract_analysis_profile
+
+Start the first build of clauses from the guideline documents of a playbook, or rebuild a playbook that has clauses. The response carries the job ID. A first build needs both sides and writes the generated clauses into the draft when the job finishes. A rebuild uses the draft's sides and scope, ignores the ones given, leaves the draft unchanged and is reported as `pendingRebuild` on the profile; review it with `get_contract_analysis_generation_comparison` and apply it with `apply_contract_analysis_generation`. A rebuild while the guideline roles are not confirmed returns `409` with validation error code `SOURCE_AUTHORITY_UNCONFIRMED`. See [Rebuilding from guidelines](/docs/core/contract-analysis-playbooks#rebuilding-from-guidelines).
+
+```python
+generation = await client.generate_contract_analysis_profile(case_id, our_party="Example Supplier", counterparty="Example Customer")
 ```
 
 ### get_contract_analysis_generation_comparison
 
-Get the immutable three-way comparison (previous / current / proposed) for a generated proposal.
+Compare a ready rebuild with the current draft, clause by clause. `elements` lists the clauses the rebuild adds, changes or removes and those edited by a person, each with `clauseId`, `kind` (`added`, `changed`, `removed` or `edited_by_person`), `defaultAction`, the `current` and `proposed` clause, `lostEdits`, `expectationCount` and `droppedPassages`; unchanged clauses are not listed. `facts` lists the deal facts that change and `guidelines` the guideline file names `added` and `removed`. The answer also carries the `currentDraftRevision` and `currentDraftFingerprint` that applying needs. A rebuild that is not ready returns `409` with its `state`, and an unknown job ID `404`.
 
 ```python
 comparison = await client.get_contract_analysis_generation_comparison(case_id, generation_job_guid)
@@ -1358,7 +1450,7 @@ comparison = await client.get_contract_analysis_generation_comparison(case_id, g
 
 ### apply_contract_analysis_generation
 
-Apply an explicitly reviewed generation against the exact draft snapshot it was compared to.
+Apply a rebuild to the draft as one new draft revision. `decisions` maps a clause id from the comparison to `{"action": "accept_proposed"}` or `{"action": "keep_current"}`; a listed clause without a decision takes its `defaultAction`, and an empty mapping applies every default. A decision for a clause the comparison does not list, or any other action, returns `400` with code `invalid_rebuild_decision` and writes nothing; decisions keyed by the lineage ids of the rule format are refused that way. The answer has the new `draftRevision`, `appliedClauseIds`, `keptClauseIds`, `removedClauseIds`, `staleExpectations` and `changed`, which is `false` when the rebuild matched the draft and nothing was written. A draft that changed since the comparison returns `409`; read the comparison again. An unknown job ID returns `404`.
 
 ```python
 async def apply_contract_analysis_generation(self, case_id, generation_job_guid, *, expected_draft_revision: int, expected_draft_fingerprint: str, decisions: Mapping[str, Mapping[str, Any]])
@@ -1445,36 +1537,121 @@ Record an authenticated expert's approval of a passing trial report.
 await client.attest_contract_analysis_trial(case_id, trial_id, report_id=report_id)
 ```
 
-### submit_contract_analysis
+### import_gold
 
-Submit contract analysis for a completed parent job against a published knowledge-base profile.
+Turn a gold table of expected playbook results into approved test cases. The client reads the table and the mapping file, uploads the contracts the case does not have yet and saves the next test-suite revision. With `dry_run=True` it validates and reports without writing. It returns a report with `summary()` and `to_dict()`, and raises an error that names the row and the value when a cell cannot be mapped.
 
 ```python
-submission = await client.submit_contract_analysis(job_guid, knowledge_base_id=knowledge_base_id)
+report = await client.import_gold(case_id, "gold.xlsx", "mapping.yaml", dry_run=True)
+print(report.summary())
 ```
 
-### submit_and_wait_for_contract_analysis
+### split_test_suite
 
-Submit contract analysis and poll until its result is available.
+Assign every test case to the tuning or holdout set as a new suite revision. It needs the suite revision you read. It returns the saved suite in `.parsed`, with a `set` on each case.
 
 ```python
-result = await client.submit_and_wait_for_contract_analysis(
+suite = await client.get_contract_analysis_test_suite(case_id)
+saved = await client.split_test_suite(
+    case_id, holdout=0.3, seed=1, expected_suite_revision=suite.parsed["revision"]
+)
+```
+
+### start_evaluation
+
+Start one scored trial per test case of a set (`tuning`, `holdout` or `all`). `limit` keeps the first N cases, and `repeats` (1 to 3) runs each case that many times. Reusing `idempotency_key` for the same selection returns the same evaluation. The response in `.parsed` has `evaluationId`, `suiteRevision`, `draftRevision`, `trialIds` and `caseIds`.
+
+```python
+started = await client.start_evaluation(case_id, set="tuning", limit=3)
+evaluation_id = started.parsed["evaluationId"]
+```
+
+### wait_for_evaluation
+
+Poll an evaluation until every trial has finished or failed. It returns the last status response and raises `TimeoutError` after `timeout` seconds. `on_progress` receives each poll.
+
+```python
+finished = await client.wait_for_evaluation(case_id, evaluation_id, poll_seconds=15, timeout=3600)
+```
+
+### get_evaluation
+
+Read an evaluation's status. `complete` is true when every trial has finished or failed. `.parsed` has `evaluationId`, `set`, `suiteRevision`, `draftRevision`, `complete` and `trialCounts`.
+
+```python
+status = await client.get_evaluation(case_id, evaluation_id)
+print(status.parsed["complete"])
+```
+
+### get_evaluation_report
+
+Read the clause, red flag, fact and contract report of an evaluation. Pass `against` with another evaluation id, or `"published"`, to add a comparison. `.parsed` has `complete`, `totals`, `clauses`, `redFlags`, `facts`, `contracts` and, with `against`, `comparison`.
+
+```python
+response = await client.get_evaluation_report(case_id, evaluation_id, against="published")
+print(response.parsed["totals"])
+```
+
+### list_evaluations
+
+List a case's evaluations, newest first. `.parsed["evaluations"]` holds one status entry per evaluation.
+
+```python
+listing = await client.list_evaluations(case_id)
+```
+
+### Submit contract analysis
+
+Contract analysis for a completed parent job is a `contract-analysis` operation. Pass the published knowledge-base profile as the `knowledgeBaseId` parameter of `submit_operation_with_parameters`.
+
+```python
+submission = await client.submit_operation_with_parameters(
     job_guid,
-    knowledge_base_id=knowledge_base_id,
-    timeout=120,
+    "contract-analysis",
+    custom_parameters={"knowledgeBaseId": knowledge_base_id},
 )
 ```
 
 ### create_contract_analysis_run
 
-Create an immutable, multi-document contract-analysis run and return its run identity. `mode` is `"published"` (default) or `"draft_trial"`.
+Create an immutable, multi-document contract-analysis run and return its run identity. `mode` is `"published"` (default) or `"draft_trial"`. Optional `client_reference`, `metadata`, `profile_revision` and `stated_facts` describe the run, pin a published playbook revision and state deal facts; a field you leave out is not sent.
 
 ```python
 run = await client.create_contract_analysis_run(
     anchor_job_guid,
     knowledge_base_id=knowledge_base_id,
     idempotency_key="run-1",
+    client_reference="deal-17",
 )
+```
+
+### list_contract_analysis_runs
+
+List the contract-analysis runs you may read, newest first. The filters are optional: `knowledge_base_id`, `status` (one status, or several separated by commas such as `"ERROR,TIMEOUT"`), `mode` (`"published"` by default), `from_`, `to`, `client_reference`, `anchor_job_guid` and `actor_id` (a user id such as `"42"`, or `"api-key:7"` for an API key); `page` starts at 0 and `size` defaults to 25 (at most 100). The response body is `{runs, page, size, total}`.
+
+```python
+response = await client.list_contract_analysis_runs(
+    knowledge_base_id=knowledge_base_id,
+    client_reference="deal-17",
+)
+runs = response.parsed.get("runs", [])
+```
+
+### list_unchecked_contracts
+
+List the playbook's checked contracts that no contract-analysis run uses, oldest first. Runs of every mode count. A contract is listed 15 minutes after upload once its processing has finished, or 24 hours after upload while it is still processing. The response body is `{contracts}`; each entry has `documentId`, `filename`, `processingStatus` and `createdAt`. It raises when the playbook is not found or you may not change it.
+
+```python
+response = await client.list_unchecked_contracts(knowledge_base_id)
+contracts = (response.parsed or {}).get("contracts", [])
+```
+
+### delete_contract_analysis_run
+
+Remove a run with its result, its finding reviews and its captured contract text. With `remove_contract=True` it also removes the checked contract documents in the playbook's case that no other run uses. It raises when the run is still in progress.
+
+```python
+await client.delete_contract_analysis_run(run_id, remove_contract=True)
 ```
 
 ### get_contract_analysis_run
@@ -1517,10 +1694,183 @@ await client.put_contract_analysis_run_review(
 
 ### propose_contract_analysis_finding_test_case
 
-Add an unapproved finding expectation to a new test-suite revision, seeded from one immutable run finding.
+Add an unapproved clause expectation to a new test-suite revision, seeded from one finding of a draft test run. A contract check (a run with mode `published`) is refused with `400` `USE_RUN_PROPOSAL`, and `confirm_contract_analysis_findings` refuses it the same way; use `propose_contract_analysis_run_test_case` for a check.
 
 ```python
-async def propose_contract_analysis_finding_test_case(self, case_id: int, *, run_id: str, result_fingerprint: str, criterion_id: str, target_key: str, name: str, expected_assessment: str, reason: str, expected_suite_revision: int, idempotency_key: str, scenario_tags: list[str] | None = None)
+await client.propose_contract_analysis_finding_test_case(
+    case_id,
+    run_id=run_id,
+    result_fingerprint=fingerprint,
+    clause_id="hours",
+    name="Hours threshold",
+    expected_verdict="flagged",
+    reason="Reviewer correction",
+    expected_suite_revision=suite_revision,
+    idempotency_key="proposal-1",
+)
+```
+
+### get_contract_analysis_run_contract
+
+List the documents a check captured, the main document first. `.parsed` is `{documents, statedFacts}`; each document has `jobGuid`, `filename`, `role`, `textAvailable` and `outlineAvailable`. It raises when the run is not found or you may not read it.
+
+```python
+contract = (await client.get_contract_analysis_run_contract(run_id)).parsed
+```
+
+### get_contract_analysis_run_contract_text
+
+Return the text of one captured document as a `str`, exactly as the check read it; passage offsets in the result count characters of this text. It raises when the run, the document or its captured text is not found.
+
+```python
+text = await client.get_contract_analysis_run_contract_text(run_id, job_guid)
+```
+
+### get_contract_analysis_run_contract_outline
+
+Return the outline of one captured document: its chapters and where they start in the text.
+
+```python
+outline = (await client.get_contract_analysis_run_contract_outline(run_id, job_guid)).parsed
+```
+
+### get_contract_analysis_run_playbook
+
+Return the playbook revision a check used, in the shape of the playbook export, also after a newer revision is published.
+
+```python
+playbook = (await client.get_contract_analysis_run_playbook(run_id)).parsed
+```
+
+### propose_contract_analysis_run_test_case
+
+Propose one finding of a contract check as a test case for the playbook's authors. Nothing changes in the playbook until an author accepts. A finding has at most one open proposal; a second one raises with `409` `PROPOSAL_EXISTS`. `expected_red_flags` maps red flag ids to `triggered` or `not_triggered`.
+
+```python
+proposal = await client.propose_contract_analysis_run_test_case(
+    run_id,
+    result_fingerprint=fingerprint,
+    clause_id="notice",
+    expected_verdict="flagged",
+    reason="Two days of notice is too short.",
+    idempotency_key="notice-proposal-1",
+)
+```
+
+### list_contract_analysis_run_proposals
+
+List the proposals made from a check, newest first, with their status and outcome.
+
+```python
+proposals = (await client.list_contract_analysis_run_proposals(run_id)).parsed
+```
+
+### withdraw_contract_analysis_run_proposal
+
+Withdraw an open proposal you made. It raises with `409` `PROPOSAL_DECIDED` when the proposal was already decided.
+
+```python
+await client.withdraw_contract_analysis_run_proposal(run_id, proposal_id)
+```
+
+### list_contract_analysis_test_case_proposals
+
+List a playbook's proposals, oldest first; `status` (`open`, `accepted`, `declined` or `withdrawn`) lists one status only. Needs the right to change the playbook.
+
+```python
+open_proposals = (await client.list_contract_analysis_test_case_proposals(case_id, status="open")).parsed
+```
+
+### accept_contract_analysis_test_case_proposal
+
+Accept a proposal: its expectation joins the test suite, not approved, and the contract's checked documents in the playbook's case become kept test contracts. Pass the suite revision you read. `.parsed` is `{proposal, suite}`. On a stale revision, a removed contract (`PROPOSAL_CONTRACT_MISSING`) or a clause gone from the draft (`UNKNOWN_CLAUSE`) it raises with `409` and the proposal stays open.
+
+```python
+accepted = await client.accept_contract_analysis_test_case_proposal(
+    case_id, proposal_id, expected_suite_revision=suite_revision
+)
+```
+
+### decline_contract_analysis_test_case_proposal
+
+Decline a proposal with a reason the proposer can read.
+
+```python
+await client.decline_contract_analysis_test_case_proposal(case_id, proposal_id, reason="Not a playbook rule.")
+```
+
+## Document Compare
+
+### get_document_compare
+
+Return the document-compare artifact of a completed comparison, as a `dict`. `compare_guid` is the job GUID of the comparison. It raises an exception when the API does not answer `200`, for example `404` while the comparison has no artifact. See [Document compare](/docs/core/document-compare).
+
+```python
+artifact = await client.get_document_compare(compare_guid)
+```
+
+## Extraction Review
+
+Extraction review works on an immutable captured run of a job. See [Extraction review](/docs/core/extraction-review) for the run, claim and review-revision model. These methods return a response whose `.parsed` holds the JSON body, and raise an exception that names the status and body when the API answers a non-2xx status.
+
+### get_extraction_review_profile
+
+Read the extraction review profile saved for a named configuration: `.parsed` has `configurationName`, `revision`, `enabled`, `configurationFingerprint`, `schemaJson`, `overlayJson` and `stale`. An organization API key or a signed-in admin or member can read it; an API key reaches runs on organization-wide cases. It raises an exception that names status `404` when the configuration or its profile does not exist.
+
+```python
+profile = await client.get_extraction_review_profile("invoice-review")
+print(profile.parsed["revision"], profile.parsed["enabled"])
+```
+
+### get_extraction_review_artifact
+
+Download one file of a captured run's archive as `bytes`. `path` is the path of the artifact inside the run, for example the `artifactId` of a result reference. An organization API key or a signed-in admin or member can read it; an API key reaches runs on organization-wide cases.
+
+```python
+content = await client.get_extraction_review_artifact(run_id, artifact_path)
+```
+
+### add_extraction_review_flags
+
+Add manual flags to a run's review state. `reference` is the `jobGuid`, `artifactId` and `resultFingerprint` of the result, `expected_review_revision` is the review revision you read, and `idempotency_key` makes a retry safe. `flags` is a list of flag objects in the request's JSON shape and `audit` holds a `reason` and optional evidence metadata. `.parsed` has the committed `event` and the new review `state`. The call needs a signed-in user's token (an admin or member); an organization API key is refused with `403`.
+
+```python
+committed = await client.add_extraction_review_flags(
+    run_id,
+    reference=reference,
+    expected_review_revision=revision,
+    idempotency_key="flags-1",
+    flags=flags,
+    audit={"reason": "Total does not match the footer"},
+)
+```
+
+### resolve_extraction_review_values
+
+Record a reviewer's resolution of values in a run. It takes the same `reference`, `expected_review_revision`, `idempotency_key` and `audit` arguments as `add_extraction_review_flags`, and `changes`, a list of resolution objects in the request's JSON shape. `.parsed` has the committed `event` and the new review `state`. The call needs a signed-in user's token (an admin or member); an organization API key is refused with `403`.
+
+```python
+committed = await client.resolve_extraction_review_values(
+    run_id,
+    reference=reference,
+    expected_review_revision=revision,
+    idempotency_key="resolve-1",
+    changes=changes,
+    audit={"reason": "Confirmed against the source document"},
+)
+```
+
+### adjudicate_extraction_review_claim
+
+Adjudicate one evaluator claim. `request` is the request body: `reference`, `expectedReviewRevision`, `expectedClaimRevision`, `expectedAdjudicationRevision`, `expectedResolutionRevision`, `disposition` (`SEMANTIC_EQUIVALENT`, `REFERENCE_ERROR`, `EXTRACTION_ERROR` or `UNRESOLVED`) and `audit`. `.parsed` has the committed `event` and the new review `state`. The call needs a signed-in user's token (an admin or member); an organization API key is refused with `403`.
+
+```python
+committed = await client.adjudicate_extraction_review_claim(
+    run_id,
+    claim_id,
+    request=request,
+    idempotency_key="adjudicate-1",
+)
 ```
 
 ## Operations
@@ -1889,7 +2239,7 @@ if image_bytes:
 
 ### delete_job
 
-Delete a job and its associated data. Jobs must be in a terminal state (COMPLETED, ERROR, TIMEOUT, or PARTIAL). Jobs older than 14 days are automatically purged, so this method is primarily for cleaning up recent jobs.
+Delete a job and its associated data. Jobs must be in a terminal state (`COMPLETED`, `ERROR`, `FAILED`, or `TIMEOUT`). Jobs older than 14 days are automatically purged, so this method is primarily for cleaning up recent jobs.
 
 ```python
 result = await client.delete_job(job_guid)

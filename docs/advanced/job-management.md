@@ -4,9 +4,6 @@ description: Track processing job status, list jobs, retrieve results, and manag
 sidebar_position: 4
 ---
 
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
-
 # Job Management
 
 Manage the lifecycle of document processing jobs, including cleanup and deletion of completed jobs.
@@ -25,69 +22,71 @@ Jobs progress through several states:
 
 | Status | Description |
 |--------|-------------|
-| `PENDING` | Job created, waiting to be processed |
-| `PROCESSING` | Document is being processed |
+| `CREATED` | Job exists and has not been submitted for processing |
+| `PENDING` | Submitted, waiting to be processed |
+| `IN_PROGRESS` | Document is being processed |
+| `OCR_COMPLETED` | Text extraction finished, extraction still running |
+| `RUNNING` | A batch job is processing its documents |
 | `COMPLETED` | Processing finished successfully |
 | `ERROR` | Processing failed with an error |
+| `FAILED` | Processing could not be completed |
 | `TIMEOUT` | Processing timed out |
-| `PARTIAL` | Processing partially completed |
 
-Only jobs in **terminal states** (COMPLETED, ERROR, TIMEOUT, PARTIAL) can be deleted.
+Any status that is not terminal means the job is still running: keep polling until `COMPLETED`, `ERROR`, `FAILED` or `TIMEOUT`. Only jobs in these **terminal states** can be deleted. A batch whose documents partly failed ends `COMPLETED`; `GET /job/result/{guid}` for the batch reports `state: "PARTIAL"` with a status for each document, and the results of the documents that succeeded can still be read.
+
+## List and Inspect Jobs
+
+### List jobs
+
+`GET /job/list` returns one page of the jobs of your organization: document jobs, batches and the jobs that operations create (`jobType` tells them apart). Jobs that were deleted or removed by the automatic purge are not in the list. Every query parameter is optional:
+
+| Parameter | Meaning |
+| --- | --- |
+| `page` | Page number, starting at 0. Default `0`. |
+| `size` | Jobs per page. Default `20`. |
+| `sort` | `<field>` or `<field>,asc` or `<field>,desc`, where the field is `createdAt`, `updatedAt` or `status`. Any other field sorts by `createdAt`. Default `createdAt`. |
+| `status` | Only jobs with exactly this status, for example `COMPLETED` or `ERROR`. |
+| `createdAtFrom` | Only jobs created on or after this date, written `YYYY-MM-DD`. |
+| `createdAtTo` | Only jobs created on or before this date, written `YYYY-MM-DD`. |
+
+Without `sort` the oldest jobs come first. Use `sort=createdAt,desc` for the newest first. Write `desc` in lower case. Write dates as `YYYY-MM-DD`; other forms do not filter.
+
+The response has `content`, the jobs of the page, and `totalSize` and `totalPages`, the counts over all jobs that match the filters. Each job is the same object that `GET /job/status/{guid}` returns, with fields such as `guid`, `status`, `jobType`, `createdAt`, `updatedAt` and `error`. Timestamps are UTC.
+
+The example walks through all pages of the completed jobs created since a date, newest first. The Python SDK and the Java client have no method for this route, so it is called over HTTP.
+
+<Example name="jobs/list-jobs" />
+
+### Processing parameters of a job
+
+`GET /job/params/{guid}` returns the processing options the job was submitted with, as JSON: for example `mimeType`, `ocr`, `llm`, `barcodes` and `extractionMode`. The prompt and the schema are not part of it. The route answers `404` when the job does not exist or has no stored parameters.
+
+### Dependencies of a job
+
+`GET /job/dependencies/{guid}` describes the [`dependsOn`](#reusing-previous-results-dependson) link of a job:
+
+```json
+{
+  "guid": "11111111-2222-3333-4444-555555555555",
+  "dependsOnGuid": "66666666-7777-8888-9999-000000000000",
+  "dependencyStatus": "PENDING",
+  "parentJob": { "guid": "66666666-7777-8888-9999-000000000000", "status": "IN_PROGRESS" }
+}
+```
+
+- `dependsOnGuid` and `parentJob` are present only for a job that was submitted with `dependsOn`. `parentJob` is the full job object of the parent. Read `dependencyStatus` only when `dependsOnGuid` is present.
+- `dependencyStatus` is `PENDING` while the job waits for its parent, `READY` once the job is released to run, and `BLOCKED` when the parent failed, timed out or cannot be found. A blocked job carries the reason in its `error`.
+- An unknown GUID answers `404`.
+
+The example reads the parameters and the dependency of one job. The Python SDK and the Java client have no method for either route.
+
+<Example name="jobs/inspect-job" />
 
 ## Deleting Jobs
 
 Delete a job when you no longer need its data. Jobs older than 14 days are automatically purged, so this API is primarily for cleaning up recent jobs before the scheduled cleanup.
 
-<Tabs
-  defaultValue="python"
-  values={[
-    {label: 'Python SDK', value: 'python'},
-    {label: 'Java SDK', value: 'java'},
-    {label: 'cURL', value: 'curl'},
-  ]}>
-  <TabItem value="python">
-
-```python
-from docudevs.docudevs_client import DocuDevsClient
-import os
-
-client = DocuDevsClient(token=os.getenv('API_KEY'))
-
-# Delete a completed job
-result = await client.delete_job("job-guid-here")
-if result.status_code == 200:
-    print(f"Deleted {result.parsed['jobsDeleted']} job(s)")
-```
-
-  </TabItem>
-  <TabItem value="java">
-
-```java
-import ai.docudevs.client.DocuDevsClient;
-import com.fasterxml.jackson.databind.JsonNode;
-
-DocuDevsClient client = DocuDevsClient.builder()
-    .apiKey(System.getenv("API_KEY"))
-    .build();
-
-JsonNode purgeResult = client.deleteJob("job-guid-here");
-
-System.out.println("Deleted jobs: " + purgeResult.path("jobsDeleted").asInt());
-System.out.println("Errors: " + purgeResult.path("errors").asInt());
-```
-
-  </TabItem>
-
-  <TabItem value="curl">
-
-```bash
-# Delete a job
-curl -X DELETE https://api.docudevs.ai/job/{guid} \
-  -H "Authorization: Bearer $API_KEY"
-```
-
-  </TabItem>
-</Tabs>
+<Example name="jobs/delete-job" />
 
 ### What Gets Deleted
 
@@ -122,63 +121,9 @@ No action is required on your part—old jobs are automatically removed to manag
 
 DocuDevs can chain jobs together so you **parse a document once** and then run multiple operations on the same result without re-processing. This saves time and cost when you need to extract different schemas or run different prompts against the same document.
 
-Use the `dependsOn` query parameter when processing a document to reference a previous job:
+Use the `dependsOn` query parameter when processing a document to reference a previous job. In this example the second extraction runs on the job that already holds the parsed document, so the job's own GUID is the `dependsOn` value.
 
-<Tabs
-  defaultValue="python"
-  values={[
-    {label: 'Python SDK', value: 'python'},
-    {label: 'cURL', value: 'curl'},
-  ]}>
-  <TabItem value="python">
-
-```python
-from docudevs.docudevs_client import DocuDevsClient
-import os
-
-client = DocuDevsClient(token=os.getenv("API_KEY"))
-
-# First extraction — parse and extract with schema A
-guid_a = await client.submit_and_process_document(
-    document=open("invoice.pdf", "rb"),
-    document_mime_type="application/pdf",
-    schema=schema_a,
-    prompt="Extract invoice header fields",
-)
-result_a = await client.wait_until_ready(guid_a, result_format="json")
-
-# Second extraction — reuse the parsed document with schema B (no re-OCR)
-process_resp = await client.process_document(
-    guid=guid_a,
-    body={"schema": schema_b, "prompt": "Extract line items"},
-    depends_on=guid_a,
-)
-result_b = await client.wait_until_ready(guid_a, result_format="json")
-```
-
-  </TabItem>
-  <TabItem value="curl">
-
-```bash
-# First extraction
-GUID=$(curl -s -X POST https://api.docudevs.ai/document/upload \
-  -H "Authorization: Bearer $API_KEY" \
-  -F "document=@invoice.pdf" | jq -r '.guid')
-
-curl -X POST "https://api.docudevs.ai/document/process/$GUID" \
-  -H "Authorization: Bearer $API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"schema": "...", "prompt": "Extract header fields"}'
-
-# Second extraction — reuse parsed document
-curl -X POST "https://api.docudevs.ai/document/process/$GUID?dependsOn=$GUID" \
-  -H "Authorization: Bearer $API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"schema": "...", "prompt": "Extract line items"}'
-```
-
-  </TabItem>
-</Tabs>
+<Example name="jobs/process-with-depends-on" />
 
 The dependent job waits for the parent to complete, then reuses its OCR/parsed content. This is especially useful for:
 
@@ -188,7 +133,7 @@ The dependent job waits for the parent to complete, then reuses its OCR/parsed c
 
 ## Quality Score
 
-Every completed job includes a **quality score** (0.0–1.0) and a **quality category** that indicate how confident the OCR engine was about the extracted text. Use this to build automated quality gates.
+Jobs whose OCR step computes quality include a **quality score** (0.0–1.0) and a **quality category** that indicate how confident the OCR engine was about the extracted text; both are empty when no quality was computed. Use this to build automated quality gates.
 
 | Category | Score Range | Description |
 |----------|-----------|-------------|
@@ -197,41 +142,11 @@ Every completed job includes a **quality score** (0.0–1.0) and a **quality cat
 | `Likely Handwriting Problems` | 0.40–0.70 | May need review or PREMIUM OCR |
 | `Many Problems` | 0.0–0.40 | Consider re-processing with PREMIUM OCR |
 
-<Tabs
-  defaultValue="python"
-  values={[
-    {label: 'Python SDK', value: 'python'},
-    {label: 'cURL', value: 'curl'},
-  ]}>
-  <TabItem value="python">
+<Example name="jobs/check-quality" />
 
-```python
-# Check quality after processing
-status_resp = await client.status(guid=guid)
-job = status_resp.parsed
-print(f"Quality: {job.quality_score:.2f} ({job.quality_category})")
+To let DocuDevs pick the OCR level for you, set `ocr` to `AUTO`. The job starts with the default OCR and switches to `PREMIUM` when the quality is low. Check the job's quality score afterwards as shown above.
 
-# Auto-retry with PREMIUM OCR if quality is low
-result = await client.submit_and_process_with_quality_gate(
-    document=open("scan.pdf", "rb"),
-    document_mime_type="application/pdf",
-    schema=my_schema,
-    prompt="Extract fields",
-    min_quality=0.7,  # auto-retries with PREMIUM if below
-)
-```
-
-  </TabItem>
-  <TabItem value="curl">
-
-```bash
-# Check quality after processing
-curl -s "https://api.docudevs.ai/job/status/$GUID" \
-  -H "Authorization: Bearer $API_KEY" | jq '{qualityScore, qualityCategory}'
-```
-
-  </TabItem>
-</Tabs>
+<Example name="jobs/process-with-auto-ocr" />
 
 :::info Case Documents
 Documents uploaded to [Cases](/docs/advanced/cases) are **not automatically purged**. Case documents persist until the case is deleted or documents are manually removed from the case.
@@ -241,58 +156,13 @@ Documents uploaded to [Cases](/docs/advanced/cases) are **not automatically purg
 
 A complete workflow for processing a document and cleaning up afterward:
 
-```python
-from docudevs.docudevs_client import DocuDevsClient
-import os
-
-async def process_and_cleanup(file_path: str, keep_result: bool = True):
-    client = DocuDevsClient(token=os.getenv('API_KEY'))
-    
-    # Process the document
-    with open(file_path, "rb") as f:
-        job_guid = await client.submit_and_process_document(
-            document=f.read(),
-            document_mime_type="application/pdf",
-            prompt="Extract invoice data"
-        )
-    
-    # Wait for completion and get result
-    result = await client.wait_until_ready(job_guid, result_format="json")
-    
-    # Save result locally if needed
-    if keep_result:
-        import json
-        with open(f"{job_guid}_result.json", "w") as f:
-            json.dump(result, f, indent=2)
-    
-    # Clean up the job from DocuDevs
-    delete_result = await client.delete_job(job_guid)
-    if delete_result.status_code == 200:
-        print(f"Cleaned up job: {delete_result.parsed['jobsDeleted']} deleted")
-    
-    return result
-
-# Usage
-invoice_data = await process_and_cleanup("invoice.pdf")
-```
+<Example name="jobs/process-and-clean-up" />
 
 ## Error Handling
 
 Handle common errors when deleting jobs:
 
-```python
-result = await client.delete_job(job_guid)
-
-if result.status_code == 200:
-    print(f"Deleted successfully: {result.parsed['jobsDeleted']} job(s)")
-elif result.status_code == 404:
-    print("Job not found - may already be deleted or purged")
-elif result.status_code == 400:
-    error_msg = result.parsed.get("message", "") if result.parsed else ""
-    print(f"Cannot delete: {error_msg}")  # e.g., job still processing
-else:
-    print(f"Unexpected status: {result.status_code}")
-```
+<Example name="jobs/handle-delete-errors" />
 
 ## API Reference
 
@@ -320,7 +190,7 @@ Delete a job and its associated storage data.
 | Status | Description |
 |--------|-------------|
 | `404` | Job not found |
-| `400` | Job is not in terminal state (still processing) |
+| `409` | Job is not in a terminal state (still processing); the body is `{"jobsDeleted": 0, "errors": ["..."]}` |
 
 ## Best Practices
 
@@ -350,55 +220,19 @@ Delete a job and its associated storage data.
 
 ## Webhooks
 
-Instead of polling for job status, you can configure a **webhook URL** to receive HTTP POST notifications when jobs complete or fail. This is ideal for event-driven architectures.
+Instead of polling for job status, you can configure a **webhook URL** to receive HTTP POST notifications when jobs complete or fail (a job that ends `TIMEOUT` sends none). This is ideal for event-driven architectures.
 
 ### Configuration
 
-Set your webhook URL in the **Settings → Webhooks** page in the UI, or via the API/SDK:
+Set your webhook URL in the **Settings → Webhooks** page in the UI, or via the API:
 
-<Tabs
-  defaultValue="python"
-  values={[
-    {label: 'Python SDK', value: 'python'},
-    {label: 'cURL', value: 'curl'},
-  ]}>
-  <TabItem value="python">
+<Example name="webhooks/configure-webhook" />
 
-```python
-# Configure organization-level webhook
-await client.update_webhook_settings(url="https://example.com/webhooks/docudevs")
-
-# Check current webhook settings
-settings = await client.get_webhook_settings()
-print(settings)  # {"url": "https://example.com/webhooks/docudevs"}
-
-# Disable webhooks
-await client.update_webhook_settings(url=None)
-```
-
-  </TabItem>
-  <TabItem value="curl">
-
-```bash
-# Set webhook URL
-curl -X PUT "https://api.docudevs.ai/settings/webhook" \
-  -H "Authorization: Bearer $API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"url": "https://example.com/webhooks/docudevs"}'
-
-# Get current settings
-curl "https://api.docudevs.ai/settings/webhook" \
-  -H "Authorization: Bearer $API_KEY"
-```
-
-  </TabItem>
-</Tabs>
-
-You can also set a **per-request webhook URL** by including `webhookUrl` in your upload command, which overrides the organization default for that specific job.
+The Python SDK has no helper for webhook settings, so use the HTTP API (or the settings page) to change them.
 
 ### Payload
 
-When a job reaches a terminal state (`COMPLETED` or `ERROR`), DocuDevs sends a POST request to your webhook URL:
+When a job ends `COMPLETED`, `ERROR` or `FAILED`, DocuDevs sends a POST request to your webhook URL. No webhook is sent for `TIMEOUT`, so poll the job if you need to catch it:
 
 ```json
 {

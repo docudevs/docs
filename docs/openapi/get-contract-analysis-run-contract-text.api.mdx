@@ -1,0 +1,71 @@
+---
+id: get-contract-analysis-run-contract-text
+title: "getContractAnalysisRunContractText"
+description: "Returns the text of one captured document exactly as the run read it. Passage offsets in the run result index into this text."
+sidebar_label: "getContractAnalysisRunContractText"
+hide_title: true
+hide_table_of_contents: true
+api: eJzFVEtv2zAM/isCTxugJtnWk29FWxS9FUF3KnJgbSbWZkuuSGUxDP33gY7z6Lr1sMN2ikNKJL8HNYDghqF4gjJ4iVjKBXpsenZ8EZNnWFmoiMvoOnHBQwFLkhQ9G6nJCO3EhLUJnkyJnaRIlalCmVryYmiHpTS9wf3hmLyJhJVxMjMPyIwbMmG9ZhI2zp+d4dSIcb6inXFegpHa8dhrBhZCRxF1lvsKCtiQXE+DX01zL5M/hB5pJ2Chw4gtCUUFOoDHlqCAmLSEBaeoOpQaLER6SS5SBYXERBa4rKlFKAaQvtNLLNH5DeRsj3W+hee75P6+0koPcxc8E2v+82KhP69Zv37DruyxqWzkZSxMO5l3DeoYwzsNc7Zwubh822SZvD01CPGk6Si0D2LWIfnKak7lKrFpKJoW+zE5qjvJqBRBS1KHSaZRB6mhgPkbq83VavNhVCQf0/NhojbPJ7DOr8OIyEmjkG5CmW5oy+bq4R5+NeoxeXNA1MVQErPzG70wM7fIjljMD+yNBFMGv6Uopg8pHmlgzVQoCBa2FHlf+9Psy2wB2UIXWFocCZ/ssCExB/+ZgyfNMvlTdLLlq3GHk5L/fcUmw5z5KVtIsdEp9xr+5rlQz+uDYaE4bNbhjMZOWzJqubJQBxatNAzPyPQ1Njlr+CVR7KF4WlnYYnT4rEo/DVA51u8KijU2TO/Q92E57d5H8ycwUxB9r7Jik/QfWPhO/fFl0BX/h00PBOVVtlATVhRH3PvsVVlSJ2f3zkuvzjbt7vYRcv4JMF4GiA==
+sidebar_class_name: "get api-method"
+info_path: docs/openapi/docudevs-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"getContractAnalysisRunContractText"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/contract-analysis/runs/{runId}/contract/{jobGuid}/text"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Returns the text of one captured document exactly as the run read it. Passage offsets in the run result index into this text.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"runId","in":"path","required":true,"schema":{"type":"string"}},{"name":"jobGuid","in":"path","required":true,"schema":{"type":"string"}}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"200":{"description":"Captured document text","content":{"text/plain":{"schema":{"type":"string"}}}},"404":{"description":"Run, document or captured text not found, or the caller may not read the run"}}}
+>
+  
+</StatusCodes>
+
+
+      

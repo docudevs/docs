@@ -10,6 +10,10 @@ This guide explains how to install DocuDevs from Azure Marketplace into an
 existing virtual network (BYO VNet, private-only mode), and how to operate,
 verify, upgrade, and troubleshoot that installation.
 
+:::note
+Private networking for the Azure Marketplace offer is in private preview. The endpoints and steps on this page apply to the preview and can change; contact DocuDevs before you plan an installation.
+:::
+
 ## What private-only means
 
 When you select **Existing VNet - private only** in the Marketplace wizard:
@@ -59,8 +63,8 @@ These choices are **immutable** after installation:
   explicitly instead of replacing the Container Apps environment.
 - Moving between managed networking and BYO VNet — or to another VNet —
   requires a new installation and data migration.
-- The first release uses the generated Azure Container Apps domain and
-  certificate. Customer-defined internal domains and certificates are not yet
+- The deployment uses the generated Azure Container Apps domain and
+  certificate. Customer-defined internal domains and certificates are not
   supported.
 
 ## Before you install
@@ -261,61 +265,23 @@ firewall, NSG, forced-tunnel design, private DNS configuration, or private
 endpoint route that blocks any required destination fails the deployment at a
 named gate.
 
-### 1. Publisher registry (release-specific)
+### 1. Publisher registry
 
-Lead the allowlist with the publisher registry endpoints for this release:
-
-:::caution Restricted private-preview qualification
-
-The current restricted BYO VNet qualification package uses the existing
-Standard publisher registry in Sweden Central. Standard ACR does not expose a
-dedicated regional data endpoint, so qualification networks must allow all of
-the following outbound paths on TCP 443:
-
-- `ddmkt7d52dee38b83.azurecr.io`
-- `*.blob.core.windows.net`
-- the `Storage.swedencentral` service tag, where the firewall supports Azure
-  service-tag rules
-
-This broader Blob Storage allowance is a temporary qualification contract,
-not the intended production allowlist. Use it only for the restricted preview
-package whose endpoint manifest has an empty `dataEndpoints` array. A later
-production release will move the publisher registry to Premium and publish
-dedicated data endpoints so customers can replace the broad Blob allowance
-with exact release-specific endpoints.
-
-:::
-
-The release endpoint source of truth is
-`infra/marketplace/release-network-endpoints.json` in the DocuDevs application
-repository. The currently checked-in manifest has `releaseVersion`
-`v0.0.0-unreleased`, and
-`infra/marketplace/release-network-endpoints.PLACEHOLDER.md` is still present.
-That combination is fixture-only, non-publishable metadata, not a production
-customer allowlist. Do not use the current table to authorize a production
-installation.
+Allow these outbound paths on TCP 443 for image pulls:
 
 | Destination | Purpose |
 | --- | --- |
-| `ddmkt7d52dee38b83.azurecr.io` | Publisher ACR login server (image pulls). |
-| `ddmkt7d52dee38b83.switzerlandnorth.data.azurecr.io` | Publisher ACR layer-data endpoint. |
+| `acrfleetportdev.azurecr.io` | Publisher registry login server (image pulls). |
+| `*.blob.core.windows.net` | Layer downloads. The registry has no dedicated data endpoint, so layers come from Azure Blob Storage. |
+| `Storage.swedencentral` service tag | Use instead of the Blob wildcard where your firewall supports Azure service-tag rules. |
 
-Anonymous cross-tenant image pulls from these registries are supported by the
-platform, but they still traverse the data plane: both the login server and
-the region-specific layer-data endpoint must be allowed, or pulls stall in
-`ErrImagePull` / `ImagePullBackOff`. Always allow the release-specific
-endpoints published for the version you install — they can change between
-releases. Because the publisher registry belongs to a different tenant, a
-customer-side private endpoint to it is not available; controlled outbound
-HTTPS from the delegated subnet is the only supported path.
-
-For an approved release, the release workflow must first upgrade the publisher
-ACR to Premium with dedicated data endpoints, query those endpoints with
-`az acr show-endpoints`, and regenerate the manifest. The release-specific
-`releaseVersion` and endpoint values must then be copied into this guide,
-validated with `npm run typecheck` and `npm run build`, and committed before
-the documentation or Marketplace package is published. The repository
-placeholder marker is removed only as part of that approved release refresh.
+Anonymous cross-tenant image pulls from this registry are supported by the
+platform, but they still traverse the data plane: if the login server or the
+layer download path is blocked, pulls stall in `ErrImagePull` /
+`ImagePullBackOff`. Allow the endpoints published for the version you install.
+Because the publisher registry belongs to a different tenant, a customer-side
+private endpoint to it is not available; controlled outbound HTTPS from the
+delegated subnet is the only supported path.
 
 ### 2. Platform, Microsoft Container Registry, and Entra FQDNs
 
@@ -351,9 +317,9 @@ Where your firewall supports FQDN/service-tag rules, also allow:
 - **Public Azure Monitor ingestion and query** endpoints are reached over the
   public internet even in private-only deployments (see the next section).
 
-## Understand monitoring traffic and the first-release AMPLS limitation
+## Understand monitoring traffic and the AMPLS limitation
 
-In the first release:
+Monitoring behaves as follows:
 
 - Telemetry is sent to a DocuDevs-provisioned Log Analytics workspace and
   Application Insights component over **public Azure Monitor ingestion**
@@ -361,15 +327,13 @@ In the first release:
   is outbound egress from your VNet; no monitoring data is exposed through
   public inbound routes to DocuDevs.
 - The workspace and component are **not automatically attached to your Azure
-  Monitor Private Link Scope (AMPLS)** in the first release. If your
+  Monitor Private Link Scope (AMPLS)**. If your
   organization enforces deny-all-public-monitoring policy, coordinate an
   exception for this egress before installing, or the Azure Monitor probe and
   telemetry will fail.
 - The in-environment connectivity probe treats blocked Azure Monitor egress as
-  a failure and says so explicitly: first-release telemetry requires approved
+  a failure and says so explicitly: telemetry requires approved
   public Azure Monitor egress.
-
-Plan to revisit AMPLS integration in a later release.
 
 ## Install from Azure Marketplace
 
@@ -441,13 +405,10 @@ The deployment emits two non-secret outputs:
    browser must have private DNS and reachability.
 4. Complete an authenticated UI login.
 5. Complete an authenticated API request from an internal client, without
-   printing secrets:
-
-```bash
-curl -sS -o /dev/null -w '%{http_code}\n' \
-  -H "Authorization: Bearer $DOCUDEVS_TOKEN" \
-  "https://<generated-container-apps-domain>/api/documents"
-```
+   printing secrets. Send a `GET` request for `/api/documents` on
+   `https://<generated-container-apps-domain>` with your Microsoft Entra access
+   token in an `Authorization: Bearer` header, and print only the HTTP status
+   code.
 
 An HTTP status in the 2xx/4xx range proves reachability and authentication
 behavior; connection timeouts or DNS failures indicate a networking problem.
@@ -493,9 +454,11 @@ az network private-endpoint show \
   --resource-group <managed-resource-group>
 
 nslookup <host-under-test>
-curl -sS -o /dev/null -w 'dns+tls+tcp: %{http_code} time: %{time_total}s\n' \
-  "https://<host-under-test>"
 ```
+
+To test DNS, TCP, and TLS together, request `https://<host-under-test>` with
+`curl -sS -o /dev/null -w '%{http_code} %{time_total}s'` and read the status
+code and timing.
 
 | Phase | What it tells you |
 | --- | --- |
@@ -503,8 +466,8 @@ curl -sS -o /dev/null -w 'dns+tls+tcp: %{http_code} time: %{time_total}s\n' \
 | Control-plane preflight | Problems with delegation, subnet occupancy, DNS zone selection, identity access, deployment-script policy, ACI availability, or the temporary storage account. Register `Microsoft.ContainerInstance` and `Microsoft.Storage` and confirm policy allows public-network deployment scripts. |
 | Environment provisioning | An Azure operation was rejected; missing Container Apps platform, DNS, NSG, or UDR requirements are called out when the environment cannot become ready. |
 | Job-start authorization | A transient `AuthorizationFailed` is retried for up to five minutes while role assignments propagate. `DenyAssignmentAuthorizationFailed` is not a VNet or customer-role problem: the gate stops immediately and identifies the required Partner Center action `Microsoft.App/jobs/start/action`. Contact DocuDevs and install a corrected plan instance; do not add broader customer roles to work around it. |
-| Publisher image-pull gate | A recognized `ErrImagePull`, `ImagePullBackOff`, or registry-timeout condition produces exactly this message: **`DocuDevs image pull failed: outbound HTTPS to ddmkt7d52dee38b83.azurecr.io or its ACR layer-data endpoint is blocked. Allow the release-specific publisher ACR endpoints from the Container Apps subnet, then retry the deployment.`** The diagnostic includes the image digest and the latest non-secret ARM condition. If the pull did not reach a registry-timeout diagnosis before the gate budget elapsed, the gate instead reports that either the publisher registry (`ddmkt7d52dee38b83.azurecr.io`) or Container Apps platform egress may be blocked. |
-| In-environment connectivity | Reports the destination category and hostname, DNS result, TCP/TLS outcome, and the likely NSG, UDR, firewall, proxy, or resolver cause, without exposing credentials. If the job itself failed without a registry signal, the gate reports: `DocuDevs network readiness job <JOB_NAME> failed. Open the Container Apps job logs for <JOB_NAME> in the Container Apps environment to find which probe target failed; this gate reads only ARM execution status and cannot read job stdout.` An Azure Monitor probe failure means first-release telemetry needs approved public Azure Monitor egress. |
+| Publisher image-pull gate | A recognized `ErrImagePull`, `ImagePullBackOff`, or registry-timeout condition produces exactly this message: **`DocuDevs image pull failed: outbound HTTPS to <publisher registry host> or its ACR layer-data endpoint is blocked. Allow the release-specific publisher ACR endpoints from the Container Apps subnet, then retry the deployment.`** The diagnostic includes the image digest and the latest non-secret ARM condition. If the pull did not reach a registry-timeout diagnosis before the gate budget elapsed, the gate instead reports that either the publisher registry (`acrfleetportdev.azurecr.io`) or Container Apps platform egress may be blocked. |
+| In-environment connectivity | Reports the destination category and hostname, DNS result, TCP/TLS outcome, and the likely NSG, UDR, firewall, proxy, or resolver cause, without exposing credentials. If the job itself failed without a registry signal, the gate reports: `DocuDevs network readiness job <JOB_NAME> failed. Open the Container Apps job logs for <JOB_NAME> in the Container Apps environment to find which probe target failed; this gate reads only ARM execution status and cannot read job stdout.` An Azure Monitor probe failure means telemetry needs approved public Azure Monitor egress. |
 | Post-deployment client access | Failures limited to your workstation, peered network, VPN, ExpressRoute, or DNS-forwarding path — not the deployment. Re-run the [verification steps](#verify-private-dns-ui-api-setup-uri-and-msal-callback) from a correctly connected client. |
 
 Remember: a private-networking failure never causes the deployment to enable

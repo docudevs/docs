@@ -74,6 +74,57 @@ DocuDevs protects the last active admin in the organization. In practice, that m
 
 This guardrail keeps every organization from locking itself out of admin access.
 
+## Manage members from the API
+
+Listing members, changing roles, removing members and the join policy are available over HTTP. These routes need the `ADMIN` role, so an organization API key can call them (an API key acts as an admin and is not itself a member). A signed-in user can call them only as an `ADMIN`; any other role receives `403`. The Python and Java SDKs have no helper for these routes, so the examples are cURL only.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/members` | List the organization's members |
+| PATCH | `/members/{id}` | Change `role`, `status`, or both |
+| DELETE | `/members/{id}` | Remove a member |
+| GET, PUT | `/members/join-policy` | Read or set the join policy |
+
+A member has `id`, `email`, `role`, `status`, and, when set, `invitedAt` and `acceptedAt`. Roles are `ADMIN`, `MEMBER` and `SUBMISSION_PORTAL_USER`; statuses are `INVITED`, `ACTIVE` and `SUSPENDED`. An unknown role or status answers `400`.
+
+### List members
+
+<Example name="members/list-members" />
+
+The response is a JSON array of members. The `id` is what the other member routes take in their path.
+
+### Change a member's role or status
+
+<Example name="members/update-member-role" />
+
+`PATCH` takes `role`, `status`, or both, and answers `200` with the updated member.
+
+### Remove a member
+
+<Example name="members/remove-member" />
+
+The route answers `204` with no body.
+
+### Last admin protection
+
+An organization must keep at least one member who is both `ADMIN` and `ACTIVE`. When only one such member remains, changing that member's role away from `ADMIN`, changing their status away from `ACTIVE`, or removing them answers `409` with the code `last_admin`, and nothing changes. Promote or activate another admin first.
+
+An id that does not exist, or that belongs to another organization, answers `404` with the code `not_found`. Error bodies are `{"code": "...", "message": "..."}`.
+
+### Set the join policy
+
+<Example name="members/set-join-policy" />
+
+The join policy applies when someone signs in with Microsoft Entra on a single-tenant deployment and has no membership yet. `ssoDefaultRole` takes one of:
+
+| Value | Effect |
+| --- | --- |
+| `ADMIN`, `MEMBER`, `SUBMISSION_PORTAL_USER` | The uninvited person joins with that role |
+| `NONE` | The uninvited person is not added; only existing members can sign in |
+| unset (`null`) | The default applies: the uninvited person joins as `MEMBER` |
+
+Any other value answers `400`. Both routes answer `200` with `{"ssoDefaultRole": ...}`; the field is absent when no policy is set.
+
 ## Role-based app behavior
 
 The current app shell enforces a few role-specific behaviors that are visible in the UI:
@@ -96,6 +147,6 @@ Available choices in the current UI are:
 - `SUBMISSION_PORTAL_USER`
 - `Deny (invite only)`
 
-If you choose **Deny**, uninvited identity-provider users are blocked until an admin explicitly creates a membership for them.
+**Deny (invite only)** stores no policy, and when no policy is set an uninvited person who signs in through Microsoft Entra joins as `MEMBER`. To refuse uninvited sign-ins, set the policy to `NONE` through the API (see [Set the join policy](#set-the-join-policy)). Saving the join policy card in the web app writes the card's selected value, so it replaces a policy set through the API.
 
 For more detail on the current SSO behavior and scope, see [Single Sign-On](./single-sign-on).

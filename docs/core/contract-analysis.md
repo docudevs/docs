@@ -1,571 +1,313 @@
 ---
 title: Contract Analysis
-description: Build a reviewed, cited knowledge-base profile from playbook documents and run it against long contracts.
+description: Review contracts clause by clause against a playbook, with a map of where each step is documented.
 sidebar_position: 11
 ---
 
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
+Contract analysis reads a contract against a **playbook** and reports one finding per clause: a verdict, the red flags that were triggered, and the passages of the contract the finding rests on. A playbook states what your side wants from a kind of contract. A run is immutable: it captures the contract, the playbook revision and the execution configuration, so later edits never change its result.
 
-Contract analysis turns one or more playbook documents into a reusable, human-reviewed knowledge-base profile. The published profile supplies the facts, item types, relationships, criteria, and evidence requirements that a later contract-analysis run applies against a completed contract job.
+Contract analysis is an information-extraction and review aid. It does not provide legal advice, legal opinions, underwriting decisions, or a substitute for qualified counsel. Your organization remains responsible for reviewing the contracts and every finding before relying on them.
 
-This capability must be enabled for your organization or deployment before any of the endpoints below are reachable. When it is off, profile and analysis entry points return a `404` with a disabled-capability code.
+## Where to find what
 
-Contract-analysis results are technical, evidence-linked extraction outcomes, not legal conclusions. This feature is an information-extraction and review aid; it does not provide legal advice, legal opinions, underwriting decisions, or a substitute for qualified counsel. Your organization remains responsible for reviewing source documents and every output before relying on it.
+| To do this | Read |
+| --- | --- |
+| Write or import a playbook, edit it, or build its first clauses from guideline documents | [Import and export a playbook](./contract-analysis-playbooks.md#import-and-export-a-playbook), [Edit a playbook](./contract-analysis-playbooks.md#edit-a-playbook), [Build clauses from guidelines](./contract-analysis-playbooks.md#build-clauses-from-guidelines) |
+| Test a draft, attest the result and publish it | [Test and publish a playbook](./contract-analysis-playbooks.md#test-and-publish-a-playbook) |
+| Score a playbook against gold answers and improve it | [Playbook evaluation](./playbook-evaluation.md) |
+| Look up a field of the playbook JSON | [Playbook format](../reference/playbook-format.md) |
+| Create a run, read its findings and review them | [Analyze a contract](./contract-analysis-playbooks.md#analyze-a-contract) |
+| Analyze one document with the published playbook in a single call | [Analyze one document](#analyze-one-document) |
+| Analyze a package of several documents | [Analyze a package of documents](#analyze-a-package-of-documents) |
+| Tag a run, pin a playbook revision or state deal facts | [Describe a run](#describe-a-run) |
+| Read a run's verdict counts, list runs or remove one | [Read a run's summary](#read-a-runs-summary), [List runs](#list-runs), [Remove a run](#remove-a-run) |
+| Find checked contracts that no run uses | [Contracts with no run](#contracts-with-no-run) |
+| Read the contract text and playbook revision a check used | [Read what a check captured](#read-what-a-check-captured) |
+| Send feedback on a check to the playbook's authors, and accept or decline it | [Proposed test cases](#proposed-test-cases) |
+| Record which guideline documents are policy, and read that record | [Source authority](#source-authority) |
 
-## Result status vocabulary
+A run needs a playbook in the current format (`profileVersion` `2026-11`). A run against a playbook in any other format is refused with `400` and the message "unsupported contract analysis profile version".
 
-Contract analysis has two profile and result generations, distinguished by the profile's declared version:
+## Analyze one document
 
-- **v1 profiles** (`profileVersion` `2026-08`) produce a result where each criterion carries a `status` field with one of: `compliant`, `non_compliant`, `missing`, `needs_review`, or `not_applicable`.
-- **v2 profiles** (`profileVersion` `2026-09`) produce a result where each criterion carries an `assessment` field with one of: `meets_requirement`, `deviates_from_requirement`, `not_found`, `needs_review`, or `not_applicable`.
+Use the operation endpoint when you want to analyze one completed document against the published playbook and only need the result. Submit a `contract-analysis` operation for the completed contract job, naming the playbook's case as `knowledgeBaseId`. The operation starts a run in `published` mode, the same run that `POST /contract-analysis/runs` creates for a single-document package, so the playbook must have a published revision; otherwise the request is refused with `400` ("published profile is unavailable").
 
-In both generations, applicability is tri-state: a missing, conflicting, or unresolved operand resolves to `needs_review`, never an implicit false value, and required unresolved evidence also fails closed to `needs_review`. Every published criterion appears exactly once in a result; a document-scoped criterion has one target, an item-scoped criterion produces one target per matching item, and an applicable criterion with no matching item records `missing` (v1) or `not_found` (v2) rather than being omitted.
+<Example name="contract-analysis/analyze-contract" />
 
-v2 also introduces scoped effects: a version-2 relationship can declare a bounded `scopedEffect` naming the source attribute, target attribute, matching scope attributes, an optional effective-date attribute, and a precedence method. The worker applies only that mapping from cited evidence, so freeform relationship text and synthesis guidance never execute as assignments. Results retain each item's original attributes, effective values, scope, derivation edge IDs, evidence, and precedence basis. The effective date is inclusive; a missing date or scope is reported as an uncertainty, and conflicting same-scope amendments require explicit supersession in the source manifest.
+The response carries the `jobGuid` of the analysis job, not of the contract job. The cURL and Python examples wait on that job and read its result from `GET /job/result/{jobGuid}`, so they return the analysis they just started even when the contract has been analyzed before. The CLI example waits with `--wait`. The Java `submitAndWaitForContractAnalysis` submits and then polls `GET /operation/{jobGuid}/contract-analysis` for the contract job, with a default timeout of 180 seconds. That route answers with one `contract-analysis` operation of the contract job, picked from all of them without regard to which was submitted last, so after several analyses of the same contract it may return one other than the one just submitted. To read the analysis you just started, call `submitContractAnalysis` and wait on the returned job yourself.
 
-## Build and publish a profile
+Things to know about this route:
 
-1. Create a case and upload each playbook to `/cases/{caseId}/documents`. Include every source that should participate in the profile; profile generation captures the eligible, completed OCR documents as one source set.
-2. Start compilation once uploads finish processing. Generation is asynchronous and always creates a draft — it never publishes automatically.
-3. Monitor the returned job with `/job/status/{guid}`. Profile status moves through `GENERATING`, `DRAFT`, `PUBLISHED`, or `FAILED`.
-4. Read the draft to review facts, item types, relationship definitions, criteria, citations, source coverage, and conflicts.
-5. Edit the draft, passing the last observed `draftRevision`. A stale revision returns `409 Conflict`. Generated and human-edited elements need resolved playbook citations; human-authored uncited elements are warnings only.
-6. Resolve structural errors and either fix or explicitly acknowledge permitted warnings, then publish with the observed `draftRevision` and any acknowledged warning codes. Publication validates and atomically cuts over the active revision; a failed publication leaves the previous publication active.
-7. Read the active profile once published.
+- The response has no run ID, and the review routes work on a run ID. To review findings, create the run with `POST /contract-analysis/runs` instead (see [Analyze a contract](./contract-analysis-playbooks.md#analyze-a-contract)).
+- The only parameters it takes are `knowledgeBaseId` and an optional `idempotencyKey`. Without an `idempotencyKey` every submission starts a new run. Sending any other custom parameter, or an LLM type, returns `400` with the message "Runs do not accept custom model settings"; the model level comes from the playbook (see [Model level](./contract-analysis-playbooks.md#model-level)).
+- To analyze several documents together, or to run a draft revision, create the run directly.
 
-<Tabs groupId="lang">
-<TabItem value="curl" label="cURL">
+## Analyze a package of documents
 
-```sh
-API_URL="https://api.docudevs.ai"
-API_KEY="<your-api-key>"
-CASE_ID=42
+A run can capture a package: the anchor document plus further completed contract jobs, such as schedules and amendments. Pass `packageMembers` (each with a `jobGuid` and a `role`), and optionally `expectedMissingDocuments` and `excludedDocuments`, when you create the run. Include the anchor in `packageMembers`. A package is limited to:
 
-curl -X POST "$API_URL/knowledge-bases/$CASE_ID/profiles/contract-analysis/generate" \
-  -H "Authorization: $API_KEY"
+- 32 members, including the anchor, and 32 MiB of captured source material;
+- 32 entries in `expectedMissingDocuments`;
+- 256 entries in `excludedDocuments`.
 
-curl "$API_URL/knowledge-bases/$CASE_ID/profiles/contract-analysis?view=draft" \
-  -H "Authorization: $API_KEY"
+`expectedMissingDocuments` and `excludedDocuments` describe documents that are not in the package; neither list uses up member slots. Duplicate or blank member ids, a missing anchor, a member that has not completed and a member you cannot access are rejected. The order of the members is the order in which passages reach the assessment (see [Clauses, red flags and verdicts](./contract-analysis-playbooks.md#clauses-red-flags-and-verdicts)).
 
-curl -X PUT "$API_URL/knowledge-bases/$CASE_ID/profiles/contract-analysis/draft" \
-  -H "Authorization: $API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"draftRevision": 1, "profile": { "...": "edited profile JSON" }}'
+<Example name="contract-analysis/create-run" />
 
-curl -X POST "$API_URL/knowledge-bases/$CASE_ID/profiles/contract-analysis/publish" \
-  -H "Authorization: $API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"draftRevision": 2, "acknowledgedWarningCodes": ["UNCITED_HUMAN_AUTHORED"]}'
+The run is created in `published` mode here. Read its status and result, and review its findings, as described in [Analyze a contract](./contract-analysis-playbooks.md#analyze-a-contract).
 
-curl "$API_URL/knowledge-bases/$CASE_ID/profiles/contract-analysis?view=published" \
-  -H "Authorization: $API_KEY"
-```
+## Describe a run
 
-</TabItem>
-<TabItem value="python" label="Python SDK">
+A run can carry a description that you set when you create it. All four fields are optional, and a request that sends none of them behaves as before.
 
-```python
-import os
-from docudevs.docudevs_client import DocuDevsClient
+- `clientReference`: your own reference for the check, up to 200 characters. Use it to find the run again, for example a deal or ticket number.
+- `metadata`: a map of string values, up to 20 entries; a key is at most 64 characters and a value at most 500.
+- `profileRevision`: the published playbook revision to run against. Without it the latest published revision is used. A revision that was never published is refused with `400`, and the field applies only to `published` runs.
+- `statedFacts`: deal facts you already know, as a map from the playbook's fact id to a value, at most 100 entries. A stated fact wins over the value read from the contract. A fact id the playbook does not have is refused with `400` and the code `UNKNOWN_FACT`; a value that is null or does not fit the fact's value type or choices is refused with `400` and the code `INVALID_FACT_VALUE`. In the result, each fact carries a `source` of `extracted` or `stated`.
 
-client = DocuDevsClient(token=os.getenv("API_KEY"))
-CASE_ID = 42
+Replaying a create with the same idempotency key but a different `clientReference`, `metadata`, `profileRevision` or `statedFacts` returns `409` instead of replaying the earlier run.
 
-generation = await client.generate_contract_analysis_profile(CASE_ID)
+<Example name="contract-analysis/create-run-with-reference" />
 
-draft_response = await client.get_contract_analysis_profile(CASE_ID, view="draft")
-draft = draft_response.parsed
+## Read a run's summary
 
-updated = await client.update_contract_analysis_draft(
-    CASE_ID,
-    draft_revision=draft["draftRevision"],
-    profile=draft["profile"],
-)
+`GET /contract-analysis/runs/{runId}` returns the status of one run. Besides `runId`, `status`, `mode` and `knowledgeBaseId`, it carries:
 
-published = await client.publish_contract_analysis_profile(
-    CASE_ID,
-    draft_revision=updated.parsed["draftRevision"],
-    acknowledged_warning_codes=["UNCITED_HUMAN_AUTHORED"],
-)
+- `profileRevision`, `clientReference` and `metadata`: the playbook revision the run used and the description you set;
+- `contractDocuments`: the `jobGuid` and `filename` of each contract document the run checked, the anchor first;
+- `actorId`: who created the run;
+- `createdAt`: when the run was created;
+- `reviewedFindings`: the number of findings with a recorded review;
+- `summary`, once the run has completed.
 
-active = await client.get_contract_analysis_profile(CASE_ID, view="published")
-```
-
-</TabItem>
-</Tabs>
-
-The active publication pins its source document IDs and fingerprint. New case uploads are uncompiled until a later regeneration, and a source used by the active publication cannot be deleted. Re-generation creates a new draft while the current publication remains available.
-
-### Regenerating a v2 profile
-
-For a v2 profile, regeneration records the draft revision it started from and stores the generated profile as a proposal — it does not replace the reviewed draft. Read the three-way comparison to see the prior generated value, reviewed value, proposed value, source continuity, and any deletion tombstone. Expert decisions use stable `elementLineageId` values and record an action (`edit`, `add`, `reject`, or `delete`), a reason, and the draft revision. A source change reopens dependent decisions for review; uncertain matches do not merge automatically.
-
-Apply an explicit decision for every added, changed, removed, or conflicting criterion. The request pins `generationJobGuid`, `expectedDraftRevision`, and `expectedDraftFingerprint`, and maps each lineage ID to `accept_proposed`, `keep_current`, or `reject_proposal`. A stale draft or unresolved element decision returns `409`; reload the comparison and reconcile against the latest draft before retrying. Rejected proposals retain lineage tombstones so a later generation cannot silently reintroduce them. Successful application creates a new draft revision and reports the suite, trials, and attestations whose readiness identities are now stale — the suite must be run and reviewed again before publication.
-
-<Tabs groupId="lang">
-<TabItem value="curl" label="cURL">
-
-```sh
-curl "$API_URL/knowledge-bases/$CASE_ID/profiles/contract-analysis/generations/$GENERATION_JOB_GUID/comparison" \
-  -H "Authorization: $API_KEY"
-
-curl -X POST "$API_URL/knowledge-bases/$CASE_ID/profiles/contract-analysis/generations/$GENERATION_JOB_GUID/apply" \
-  -H "Authorization: $API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "generationJobGuid": "'"$GENERATION_JOB_GUID"'",
-    "expectedDraftRevision": 5,
-    "expectedDraftFingerprint": "sha256:draft",
-    "decisions": {"hours": {"action": "accept_proposed"}}
-  }'
-```
-
-</TabItem>
-<TabItem value="python" label="Python SDK">
-
-```python
-comparison = await client.get_contract_analysis_generation_comparison(
-    CASE_ID, generation_job_guid
-)
-
-applied = await client.apply_contract_analysis_generation(
-    CASE_ID,
-    generation_job_guid,
-    expected_draft_revision=5,
-    expected_draft_fingerprint="sha256:draft",
-    decisions={"hours": {"action": "accept_proposed"}},
-)
-```
-
-</TabItem>
-</Tabs>
-
-## Source authority
-
-Before a v2 profile can publish, every source document needs a confirmed role or an explicit exclusion. Source-authority decisions are append-only and revisioned: each write must supply the last observed revision, and a stale revision returns `409 Conflict`.
-
-`GET /knowledge-bases/{caseId}/profiles/contract-analysis/source-authority` returns `{revision, decisions}`, the current decision revision and the full decision history.
-
-`POST /knowledge-bases/{caseId}/profiles/contract-analysis/source-authority/decisions` records one decision. The request body is:
-
-- `observedRevision` — the last revision this decision was based on.
-- `decisionType` — a caller-defined string describing the kind of decision. The reference web app records document-role classifications under `source_authority`.
-- `content` — a JSON object; its shape depends on `decisionType`. For document-role classification, `content` carries a `documents` array, one entry per document: `{id, sourceRole, excluded, authorship, authorId, rationale, supersedesDocumentIds}`, where `sourceRole` is one of `policy`, `guidance`, `example`, or `superseded`, and `excluded` marks a document as out of scope for the profile.
-- `reason` — required rationale text.
-- `elementLineageId` (optional) — required alongside `elementAction` when the decision also resolves a generation-comparison lineage element.
-- `elementAction` (optional) — one of `edit`, `add`, `reject`, `delete`.
-- `tombstone` (optional, default `false`) — only valid when `elementAction` is `reject` or `delete`.
-- `generationJobGuid` / `draftRevision` (optional) — pin the decision to a specific regeneration and draft snapshot.
-
-Only `policy` and `guidance` sources can establish requirements; `example` sources cannot, and `superseded` sources are historical context only.
-
-<Tabs groupId="lang">
-<TabItem value="curl" label="cURL">
-
-```sh
-curl "$API_URL/knowledge-bases/$CASE_ID/profiles/contract-analysis/source-authority" \
-  -H "Authorization: $API_KEY"
-
-curl -X POST "$API_URL/knowledge-bases/$CASE_ID/profiles/contract-analysis/source-authority/decisions" \
-  -H "Authorization: $API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "observedRevision": 0,
-    "decisionType": "source_authority",
-    "content": {
-      "documents": [
-        {"id": "policy-doc", "sourceRole": "policy", "excluded": false}
-      ]
-    },
-    "reason": "Reviewer confirmed the governing policy document"
-  }'
-```
-
-</TabItem>
-<TabItem value="python" label="Python SDK">
-
-```python
-authority = await client.get_contract_analysis_source_authority(CASE_ID)
-
-decision = await client.record_contract_analysis_source_authority_decision(
-    CASE_ID,
-    observed_revision=authority.parsed["revision"],
-    decision_type="source_authority",
-    content={
-        "documents": [
-            {"id": "policy-doc", "sourceRole": "policy", "excluded": False}
-        ]
-    },
-    reason="Reviewer confirmed the governing policy document",
-)
-```
-
-</TabItem>
-</Tabs>
-
-There is no CLI command for source authority today; use the SDK or the endpoints directly.
-
-## Try and approve a version-2 draft
-
-Version-2 profiles require a scored, expert-attested example trial before publication. The workspace never runs examples automatically when a draft is edited.
-
-Create a revisioned test suite that includes immutable package identities, scenario tags, and stable expectation target keys. An expectation is usable for a scored trial only after it is marked approved; updating approvals creates a new suite revision, so old reports and attestations do not silently carry forward.
-
-Launch either an `exploratory` or a `scored` trial explicitly, supplying an `anchorJobGuid`, the suite revision, and an `idempotencyKey`. Exploratory runs are not correctness scores. Scored reports compare the completed run against the approved expectations deterministically; expectations stay on the evaluator side and are not included in model inputs. When multiple suite cases share the same captured anchor/package, include the exact `suiteCaseId` — legacy callers that omit it retain anchor-based selection. A reviewer can then attest a passing scored report.
-
-Publish a v2 profile by including the returned `trialAttestationId` in the publish request, alongside the draft revision and any warning acknowledgments. The API verifies that the attestation still matches the current draft, suite, package snapshot, and execution configuration inside the publication transaction; a stale attestation is rejected without replacing the active publication. Version-1 publication requests keep their existing behavior and do not need an attestation.
-
-<Tabs groupId="lang">
-<TabItem value="curl" label="cURL">
-
-```sh
-curl "$API_URL/knowledge-bases/$CASE_ID/profiles/contract-analysis/test-suite" \
-  -H "Authorization: $API_KEY"
-
-curl -X PUT "$API_URL/knowledge-bases/$CASE_ID/profiles/contract-analysis/test-suite" \
-  -H "Authorization: $API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"revision": 0, "cases": [{"...": "suite case definition"}]}'
-
-curl -X POST "$API_URL/knowledge-bases/$CASE_ID/profiles/contract-analysis/test-suite/proposals" \
-  -H "Authorization: $API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "runId": "run-1",
-    "resultFingerprint": "sha256:result",
-    "criterionId": "hours",
-    "targetKey": "criterion:hours",
-    "name": "Hours-clause omission",
-    "expectedAssessment": "deviates_from_requirement",
-    "reason": "Reviewer correction",
-    "expectedSuiteRevision": 3,
-    "idempotencyKey": "proposal-1"
-  }'
-
-curl -X POST "$API_URL/knowledge-bases/$CASE_ID/profiles/contract-analysis/trials" \
-  -H "Authorization: $API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "anchorJobGuid": "<completed-contract-job>",
-    "idempotencyKey": "trial-key",
-    "trialKind": "scored",
-    "suiteRevision": 3
-  }'
-
-curl "$API_URL/knowledge-bases/$CASE_ID/profiles/contract-analysis/trials/$TRIAL_ID" \
-  -H "Authorization: $API_KEY"
-
-curl -X POST "$API_URL/knowledge-bases/$CASE_ID/profiles/contract-analysis/trials/$TRIAL_ID/attest" \
-  -H "Authorization: $API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"reportId": "report-1", "reason": "Reviewed and correct"}'
-```
-
-</TabItem>
-<TabItem value="python" label="Python SDK">
-
-```python
-suite = await client.get_contract_analysis_test_suite(CASE_ID)
-
-updated_suite = await client.update_contract_analysis_test_suite(
-    CASE_ID, revision=suite.parsed["revision"], cases=[{"...": "suite case definition"}]
-)
-
-proposal = await client.propose_contract_analysis_finding_test_case(
-    CASE_ID,
-    run_id="run-1",
-    result_fingerprint="sha256:result",
-    criterion_id="hours",
-    target_key="criterion:hours",
-    name="Hours-clause omission",
-    expected_assessment="deviates_from_requirement",
-    reason="Reviewer correction",
-    expected_suite_revision=updated_suite.parsed["revision"],
-    idempotency_key="proposal-1",
-)
-
-trial = await client.create_contract_analysis_trial(
-    CASE_ID,
-    anchor_job_guid="<completed-contract-job>",
-    idempotency_key="trial-key",
-    trial_kind="scored",
-    suite_revision=updated_suite.parsed["revision"],
-)
-
-trial_status = await client.get_contract_analysis_trial(CASE_ID, trial.parsed["trialId"])
-
-attested = await client.attest_contract_analysis_trial(
-    CASE_ID, trial.parsed["trialId"], report_id="report-1", reason="Reviewed and correct"
-)
-
-published_v2 = await client.publish_contract_analysis_profile(
-    CASE_ID,
-    draft_revision=updated_suite.parsed["revision"],
-    trial_attestation_id=attested.parsed["trialAttestationId"],
-)
-```
-
-</TabItem>
-</Tabs>
-
-When a draft declares scoped effects, publication also requires passing, attested examples tagged `scoped_effect_override` and `scoped_effect_unaffected_scope`. Each example expectation includes an `expectedEffectiveAttributes` object on an `item:<id>` target, and trial comparison checks those values against the returned effective variant in addition to the criterion assessment.
-
-Proposing a test case is a draft suite edit only: it copies the captured package members and fingerprint into a new case in the next suite revision with `approved: false`. It does not directly update the profile, approve an assertion, start a trial, or publish a revision — an expert must explicitly approve the expectation, launch and inspect a new scored trial, attest that report, then publish using its attestation. If another reviewer changes the suite first, the proposal returns `409` with the suite revision conflict.
-
-## Analyze a completed contract (v1)
-
-Submit a first-class operation for a completed OCR/document-processing job and a published profile. The operation performs outline-aware map/reduce for long contracts, structural reduction, semantic relationship synthesis, deterministic applicability, and criterion evaluation before exposing one complete result — it never exposes a partial final result.
-
-<Tabs groupId="lang">
-<TabItem value="curl" label="cURL">
-
-```sh
-curl -X POST "$API_URL/operation" \
-  -H "Authorization: $API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "jobGuid": "<completed-contract-job>",
-    "type": "contract-analysis",
-    "parameters": {"customParameters": {"knowledgeBaseId": 42}}
-  }'
-
-curl "$API_URL/operation/<completed-contract-job>/contract-analysis" \
-  -H "Authorization: $API_KEY"
-```
-
-</TabItem>
-<TabItem value="python" label="Python SDK">
-
-```python
-result = await client.submit_and_wait_for_contract_analysis(
-    job_guid="<completed-contract-job>", knowledge_base_id=42
-)
-```
-
-</TabItem>
-</Tabs>
-
-`submit_and_wait_for_contract_analysis` submits the operation and polls `/operation/{jobGuid}/contract-analysis` until `resultAvailable` is `true` or `timeout` (default 120 seconds) elapses. Call `submit_contract_analysis(...)` and poll manually when you want to control retries yourself.
-
-## Contract-analysis runs (v2)
-
-Runs are immutable, addressable records: a run captures its own package of source documents, mode, and configuration, and its result never changes on rerun. `mode` is `published` (use the active publication) or `draft_trial` (use a specific draft revision). Include the anchor document in `package_members`; captures are limited to 32 members and 32 MiB of captured sources. `expected_missing_documents` is separately limited to 32 entries and `excluded_documents` to 256 entries — neither list consumes captured-member slots. Duplicate IDs, inaccessible members, and a missing anchor are rejected, and member order does not imply precedence.
-
-<Tabs groupId="lang">
-<TabItem value="curl" label="cURL">
-
-```sh
-curl -X POST "$API_URL/contract-analysis/runs" \
-  -H "Authorization: $API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "anchorJobGuid": "<agreement-job>",
-    "knowledgeBaseId": 42,
-    "mode": "published",
-    "idempotencyKey": "request-1",
-    "packageMembers": [
-      {"jobGuid": "<agreement-job>", "role": "agreement"},
-      {"jobGuid": "<amendment-job>", "role": "amendment"}
-    ]
-  }'
-
-curl "$API_URL/contract-analysis/runs/$RUN_ID" \
-  -H "Authorization: $API_KEY"
-
-curl "$API_URL/contract-analysis/runs/$RUN_ID/result" \
-  -H "Authorization: $API_KEY"
-
-curl "$API_URL/contract-analysis/runs/$RUN_ID/reviews" \
-  -H "Authorization: $API_KEY"
-
-curl -X PUT "$API_URL/contract-analysis/runs/$RUN_ID/reviews/hours/criterion:hours" \
-  -H "Authorization: $API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "resultFingerprint": "sha256:result",
-    "disposition": "corrected",
-    "correctedAssessment": "deviates_from_requirement",
-    "expectedReviewRevision": 0,
-    "idempotencyKey": "review-1",
-    "reason": "Confirmed the omission against the source clause"
-  }'
-```
-
-</TabItem>
-<TabItem value="python" label="Python SDK">
-
-```python
-created = await client.create_contract_analysis_run(
-    "<agreement-job>",
-    knowledge_base_id=42,
-    idempotency_key="request-1",
-    mode="published",
-    package_members=[
-        {"jobGuid": "<agreement-job>", "role": "agreement"},
-        {"jobGuid": "<amendment-job>", "role": "amendment"},
-    ],
-)
-run_id = created.parsed["runId"]
-
-status = await client.get_contract_analysis_run(run_id)
-result = await client.get_contract_analysis_run_result(run_id)
-reviews = await client.get_contract_analysis_run_reviews(run_id)
-
-review = await client.put_contract_analysis_run_review(
-    run_id,
-    "hours",
-    "criterion:hours",
-    result_fingerprint="sha256:result",
-    disposition="corrected",
-    corrected_assessment="deviates_from_requirement",
-    expected_review_revision=0,
-    idempotency_key="review-1",
-    reason="Confirmed the omission against the source clause",
-)
-```
-
-</TabItem>
-</Tabs>
-
-Targets in the review path use `criterion:<criterionId>` or `item:<itemId>`. `disposition` is one of `accepted`, `corrected`, `dismissed`, or `unresolved`; corrected and dismissed decisions require a `reason`. A stale `expectedReviewRevision` returns `409`. The API derives reviewer identity from the authenticated user, so organization-only API keys cannot submit human dispositions. Accepting or correcting a finding never rewrites the captured machine result — each rerun has a new run ID and starts without a disposition. CSV exports and the run workspace keep the machine assessment, disposition, reviewer, and rationale in separate fields, and original evidence links open the captured source page and source element.
-
-## Result format: v1 vs v2
-
-Both generations expose `contractFacts`/model data, `analysisItems`, `relationships` (v1) or `effectiveVariants`/`effectUncertainties` (v2), `criteria`, and evidence references. The profile identity — knowledge-base ID, published or draft revision, and source fingerprint — is embedded in every result so a client can confirm which profile snapshot produced it. Citations use a stable source-reference shape: an ID, document ID, source-map path, source element IDs, page numbers, and an exact quote (`evidenceStatus` is `resolved` or `unresolved`); quotes are exact source text, not generated paraphrases.
-
-v1 results are keyed by the criterion's `status` value described above. v2 results add `runId`, `mode`, `profileFingerprint`, `packageFingerprint`, and structured `coverage` reporting on included documents, expected/processed sections, gaps, and selection uncertainty. A trimmed, illustrative v2 result looks like:
+The summary counts the findings by verdict and says whether the contract needs a person's attention:
 
 ```json
 {
-  "resultVersion": "2026-09",
-  "type": "contract_analysis",
-  "runId": "run-8f21",
-  "mode": "published",
-  "publishedRevision": 4,
-  "profileFingerprint": "sha256:profile",
-  "packageFingerprint": "sha256:package",
-  "execution": {
-    "engineVersion": "2026-09.1",
-    "promptVersion": "criteria-v3",
-    "model": "gpt-5",
-    "deployment": "prod-eastus"
-  },
-  "criteria": [
-    {
-      "criterionId": "hours-clause",
-      "assessment": "deviates_from_requirement",
-      "reasonCode": "explicit_deviation",
-      "applicability": "applicable",
-      "selectedItemIds": ["item-42"],
-      "sourceRefs": [
-        {
-          "id": "ref-1",
-          "documentId": "agreement.pdf",
-          "quote": "Coverage hours shall not exceed 8 consecutive hours.",
-          "pageNumbers": [4],
-          "evidenceStatus": "resolved"
-        }
-      ]
-    }
-  ],
-  "coverage": {
-    "includedDocuments": ["agreement.pdf", "amendment.pdf"],
-    "expectedSections": ["hours", "territory", "exclusions"],
-    "processedSections": ["hours", "territory", "exclusions"],
-    "gaps": [],
-    "selectionUncertainty": []
-  }
+  "satisfactory": 9,
+  "mixed": 1,
+  "flagged": 2,
+  "aiUnsure": 0,
+  "notFound": 1,
+  "doesNotApply": 3,
+  "needsAttention": true
 }
 ```
 
-## Citations, evidence, conflicts, and revisions
+`needsAttention` is `true` when at least one finding is `flagged`, `mixed` or `ai_unsure`. A run that is not completed, or whose result cannot be read, has no `summary`.
 
-Compilation preserves conflicts and ambiguous facts for review rather than silently choosing between contradictory playbook clauses — edit the draft to make precedence explicit, or acknowledge the warning when the product permits it. Draft writes use optimistic concurrency: v1 keeps one editable draft, one active publication, and a monotonic published revision, and each analysis job snapshots the active revision so later edits cannot change an in-flight result.
+## List runs
 
-Finding dispositions (see [Contract-analysis runs](#contract-analysis-runs-v2)) are stored separately from the machine result, so a new run never inherits a disposition, even against the same package.
+`GET /contract-analysis/runs` lists the runs you may read, newest first, as `{runs, page, size, total}`. Each entry has the fields of a single run status. All filters are optional:
+
+| Query parameter | Meaning |
+| --- | --- |
+| `knowledgeBaseId` | Only runs of this playbook's case. |
+| `status` | Only runs in this status, for example `COMPLETED`, ignoring case. Give several statuses separated by commas, such as `ERROR,TIMEOUT`, to list runs in any of them; blank entries are ignored. More than 10 statuses are refused with `400`. |
+| `mode` | `published` (the default) or `draft_trial`. |
+| `from`, `to` | Only runs created at or after `from` and at or before `to`, as ISO 8601 times. `from` later than `to` is refused with `400`. |
+| `clientReference` | Only runs created with this client reference. |
+| `anchorJobGuid` | Only runs whose anchor document is this job. |
+| `actorId` | Only runs started by this actor, matched exactly: a user id such as `42`, or `api-key:7` for an API key. |
+| `page` | The zero-based page. The default is `0`. |
+| `size` | The page size. The default is `25` and the largest is `100`; a larger value is reduced to `100`. |
+
+A filter that matches nothing returns an empty page. A run that holds a contract kept in another case is listed only for callers who can read that case. An organization API key is not restricted this way.
+
+<Example name="contract-analysis/list-runs" />
+
+## Remove a run
+
+`DELETE /contract-analysis/runs/{runId}` removes a run together with its result, its finding reviews and the contract text it captured, and answers `204`. A run that is still in progress cannot be removed (`409`), and neither can a `draft_trial` run, which is removed with its trial (`400`). A run that does not exist, or whose playbook or contract case you cannot access, answers `404`.
+
+With `removeContract=true` the request also removes the checked contract documents of the run that sit in the playbook's case and that no other run uses. A document in an ordinary case, a test contract, and a document that another run uses all stay.
+
+<Example name="contract-analysis/delete-run" />
+
+## Checked contracts
+
+A checked contract is a contract that you check against a playbook and keep in the playbook's case. Upload it like a test contract (see [Test contracts](./contract-analysis-playbooks.md#test-contracts)), with `datasetType=contract`. A checked contract is never a guideline source and is never indexed for case search. It stays in the case until you remove it, either with `DELETE /cases/{caseId}/documents/{documentId}` or by removing a run with `removeContract=true`.
+
+While a run uses a checked contract, as its anchor or among its contract documents, the contract cannot be deleted on its own. This holds for runs of every mode, including draft test runs. `DELETE /cases/{caseId}/documents/{documentId}` answers `409` with the body `{"code": "DOCUMENT_USED_BY_CHECK", "message": "This contract is used by a contract check. Remove the check first."}`. Remove the run with `removeContract=true` instead. Other documents, such as guidelines and test contracts, are not affected by this rule.
+
+A checked contract counts toward the case's limit of 200 documents, like guidelines and test contracts. When the case holds 200 documents, an upload is refused with `409` and the body `{"code": "CASE_DOCUMENT_LIMIT", "message": "This case holds the maximum of 200 documents. Remove documents to upload more."}`. An organization API key can upload to a playbook case that a user created.
+
+## Contracts with no run
+
+A checked contract that was uploaded for a run that was never started stays in the playbook's case. `GET /contract-analysis/unchecked-contracts?knowledgeBaseId={caseId}` lists the playbook's checked contracts that no run of your organization uses, oldest first, as `{"contracts": [{"documentId", "filename", "processingStatus", "createdAt"}]}`. An empty list may come back without the `contracts` field.
+
+- Runs of every mode count, including draft test runs, and so do runs that you cannot read yourself.
+- A contract is listed only once it can no longer be about to start a run: 15 minutes after upload when its processing has finished (`COMPLETED` or `FAILED`), and 24 hours after upload while it is still `PENDING` or `PROCESSING`.
+- Test contracts, guidelines and documents of other cases are never listed.
+
+You may call it when you may remove runs of that playbook. An organization API key follows the playbook access rule. An unknown case, a case that is not a playbook, or one you cannot change answers `404`. Remove a listed contract with `DELETE /cases/{caseId}/documents/{documentId}`; if a run started using it in the meantime, the delete is refused as described in [Checked contracts](#checked-contracts).
+
+<Example name="contract-analysis/list-unchecked-contracts" />
+
+## Read what a check captured
+
+A check (a run with mode `published`) keeps the contract text and the playbook revision it read, so you can show its findings next to the words they are about, also after the playbook has changed.
+
+- `GET /contract-analysis/runs/{runId}/contract` lists the documents of the check, the main document first: `{"documents": [{"jobGuid", "filename", "role", "textAvailable", "outlineAvailable"}], "statedFacts"}`. `role` is the document's role in the package, such as `agreement` or `attachment`. When the captured text is gone, for example after its contract was removed, the documents are still listed with `textAvailable` and `outlineAvailable` set to `false`.
+- `GET /contract-analysis/runs/{runId}/contract/{jobGuid}/text` returns the text of one document as `text/plain; charset=utf-8`, exactly as the check read it. The `start` and `end` offsets of a finding's passages count characters of this text.
+- `GET /contract-analysis/runs/{runId}/contract/{jobGuid}/outline` returns the document's outline: its chapters and where they start in the text.
+- `GET /contract-analysis/runs/{runId}/playbook` returns the playbook revision the check used, in the shape of the playbook export, also after a newer revision is published. Use it for clause names and red flag wording.
+
+All four follow the access rule of `GET /contract-analysis/runs/{runId}`. A run you cannot read, a `jobGuid` that is not a document of the check, and a text, outline or playbook that is no longer kept answer `404`.
+
+<Example name="contract-analysis/read-check-contract" />
+
+## Proposed test cases
+
+Feedback on a check does not change the playbook. A reader of a check who thinks a finding is wrong, or right in a way the playbook's tests should keep, proposes a test case: the contract, the clause, the verdict and red flag outcomes that are right, and the reason. The playbook's authors accept or decline it.
+
+### Propose a test case from a check
+
+`POST /contract-analysis/runs/{runId}/proposals` takes `resultFingerprint` (the check's `resultFingerprint`), `clauseId`, `expectedVerdict` (`satisfactory`, `mixed`, `flagged`, `ai_unsure`, `not_found` or `does_not_apply`), optional `expectedRedFlags` (a map of red flag id to `triggered` or `not_triggered`), a `reason` of at most 4000 characters, and an `idempotencyKey`. It answers `201` with the proposal in status `open`. Nothing changes in the playbook or its test suite.
+
+Anyone who may read the check may propose; you do not need the right to change the playbook. Recording your review of the finding first, with `PUT /contract-analysis/runs/{runId}/reviews/{clauseId}`, is a separate call (see [Review a finding](./contract-analysis-playbooks.md#review-a-finding)).
+
+| Answer | When |
+| --- | --- |
+| `400` `NOT_A_CONTRACT_CHECK` | The run is a draft test run. Use [Review findings into test cases](./contract-analysis-playbooks.md#review-findings-into-test-cases) for those. |
+| `400` `INVALID_VERDICT`, `UNKNOWN_RED_FLAG`, `INVALID_RED_FLAG_OUTCOME` | The verdict is not one of the six, a red flag is not on the clause in the check's playbook, or an outcome is not `triggered` or `not_triggered`. |
+| `400` | The reason is blank or too long, or the idempotency key is missing. |
+| `409` | The check has not completed, or the result fingerprint is not the check's. |
+| `409` `PROPOSAL_EXISTS` | The finding already has an open proposal. Withdraw it, or wait for a decision, before proposing again. |
+| `409` | The idempotency key was used before with a different request. The same request with the same key answers the first proposal again. |
+| `422` | The clause is not in the check's result. |
+
+<Example name="contract-analysis/propose-check-test-case" />
+
+A proposal carries `proposalId`, `knowledgeBaseId`, `runId`, `clauseId`, `clauseName` (from the check's playbook), `contractName` (the main document's file name), `profileRevision`, `expectedVerdict`, `expectedRedFlags`, `reason`, `status` (`open`, `accepted`, `declined` or `withdrawn`), `proposedBy` and `createdAt`, and once decided `decidedBy`, `decidedAt` and, for a declined or withdrawn proposal, `decisionReason`.
+
+`GET /contract-analysis/runs/{runId}/proposals` lists the proposals made from a check, newest first and in every status, so the person who proposed can see the outcome. `DELETE /contract-analysis/runs/{runId}/proposals/{proposalId}` withdraws an open proposal and answers `204`; only the person who made it can withdraw it (`404` for anyone else), and a decided proposal answers `409` `PROPOSAL_DECIDED`. Removing a check withdraws its open proposals with the reason "The check was removed."; accepted and declined ones stay as they were.
+
+### Accept or decline a proposal
+
+The playbook's authors work through `GET /knowledge-bases/{caseId}/profiles/contract-analysis/test-suite/proposals`, which lists the playbook's proposals oldest first. Pass `status` (`open`, `accepted`, `declined` or `withdrawn`) to list one status only.
+
+<Example name="contract-analysis/list-test-case-proposals" />
+
+`POST /knowledge-bases/{caseId}/profiles/contract-analysis/test-suite/proposals/{proposalId}/accept` takes `{"expectedSuiteRevision"}`, the test suite revision you read, and answers `{"proposal", "suite"}`. In one step it:
+
+- adds the proposal's expectation to the test suite, not approved, with importance `mandatory` and the proposer's reason as its notes. When the suite already has a test case for the same contract documents, the expectation joins that case and replaces an expectation for the same clause; otherwise a new test case named after the contract is added;
+- turns the contract's checked documents in the playbook's case into test contracts that are kept (see [Test contracts](./contract-analysis-playbooks.md#test-contracts)). A contract document held in another case stays where it is and is referenced from there. Removing the check later, also with `removeContract=true`, does not remove these documents;
+- marks the proposal `accepted`.
+
+Only approved expectations count toward coverage, so an author approves the new expectation in the test suite once they have checked it (see [Approve](./contract-analysis-playbooks.md#3-approve)).
+
+<Example name="contract-analysis/accept-test-case-proposal" />
+
+If accepting fails, the proposal stays `open` and neither the suite nor the documents change:
+
+| Answer | When |
+| --- | --- |
+| `409` | The suite changed since you read it. The body carries the current revision; read the suite again and retry. |
+| `409` `PROPOSAL_CONTRACT_MISSING` | A document of the proposal's contract was removed: "The contract of this proposal was removed. Decline the proposal." |
+| `409` `UNKNOWN_CLAUSE` | The clause is no longer in the draft playbook. |
+| `409` `PROPOSAL_DECIDED` | The proposal was already accepted, declined or withdrawn. |
+
+`POST …/test-suite/proposals/{proposalId}/decline` takes `{"reason"}`, required, and marks the proposal `declined` with that reason as `decisionReason`. It changes neither the suite nor the documents.
+
+<Example name="contract-analysis/decline-test-case-proposal" />
+
+Listing, accepting and declining need the right to change the playbook; anyone else gets `404`. Proposing, withdrawing, accepting and declining are done by a signed-in user or an organization API key.
+
+## Read a playbook
+
+`GET /knowledge-bases/{caseId}/profiles/contract-analysis` returns the playbook's draft (`view=draft`, the default) or its published revision (`view=published`). The response carries the lifecycle `status` (`GENERATING`, `DRAFT`, `PUBLISHED` or `FAILED`), `draftRevision`, `publishedRevision` and the playbook as `profile`. A case without a playbook returns `404`. For the canonical form that can be edited and imported again, use the export route (see [Import and export a playbook](./contract-analysis-playbooks.md#import-and-export-a-playbook)).
+
+<Example name="contract-analysis/get-draft-profile" />
+
+<Example name="contract-analysis/get-published-profile" />
+
+A guideline document that the active published revision was built from cannot be deleted: `DELETE /cases/{caseId}/documents/{documentId}` returns `409` with the message "Document is referenced by the active published profile and cannot be deleted".
+
+## Source authority
+
+Source authority records the role of each guideline document: `policy`, `guidance`, `example` or `superseded`, or that the document is excluded (see [Suggested roles and sides](./contract-analysis-playbooks.md#suggested-roles-and-sides) for what the roles mean). Building clauses from guidelines needs it confirmed, and so does publishing a playbook whose items cite guideline passages (see [When source authority is required](./contract-analysis-playbooks.md#when-source-authority-is-required)). Decisions are append-only and revisioned: each write must supply the revision you last read, and a stale revision returns `409 Conflict`.
+
+`GET /knowledge-bases/{caseId}/profiles/contract-analysis/source-authority` returns:
+
+- `revision` and `decisions`: the current decision revision and the full decision history;
+- `sources`: one entry for each guideline document that has finished processing, with `documentId`, `filename`, `contentFingerprint`, the recorded `sourceRole` and any suggestion;
+- `confirmed` and `excludedDocumentIds`.
+
+`POST /knowledge-bases/{caseId}/profiles/contract-analysis/source-authority/decisions` records a decision and returns the same shape. Send:
+
+- `observedRevision`: the `revision` you read.
+- `decisionType`: `source_authority`.
+- `reason`: required rationale text.
+- `content`: an object with a `documents` array that lists every guideline document of the case, one entry each. An entry carries the `id` and the `contentFingerprint` read from `sources`, and a `sourceRole`. It can also carry `supersedesDocumentIds` (ids of documents it replaces), `authorship`, `authorId` and `rationale`. Leave `sourceRole` out only for a document that is listed in `excludedDocumentIds`, an optional array of ids in `content` that takes documents out of scope.
+
+A decision is refused with `422` (the problem is in `validation.errors`, code `SOURCE_SET_UNAVAILABLE`) when `documents` does not match the case's current documents, a document has neither a role nor an exclusion, a `contentFingerprint` is stale because the document changed, or no `policy` document remains that is included and not superseded. Both an organization API key and a signed-in user can record decisions; the decision stores who recorded it.
+
+<Example name="contract-analysis/get-source-authority" />
+
+<Example name="contract-analysis/record-source-authority-decision" />
+
+The example gives every document the role `policy`; set the role of each document to what it is. There is no CLI command for source authority; use the SDK or the endpoints directly.
 
 ## Java SDK
 
-`DocuDevsClient` (synchronous, returns `JsonNode`) and `DocuDevsAsyncClient` (same method names, returns `CompletableFuture<JsonNode>`) expose the full lifecycle:
-
-```java
-DocuDevsClient client = DocuDevsClient.builder()
-    .baseUrl("https://api.docudevs.ai")
-    .apiKey(System.getenv("API_KEY"))
-    .build();
-
-JsonNode generation = client.generateContractAnalysisProfile(42L);
-JsonNode draft = client.getContractAnalysisProfile(42L, "draft");
-JsonNode published = client.publishContractAnalysisProfile(42L, 1L);
-JsonNode result = client.submitAndWaitForContractAnalysis("<completed-contract-job>", 42L);
-```
+`DocuDevsClient` (synchronous, returns `JsonNode`) and `DocuDevsAsyncClient` (the same method names, returns `CompletableFuture<JsonNode>`) have these contract-analysis methods:
 
 | Method | Purpose |
 | --- | --- |
-| `getContractAnalysisProfile(caseId[, view])` | Read the draft (default) or published profile. |
-| `generateContractAnalysisProfile(caseId)` | Start asynchronous profile compilation. |
-| `getContractAnalysisSourceAuthority(caseId)` | Read source-authority decision history. |
+| `getContractAnalysisProfile(caseId[, view])` | Read the draft (default) or published playbook. |
+| `getContractAnalysisWorkflow(caseId)` | Read where the playbook is in its setup. |
+| `generateContractAnalysisProfile(caseId, ourParty, counterparty[, scope])` | Start building clauses from the guideline documents. |
+| `suggestContractAnalysisSourceRoles(caseId)` | Start the background read that suggests source roles and sides. |
+| `getContractAnalysisSourceAuthority(caseId)` | Read the source-authority revision, decisions and sources. |
 | `recordContractAnalysisSourceAuthorityDecision(caseId, observedRevision, decisionType, content, reason)` | Record a source-authority decision. |
-| `recordContractAnalysisElementDecision(caseId, observedRevision, decisionType, content, reason, elementLineageId, elementAction, tombstone, generationJobGuid, draftRevision)` | Record a decision that also resolves a generation-comparison lineage element. |
-| `getContractAnalysisGenerationComparison(caseId, generationJobGuid)` | Read the three-way regeneration comparison. |
-| `applyContractAnalysisGeneration(caseId, generationJobGuid, expectedDraftRevision, expectedDraftFingerprint, decisions)` | Apply per-lineage regeneration decisions. |
-| `updateContractAnalysisDraft(caseId, draftRevision, profile)` | Replace the draft at the observed revision. |
-| `publishContractAnalysisProfile(caseId, draftRevision[, acknowledgedWarningCodes[, trialAttestationId]])` | Publish the draft; pass a trial attestation for v2. |
+| `updateContractAnalysisDraft(caseId, draftRevision, profile[, reason])` | Replace the draft at the observed revision. |
+| `publishContractAnalysisProfile(caseId, draftRevision[, acknowledgedWarningCodes[, trialAttestationId]])` | Publish the draft; pass the attestation of a scored trial. |
 | `getContractAnalysisTestSuite(caseId)` | Read the current test-suite revision. |
 | `updateContractAnalysisTestSuite(caseId, revision, cases)` | Create the next suite revision. |
-| `proposeContractAnalysisFindingTestCase(caseId, proposal)` | Turn a run finding into a draft suite case. |
-| `createContractAnalysisTrial(caseId, anchorJobGuid, idempotencyKey, suiteRevision, trialKind[, suiteCaseId])` | Launch an exploratory or scored trial. |
-| `getContractAnalysisTrial(caseId, trialId)` | Read trial status and its immutable report. |
-| `attestContractAnalysisTrial(caseId, trialId, reportId, reason)` | Record expert attestation of a passing report. |
-| `submitContractAnalysis(jobGuid, knowledgeBaseId)` | Submit the v1 analysis operation. |
-| `submitAndWaitForContractAnalysis(jobGuid, knowledgeBaseId[, waitOptions])` | Submit and poll the v1 operation to completion. |
-| `createContractAnalysisRun(anchorJobGuid, knowledgeBaseId, idempotencyKey)` / `createContractAnalysisRun(anchorJobGuid, knowledgeBaseId, mode, draftRevision, idempotencyKey[, model, configurationFingerprint])` / `createContractAnalysisRun(ContractAnalysisRunRequest request)` | Create a run; the last overload accepts the full generated request model, including package members. |
+| `confirmContractAnalysisFindings(caseId, request)` | Record several findings of a draft test run as approved expectations; a check is refused with `USE_RUN_PROPOSAL`. |
+| `proposeContractAnalysisFindingTestCase(caseId, proposal)` | Turn a finding of a draft test run into an unapproved suite expectation; a check is refused with `USE_RUN_PROPOSAL`. |
+| `estimateContractAnalysisTrial(caseId, anchorJobGuid, suiteRevision, trialKind, suiteCaseId, packageId)` | Estimate a trial; the result carries the fingerprints a launch needs. |
+| `createContractAnalysisTrial(caseId, anchorJobGuid, idempotencyKey, suiteRevision, trialKind, suiteCaseId, estimateFingerprint, executionFingerprint)` | Launch a scored trial from an estimate. |
+| `getContractAnalysisTrial(caseId, trialId)` | Read trial status and its report. |
+| `attestContractAnalysisTrial(caseId, trialId, reportId, reason)` | Record the attestation of a passing report. |
+| `submitContractAnalysis(jobGuid, knowledgeBaseId)` | Submit the `contract-analysis` operation. |
+| `submitAndWaitForContractAnalysis(jobGuid, knowledgeBaseId[, waitOptions])` | Submit and poll the operation to completion. |
+| `createContractAnalysisRun(anchorJobGuid, knowledgeBaseId, idempotencyKey)` / `createContractAnalysisRun(anchorJobGuid, knowledgeBaseId, mode, draftRevision, idempotencyKey[, model, configurationFingerprint])` / `createContractAnalysisRun(ContractAnalysisRunRequest request)` | Create a run; the last overload accepts the full generated request model, including package members, `clientReference`, `metadata`, `profileRevision` and `statedFacts`. |
 | `getContractAnalysisRun(runId)` | Read run status. |
+| `listContractAnalysisRuns(ContractAnalysisRunListOptions options)` | List runs with filters and paging. |
+| `deleteContractAnalysisRun(runId, removeContract)` | Remove a run, and optionally the checked contracts no other run uses. |
+| `listUncheckedContracts(knowledgeBaseId)` | List the playbook's checked contracts that no run uses. |
 | `getContractAnalysisRunResult(runId)` | Read the immutable run result. |
-| `getContractAnalysisRunReviews(runId)` | Read current human dispositions for a run. |
-| `putContractAnalysisRunReview(runId, criterionId, targetKey, review)` | Append an expert disposition. |
-
-## In the web app
-
-- The profile workspace lives on the case detail page, under Contract analysis, at `/app/cases/{caseId}/contract-analysis`. It drives profile generation, draft editing, source-authority classification, test-suite management, and trial review for that case's knowledge base.
-- Run review lives at `/app/contract-analysis/runs/{runId}`, showing the machine assessment and reviewer disposition side by side, with links to the original evidence.
-- A completed job's own page shows a per-job contract-analysis results panel alongside its other outputs.
+| `getContractAnalysisRunReviews(runId)` | Read the current dispositions for a run. |
+| `putContractAnalysisRunReview(runId, clauseId, review)` | Record a disposition for one clause. |
+| `getContractAnalysisRunContract(runId)` | List the documents a check captured. |
+| `getContractAnalysisRunContractText(runId, jobGuid)` | Read a document's text as the check read it (returns `String`). |
+| `getContractAnalysisRunContractOutline(runId, jobGuid)` | Read a captured document's outline. |
+| `getContractAnalysisRunPlaybook(runId)` | Read the playbook revision a check used. |
+| `proposeContractAnalysisRunTestCase(runId, resultFingerprint, clauseId, expectedVerdict, expectedRedFlags, reason, idempotencyKey)` | Propose a test case from a finding of a check. |
+| `listContractAnalysisRunProposals(runId)` | List a check's proposals with their outcomes. |
+| `withdrawContractAnalysisRunProposal(runId, proposalId)` | Withdraw your open proposal. |
+| `listContractAnalysisTestCaseProposals(caseId, status)` | List a playbook's proposals; `status` may be `null`. |
+| `acceptContractAnalysisTestCaseProposal(caseId, proposalId, expectedSuiteRevision)` | Accept a proposal into the test suite. |
+| `declineContractAnalysisTestCaseProposal(caseId, proposalId, reason)` | Decline a proposal with a reason. |
 
 ## CLI
 
-The CLI mirrors most of the SDK lifecycle:
+The CLI covers the run lifecycle and most of the setup: run `docudevs knowledge-base contract-analysis --help` for every command, and see the [CLI reference](../reference/cli-reference.md#contract-analysis).
 
-```bash
-docudevs knowledge-base contract-analysis generate 42
-docudevs knowledge-base contract-analysis get 42 --view published
-docudevs knowledge-base contract-analysis update 42 --draft-revision 1 --profile-file profile.json
-docudevs knowledge-base contract-analysis publish 42 --draft-revision 1 --acknowledge-warning UNCITED_HUMAN_AUTHORED
-docudevs knowledge-base contract-analysis generation-compare 42 <generation-job-guid>
-docudevs knowledge-base contract-analysis generation-apply 42 <generation-job-guid> --decisions decisions.json
-docudevs knowledge-base contract-analysis suite-get 42
-docudevs knowledge-base contract-analysis suite-update 42 --revision 3 --cases cases.json
-docudevs knowledge-base contract-analysis propose-test-case 42 --run-id run-1 --result-fingerprint sha256:result \
-  --criterion-id hours --target-key criterion:hours --name "Hours-clause omission" \
-  --expected-assessment deviates_from_requirement --reason "Reviewer correction" \
-  --expected-suite-revision 3 --idempotency-key proposal-1
-docudevs knowledge-base contract-analysis trial 42 --anchor-job-guid <job> --idempotency-key <key> --kind scored
-docudevs knowledge-base contract-analysis trial-get 42 <trial-id>
-docudevs knowledge-base contract-analysis trial-attest 42 <trial-id> --report-id <report-id>
-docudevs knowledge-base contract-analysis run-create 42 --anchor-job-guid <job> --idempotency-key <key>
-docudevs knowledge-base contract-analysis run-get <run-id>
-docudevs knowledge-base contract-analysis run-result <run-id>
-docudevs knowledge-base contract-analysis run-reviews <run-id>
-docudevs knowledge-base contract-analysis review <run-id> <criterion-id> <target-key> \
-  --result-fingerprint sha256:result --disposition accepted \
-  --expected-review-revision 0 --idempotency-key review-1
-docudevs operations contract-analysis <completed-contract-job> --knowledge-base-id 42
-docudevs operations status <operation-job-guid>
-docudevs operations result <operation-job-guid> --type contract-analysis
-```
+- `run-create` accepts optional JSON files through `--package-members`, `--expected-missing` and `--excluded-documents`; include the anchor in the member list. It also takes `--client-reference`, `--metadata KEY=VALUE` (repeat for several entries), `--profile-revision` and `--stated-facts`, a JSON object or `@file.json`.
+- `run-list` lists runs with the filters of the list call; `--status` takes one status or several separated by commas. `run-delete RUN_ID [--remove-contract]` removes a run.
+- `unchecked-contracts KNOWLEDGE_BASE_ID` lists the playbook's checked contracts that no run uses.
+- `run-contract RUN_ID`, `run-contract-text RUN_ID JOB_GUID` and `run-playbook RUN_ID` read what a check captured.
+- `run-propose RUN_ID`, `run-proposals RUN_ID` and `run-proposal-withdraw RUN_ID PROPOSAL_ID` propose test cases from a check and follow them; `proposals CASE_ID [--status]`, `proposal-accept CASE_ID PROPOSAL_ID --expected-suite-revision N` and `proposal-decline CASE_ID PROPOSAL_ID --reason TEXT` are for the playbook's authors.
+- `propose-test-case` works for draft test runs only; a check is refused with `USE_RUN_PROPOSAL`.
+- `publish` takes `--trial-attestation-id` for the attestation of a scored trial.
+- Submit the one-document operation with `docudevs operations submit --type contract-analysis --parameter knowledgeBaseId=<id>`; add `--wait` to wait for completion. The `--llm-type` option is refused for this operation.
+- There is no command for source authority.
 
-`run-create` accepts optional JSON files through `--package-members`, `--expected-missing`, and `--excluded-documents`; include the anchor in the member list. Use `--trial-attestation-id` on `publish` when publishing a reviewed v2 profile. There is no CLI command for source-authority decisions — use the SDK or the endpoints directly. The CLI waits for the v1 operation by default; pass `--no-wait` to receive the operation job reference instead.
+## In the web app
 
-## Availability
-
-Contract-analysis generation and analysis must be enabled for your organization or deployment; when disabled, public profile and analysis entry points return a typed `404`. The reviewed version-2 workflow (source authority, trials, scored review, `/contract-analysis/runs`) is a separate, nested capability that must also be enabled for your deployment before it accepts writes — v1 profile publication is unaffected either way. Legacy knowledge-base search and inline evaluation (see [Knowledge Search](/docs/core/knowledge-search)) continue to work when contract analysis is disabled.
+- **Playbooks** in the sidebar; the steps are in [What is available](./contract-analysis-playbooks.md#what-is-available).
+- **Contract review** in the sidebar lists the `published` runs, starts new ones and removes them; see [Contract review](./contract-review.md). On the **Jobs** page, a completed document job has an **Analyze contract** link that opens **Check a contract** with that document chosen.
+- A run opens at `/app/contract-analysis/runs/{runId}`: the run ID, its status and mode, and the findings by clause. For a `draft_trial` run the page says that the result is for review and does not change the published playbook. Each finding offers **Agree**, **Correct** and **Dismiss**; **Correct** asks for a verdict, and **Correct** and **Dismiss** need a reason. **Save review** records the disposition.

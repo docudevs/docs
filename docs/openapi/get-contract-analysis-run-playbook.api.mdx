@@ -1,0 +1,71 @@
+---
+id: get-contract-analysis-run-playbook
+title: "getContractAnalysisRunPlaybook"
+description: "Returns the playbook revision the run used, in the shape of the playbook export."
+sidebar_label: "getContractAnalysisRunPlaybook"
+hide_title: true
+hide_table_of_contents: true
+api: eJy1k8Fu2zAMhl9F4GkD1CTbevKtWIuhtyDYTkUOjM3Eah1JpaishqF3H+g4abtsu+1kWdQvfSR/DiC4S1A9QB28MNZyhR67Prl0xdknWFtoKNXsorjgoYIVSWafjLRkYof9JoQnw3RwyQU/7nL2JidqrHHHjdRiJBO27zX0EgPLDCyESIx6/X0DFexIvk4sNxPKKvvlJAMLERn3JMTKPYDHPUEFnFVuwSlkRGnBAtNzdkwNVMKZLKS6pT1CNYD0UUVJ2PkdlLLWwykGnyhp/PNioZ/3qZ8YDCZTY5TM1Jht4FPWYMcqkhfVYoydq8e85o9JLxguAcLmkWoBC9g0To9it2SthzgFUexSSrFwvbi+BFplbwIbJ294zvX1Qcw2ZN9YMyHW2HXEZo/9GGTC5oyub+xJ2jC1YKyztFDB/MIZc3XGfBgrXubxtTPOb8OYnJNOs7sNdb6lQzI3y3v43UjnoC725MVEDjWl5PxOBTNzh8lREvMTeyPB1MEfiMX0IbNpJlHSSIOCYOFAnI53f5p9mS2gWIghyR7H2k8+2ZGYk7/MyWBGK/nGYu9Ih9eu/g/3T04QehGtpfPKnbnTh48t+MNwqrl1PC1UJ+Of+7C20IYkqhuGDSb6wV0puv2ciXuoHtYWDsgON9qlhwEal3TdQLXFLtE/8v+wmkbqo/kb+rSJvteWYJf1Dyw8UX8e07IuFlrChngEOMZu6pqivFFdjJDO6dml3+6+Qym/AKiNqRg=
+sidebar_class_name: "get api-method"
+info_path: docs/openapi/docudevs-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"getContractAnalysisRunPlaybook"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/contract-analysis/runs/{runId}/playbook"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Returns the playbook revision the run used, in the shape of the playbook export.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"runId","in":"path","required":true,"schema":{"type":"string"}}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"200":{"description":"Playbook as captured for the run","content":{"application/json":{"schema":{"type":"object","additionalProperties":true}}}},"404":{"description":"Run or its captured playbook not found, or the caller may not read the run"}}}
+>
+  
+</StatusCodes>
+
+
+      

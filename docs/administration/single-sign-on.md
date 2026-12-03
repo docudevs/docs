@@ -27,6 +27,16 @@ Add each domain your organization's users sign in from. For each domain:
 
 Unverified domains can be removed at any time.
 
+The same steps work over HTTP with an organization API key; the routes need the `ADMIN` role.
+
+<Example name="sso/add-domain" />
+
+The route answers `200` with the domain's `id` and `verificationToken`. A consumer mail domain, a malformed domain or a domain another organization already claimed is rejected (`400`, `400` and `409`). Publish the TXT record, then verify:
+
+<Example name="sso/verify-domain" />
+
+Verification answers `400` while the TXT record cannot be found. `DELETE /sso/domains/{id}` removes a domain and answers `204`. The Python and Java SDKs have no helper for these routes.
+
 ## Step 3 — Identity provider
 
 Configure exactly one provider per organization, either:
@@ -49,20 +59,20 @@ Activation requires at least one verified domain.
 
 ## Join policy for uninvited users
 
-The **join policy**, on **Settings > Members** (not on this page), is a separate setting: the default role assigned to a user who signs in through an already-configured, single-tenant identity provider (for example, a dedicated Microsoft Entra ID deployment) without having been explicitly invited first. It has four choices — `ADMIN`, `MEMBER`, `SUBMISSION_PORTAL_USER`, or **Deny (invite only)**.
+The **join policy**, on **Settings > Members** (not on this page), is a separate setting: the default role assigned to a user who signs in through an already-configured, single-tenant identity provider (for example, a dedicated Microsoft Entra ID deployment) without having been explicitly invited first. It has four choices — `ADMIN`, `MEMBER`, `SUBMISSION_PORTAL_USER`, or **Deny (invite only)**, which stores no policy. With no policy set, an uninvited person joins as `MEMBER`; to refuse them, set the policy to `NONE` through the API, as described in [Members and Roles](./members-and-roles#set-the-join-policy).
 
 The current behavior:
 
 - **Explicitly invited user signs in through the identity provider** — DocuDevs links that sign-in to the invited membership and activates the account automatically.
 - **Uninvited user signs in and a default role is configured** — DocuDevs provisions that user with the configured role.
-- **Uninvited user signs in and the policy is set to deny** — DocuDevs denies provisioning until an admin creates a membership explicitly.
+- **Uninvited user signs in and the policy is `NONE`** — DocuDevs denies provisioning until an admin creates a membership explicitly. With no policy set, the user joins as `MEMBER`.
 - **User is suspended later** — standard suspended-account behavior still applies, regardless of how the account was created.
 
 See [Members and Roles](./members-and-roles) for the full member lifecycle (invites, roles, suspension).
 
 ## REST reference
 
-All endpoints below require an `ADMIN`-role principal (an org API key is always treated as `ADMIN`; a Supabase-session admin also qualifies) unless noted otherwise.
+All endpoints below require an `ADMIN`-role principal (an org API key is always treated as `ADMIN`; a signed-in `ADMIN` also qualifies) unless noted otherwise.
 
 | Method | Path | Notes |
 | --- | --- | --- |
@@ -76,15 +86,6 @@ All endpoints below require an `ADMIN`-role principal (an org API key is always 
 | POST | `/sso/sync` | Activate SSO — pushes the saved configuration to the identity federation layer |
 | GET | `/sso/discovery?domain=` | Unauthenticated — used by the login page to resolve a domain to a provider |
 
-```bash
-curl -X PUT https://api.docudevs.ai/sso/config \
-  -H "Authorization: $API_KEY" -H "Content-Type: application/json" \
-  -d '{"providerType":"OIDC","oidcIssuerUrl":"https://idp.example.com","oidcClientId":"abc123",
-       "oidcScopes":"openid profile email","enforceSsoForDomains":true}'
+<Example name="sso/configure-oidc-provider" />
 
-curl -X POST https://api.docudevs.ai/sso/sync \
-  -H "Authorization: $API_KEY" -H "Content-Type: application/json" \
-  -d '{"oidcClientSecret":"s3cret"}'
-
-curl https://api.docudevs.ai/sso -H "Authorization: $API_KEY"
-```
+The Python and Java SDKs have no helper for the SSO routes, so the example is cURL only. Replace the `oidcClientSecret` with the secret your identity provider issued; the example reads it from the `OIDC_CLIENT_SECRET` environment variable.

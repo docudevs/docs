@@ -5,7 +5,7 @@ description: "streamAgentSessionEvents"
 sidebar_label: "streamAgentSessionEvents"
 hide_title: true
 hide_table_of_contents: true
-api: eJyVVEuP2jAQ/iuWT62U8Gj3xA0JVCH1ULHtCXEYkoFYDXbW44RFUf57ZxxId4Gt1FwyHs/zm2/c6gAH0rONhgPakBISGWdJbxPtKvQQ+LTK9UxT8AjHuVg990bLhmXSia7AwxEDegnUassHceit2DnRxrKiglCw7PGlNh45ZvA1JpqyAo+gZ60O5wr7TMYe2HLv/BECa+ra5LrrkiH2d6CQxvzpanGNXyDk6PV9xM3fkLYuS73tuq3UQRV3iiSGXyYT+eVImTeVNM0Bn9E36BkTG1SER116UnhtPXM2sBhz4WsYx4u0x0qUHzXX8Zfop0dZV7aB0uTKeeXqkLp9ShmPos+pstqT8zo6Pz0quS/QkDIWskyOuxIlGOykkeg5fZB2jVUJZ3UyNncnha+VzGik1lg6yFUocGieLFRUuDCSkdxE+QdLmCGFEyYdMETSMBtmetxMxxHb8ZV643ZgTjcegDZ27yKMJpSC48Jl9QIbUvMfK31bxXApwlFgq7yLWNiDOIzUEsggBXXiloNTPEaedFBnV3uVX5xIbnIIwPH5lvrY09HX0URQrByFI1gp6sr42LyK3avrJIb+35U48CGyhpFnBnPM2pdy12Oz0c2U/SI6wurraiZ69na3LhAxowuuSNzadgeEv3zZdaJ+qdGfWc9iA97ATgDkPc0Nicwj2UNJeFfhwG39aX3Z2c+KEz6s/KIEexa0oKzlxOJvPL97C7otG1829f+K+Chzn+H2RRhKkFejN5nzOlThzd39xsq7MPD02/InM/wPrOHDdw==
+api: eJyVVE1v2zAM/SsCTxugOO3Wk28FWgwBdhja7RQEBWuxsVBbckXKbRD4vw+0E6+fw3ayLJKP5NMj9yC4ZSjXgFsKsmBi9jEwbCzEjhKKj2HloASWRNieq9f15HTZUxAGCx0mbEkoKdAeArakAZPXyoEFH6CEDqUGC4kesk/koJSUyQJXNbUI5R5k19GUyYctWLiLqUWBEnL2DobBztjfkWUx5l+sLo74NaGjBG8R138gQ24a2AzDRuvgLgYmVscvJyf6ccRV8p02DSVcU+opLZiCmJEec+jJ0Nh6Yc7DZCgkp1AEIsc3PnRZJg/jQ9VkR2zUvnLWsKBktgaDMw+ZeKL3GdBjTPfcYUWFutJNVWPYkvsXvDn0KgfxLRVgoYpBKMjIBT3JcoRZTG+plx+RPwzDYOHsPVZWocfGOxOTiVkW8W7BVezoUGGVE8cEY/DZe5ROBHo2PmBV6e9tQwqGt0r0GHn6Ttor6hrcmUcfXHw09NSphgpzRU1EZ6Sm+XE4YMd1lEIl8wrlLypuSeqoSt+SjKKWGkpY9qfL8WWWx9FY7mdlDxOfPCrwLo40emmUx4tY5Qvq2Zz/WMHrKmajHlqlrUtx5CJsNaAwl8ieWMwj7oxEU8XQUxKzizkZdwhitTgUBAs9JZ6wT4uvxYmy2EWWFoMWdZzIsXkzdm+OLzH3/6LEWQ+jaroGfVDMnBq1TdysoT8FOy0Onbrj6rBQPp/9A0UbC3Vk0bD9/haZfqVmGPT6IVPaQbneWOgxebxVAtd7cJ717KC8w4bpTYWztuHT1WGnfDZg36/8cIlhp2xhk/UPLNzT7sWuGjaDPW6S/yvio8xThtcbay5Bt9rkcl5V1Mkz29uJ1b016/Tb5U8Yht+Ss/7J
 sidebar_class_name: "get api-method"
 info_path: docs/openapi/docudevs-api
 custom_edit_url: null
@@ -62,7 +62,7 @@ streamAgentSessionEvents
 <StatusCodes
   id={undefined}
   label={undefined}
-  responses={{"200":{"description":"Server-sent agent session events","content":{"text/event-stream":{"schema":{"type":"string"}}}},"400":{"description":"Invalid or out-of-scope event cursor"},"404":{"description":"Session is inaccessible or absent"},"410":{"description":"Replay window expired. Reload the session snapshot."}}}
+  responses={{"200":{"description":"Server-sent agent session events. An agent.turn.needs_input event includes turnId, status, and questionId. An agent.workspace.state_changed event includes turnId, status, and workspaceRuntime.","content":{"text/event-stream":{"schema":{"type":"string"}}}},"400":{"description":"Invalid or out-of-scope event cursor"},"404":{"description":"Session is inaccessible or absent"},"410":{"description":"Replay window expired. Reload the session snapshot."}}}
 >
   
 </StatusCodes>

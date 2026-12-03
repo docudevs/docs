@@ -4,7 +4,7 @@ description: Complete CLI reference for DocuDevs including document processing, 
 sidebar_position: 5
 ---
 
-The DocuDevs CLI provides convenient command-line access to all platform functionality. The CLI is included with the SDK installation and supports both high-level convenience commands and low-level API operations.
+The DocuDevs CLI provides convenient command-line access to most of the platform. The CLI is included with the SDK installation and supports both high-level convenience commands and low-level API operations.
 
 ## Installation
 
@@ -21,11 +21,11 @@ The CLI supports multiple authentication methods:
 ### Environment Variables (Recommended)
 
 ```bash
-# Primary environment variable
-export DOCUDEVS_TOKEN=your-api-key-here
-
-# Legacy support (also works)
+# The variable the examples use
 export API_KEY=your-api-key-here
+
+# Also read by the CLI; it takes precedence over API_KEY when both are set
+export DOCUDEVS_TOKEN=your-api-key-here
 
 # Use commands without --token
 docudevs process document.pdf
@@ -311,6 +311,8 @@ Upload a template document.
 docudevs upload-template TEMPLATE_NAME template.pdf
 ```
 
+- `--mime-type TEXT`: Override the detected MIME type
+
 ### `template-metadata`
 
 Fetch metadata for a template.
@@ -390,6 +392,9 @@ Update an existing case.
 docudevs cases update CASE_ID --name "Quarterly Invoices (Updated)"
 ```
 
+- `--name TEXT`: Case name (required)
+- `--description TEXT`: Case description
+
 ### `cases delete`
 
 Delete a case and all associated documents.
@@ -430,7 +435,7 @@ docudevs cases get-document CASE_ID DOCUMENT_ID
 
 ### `cases delete-document`
 
-Remove a document from a case.
+Remove a document from a case. A checked contract that a contract check uses is refused with status `409`; remove the check first.
 
 ```bash
 docudevs cases delete-document CASE_ID DOCUMENT_ID
@@ -490,7 +495,7 @@ docudevs knowledge-base remove CASE_ID
 
 ## Contract Analysis
 
-Manage a knowledge base's contract-analysis profile, generations, test suite, trials, and immutable analysis runs. All commands are nested under `knowledge-base contract-analysis`. See [Contract Analysis](/docs/core/contract-analysis) for the profile/draft/publish lifecycle and the run/review model.
+Manage a knowledge base's contract-analysis profile, generations, test suite, trials, and immutable analysis runs. All commands are nested under `knowledge-base contract-analysis`. See [Contract-analysis playbooks](/docs/core/contract-analysis-playbooks) for building, testing, publishing and running a playbook.
 
 ### `knowledge-base contract-analysis get`
 
@@ -504,15 +509,18 @@ docudevs knowledge-base contract-analysis get CASE_ID --view draft
 
 ### `knowledge-base contract-analysis generate`
 
-Start profile compilation from the eligible knowledge-base documents.
+Start the first build of clauses from the guideline documents of a playbook, or rebuild a playbook that has clauses. A rebuild uses the draft's sides and scope, ignores the ones given and leaves the draft unchanged until it is applied with `generation-apply`. See [Rebuilding from guidelines](/docs/core/contract-analysis-playbooks#rebuilding-from-guidelines).
 
 ```bash
-docudevs knowledge-base contract-analysis generate CASE_ID
+docudevs knowledge-base contract-analysis generate CASE_ID --our-party "Example Supplier" --counterparty "Example Customer"
 ```
+
+- `--our-party TEXT`: The side the playbook is written for (required)
+- `--counterparty TEXT`: The other side of the agreements (required)
 
 ### `knowledge-base contract-analysis generation-compare`
 
-Show the previous, current, and proposed values for a regeneration.
+Compare a ready rebuild with the current draft, clause by clause: each listed clause has its `clauseId`, `kind` (`added`, `changed`, `removed` or `edited_by_person`) and `defaultAction`. Unchanged clauses are not listed. A rebuild that is not ready returns `409` with its `state`, and an unknown job ID `404`.
 
 ```bash
 docudevs knowledge-base contract-analysis generation-compare CASE_ID GENERATION_JOB_GUID
@@ -520,13 +528,13 @@ docudevs knowledge-base contract-analysis generation-compare CASE_ID GENERATION_
 
 ### `knowledge-base contract-analysis generation-apply`
 
-Apply explicit per-element decisions against the latest comparison fingerprint.
+Apply a rebuild to the draft as one new draft revision. The command reads the comparison first and sends its draft revision and fingerprint. A listed clause without a decision takes its default action, so an empty decisions object applies every default. A clause id the comparison does not list, or an action other than `accept_proposed` or `keep_current`, returns `400` with code `invalid_rebuild_decision`.
 
 ```bash
 docudevs knowledge-base contract-analysis generation-apply CASE_ID GENERATION_JOB_GUID --decisions decisions.json
 ```
 
-- `--decisions PATH`: JSON object mapping each changed lineage ID to an explicit action and optional reason (required)
+- `--decisions PATH`: JSON object mapping a clause id from the comparison to `{"action": "accept_proposed"}` or `{"action": "keep_current"}` (required)
 
 ### `knowledge-base contract-analysis update`
 
@@ -538,6 +546,7 @@ docudevs knowledge-base contract-analysis update CASE_ID --draft-revision 3 --pr
 
 - `--draft-revision INTEGER`: Observed draft revision (required)
 - `--profile PATH` (aliases `--profile-file`, `--input`): Draft profile JSON file (required)
+- `--reason TEXT`: Why the draft changed, recorded in the draft change log (at most 500 characters)
 
 ### `knowledge-base contract-analysis publish`
 
@@ -570,6 +579,48 @@ docudevs knowledge-base contract-analysis suite-update CASE_ID --revision 2 --ca
 - `--revision INTEGER`: Observed suite revision (required)
 - `--cases PATH`: JSON array of test cases (required)
 
+### `knowledge-base contract-analysis readiness`
+
+Read the current suite readiness and the blockers to publication.
+
+```bash
+docudevs knowledge-base contract-analysis readiness CASE_ID
+```
+
+### `knowledge-base contract-analysis package-prepare`
+
+Capture an immutable test package without launching paid analysis. See [Prepare a test package](/docs/core/contract-analysis-playbooks#1-prepare-a-test-package).
+
+```bash
+docudevs knowledge-base contract-analysis package-prepare CASE_ID \
+  --anchor-job-guid JOB_GUID \
+  --idempotency-key package-1 \
+  --as-of-date 2026-01-31
+```
+
+- `--anchor-job-guid TEXT`: Anchor job GUID (required)
+- `--idempotency-key TEXT`: Idempotency key (required)
+- `--package-members PATH`: JSON array of selected `{jobGuid, role}` documents
+- `--expected-missing PATH`: JSON file of expected package documents that are unavailable
+- `--excluded-documents PATH`: JSON file of documents excluded from the package
+- `--as-of-date TEXT`: Contract context date in strict `YYYY-MM-DD` format
+
+### `knowledge-base contract-analysis trial-estimate`
+
+Show the current trial work estimate and the configured execution ceilings. Run it before `trial`: the launch takes the fingerprints this estimate returns. See [Estimate and run a scored trial](/docs/core/contract-analysis-playbooks#4-estimate-and-run-a-scored-trial).
+
+```bash
+docudevs knowledge-base contract-analysis trial-estimate CASE_ID \
+  --anchor-job-guid JOB_GUID \
+  --kind scored
+```
+
+- `--anchor-job-guid TEXT`: Anchor job GUID (required)
+- `--suite-revision INTEGER`: Optional suite revision to estimate against
+- `--kind [exploratory|scored]`: Trial kind (default: `exploratory`)
+- `--suite-case-id TEXT`: Optional single suite case to estimate
+- `--package-id TEXT`: Optional captured package ID
+
 ### `knowledge-base contract-analysis trial`
 
 Launch an explicit draft-profile trial and print its trial/run identities.
@@ -578,11 +629,15 @@ Launch an explicit draft-profile trial and print its trial/run identities.
 docudevs knowledge-base contract-analysis trial CASE_ID \
   --anchor-job-guid JOB_GUID \
   --idempotency-key trial-1 \
-  --kind scored
+  --kind scored \
+  --estimate-fingerprint ESTIMATE_FINGERPRINT \
+  --configuration-fingerprint CONFIGURATION_FINGERPRINT
 ```
 
 - `--anchor-job-guid TEXT`: Anchor job GUID (required)
 - `--idempotency-key TEXT`: Idempotency key (required)
+- `--estimate-fingerprint TEXT`: Estimate fingerprint from `trial-estimate` (required)
+- `--configuration-fingerprint TEXT`: Execution fingerprint from `trial-estimate` (required)
 - `--suite-revision INTEGER`: Optional suite revision to trial against
 - `--kind [exploratory|scored]`: Trial kind (default: `exploratory`)
 - `--suite-case-id TEXT`: Optional single suite case to trial
@@ -620,9 +675,50 @@ docudevs knowledge-base contract-analysis run-create KNOWLEDGE_BASE_ID \
 - `--idempotency-key TEXT`: Idempotency key (required)
 - `--mode [published|draft_trial]`: Run mode (default: `published`)
 - `--draft-revision INTEGER`: Required when `--mode draft_trial`
-- `--package-members PATH`: JSON array of selected package documents (maximum 32)
+- `--package-members PATH`: JSON array of selected `{jobGuid, role}` documents (maximum 32)
 - `--expected-missing PATH`: JSON array of unavailable expected package documents
 - `--excluded-documents PATH`: JSON array of explicitly excluded package documents
+- `--client-reference TEXT`: Your own reference for the check (up to 200 characters)
+- `--metadata KEY=VALUE`: Run metadata; repeat for several entries (up to 20)
+- `--profile-revision INTEGER`: Pin a published playbook revision
+- `--stated-facts TEXT`: JSON object of deal facts by fact id, or `@file.json`
+
+### `knowledge-base contract-analysis run-list`
+
+List contract-analysis runs, newest first.
+
+```bash
+docudevs knowledge-base contract-analysis run-list --knowledge-base-id 42 --client-reference deal-17
+```
+
+- `--knowledge-base-id INTEGER`: Only runs of this playbook's case
+- `--status TEXT`: Only runs in this status, or in any of several statuses separated by commas (`ERROR,TIMEOUT`)
+- `--mode [published|draft_trial]`: Run mode (default: `published`)
+- `--from TEXT`: Only runs created at or after this ISO 8601 time
+- `--to TEXT`: Only runs created at or before this ISO 8601 time
+- `--client-reference TEXT`: Only runs created with this client reference
+- `--anchor-job-guid TEXT`: Only runs whose anchor document is this job
+- `--actor-id TEXT`: Only runs started by this actor: a user id, or `api-key:<id>`
+- `--page INTEGER`: Zero-based page (default: `0`)
+- `--size INTEGER`: Page size (default: `25`, at most `100`)
+
+### `knowledge-base contract-analysis unchecked-contracts`
+
+List the playbook's checked contracts that no check uses, oldest first.
+
+```bash
+docudevs knowledge-base contract-analysis unchecked-contracts KNOWLEDGE_BASE_ID
+```
+
+### `knowledge-base contract-analysis run-delete`
+
+Remove a run with its result, finding reviews and captured contract text.
+
+```bash
+docudevs knowledge-base contract-analysis run-delete RUN_ID
+```
+
+- `--remove-contract`: Also remove the checked contract documents no other run uses
 
 ### `knowledge-base contract-analysis run-get`
 
@@ -650,10 +746,10 @@ docudevs knowledge-base contract-analysis run-reviews RUN_ID
 
 ### `knowledge-base contract-analysis review`
 
-Append a human disposition to one captured result finding.
+Append a human disposition to one clause finding of a captured result.
 
 ```bash
-docudevs knowledge-base contract-analysis review RUN_ID CRITERION_ID TARGET_KEY \
+docudevs knowledge-base contract-analysis review RUN_ID CLAUSE_ID \
   --result-fingerprint sha256:... \
   --disposition accepted \
   --expected-review-revision 0 \
@@ -664,30 +760,120 @@ docudevs knowledge-base contract-analysis review RUN_ID CRITERION_ID TARGET_KEY 
 - `--disposition [accepted|corrected|dismissed|unresolved]`: Disposition (required)
 - `--expected-review-revision INTEGER`: Observed review revision (required)
 - `--idempotency-key TEXT`: Idempotency key (required)
-- `--corrected-assessment TEXT`: Optional corrected assessment
+- `--corrected-verdict [satisfactory|mixed|flagged|ai_unsure|not_found|does_not_apply]`: Required with `--disposition corrected`
+- `--corrected-red-flag TEXT`: Corrected red flag as `id=triggered` or `id=not_triggered` (repeatable)
 - `--reason TEXT`: Optional reason
 - `--evidence PATH`: Optional JSON array of immutable evidence references
 
 ### `knowledge-base contract-analysis propose-test-case`
 
-Propose an unapproved suite expectation from one immutable finding.
+Propose an unapproved suite expectation from one finding of a draft test run.
 
 ```bash
 docudevs knowledge-base contract-analysis propose-test-case CASE_ID \
   --run-id RUN_ID \
   --result-fingerprint sha256:... \
-  --criterion-id hours \
-  --target-key item:clause-1 \
+  --clause-id hours \
   --name "Hours threshold" \
-  --expected-assessment meets_requirement \
+  --expected-verdict satisfactory \
   --reason "Correction" \
   --expected-suite-revision 3 \
   --idempotency-key proposal-1
 ```
 
-- `--run-id`, `--result-fingerprint`, `--criterion-id`, `--target-key`, `--name`, `--reason`, `--expected-suite-revision`, `--idempotency-key`: All required
-- `--expected-assessment [meets_requirement|deviates_from_requirement|not_found|needs_review|not_applicable]`: Required
-- `--scenario-tag TEXT`: Optional scenario tag (repeatable)
+- `--run-id`, `--result-fingerprint`, `--clause-id`, `--name`, `--reason`, `--expected-suite-revision`, `--idempotency-key`: All required
+- `--expected-verdict [satisfactory|mixed|flagged|ai_unsure|not_found|does_not_apply]`: Required
+- `--expected-red-flag TEXT`: Optional red flag as `id=triggered` or `id=not_triggered` (repeatable)
+- `--notes TEXT`: Optional notes
+
+A contract check (a run with mode `published`) is refused with `USE_RUN_PROPOSAL`; use `run-propose` for a check.
+
+### `knowledge-base contract-analysis run-contract`
+
+List the documents a check captured, with their roles and stated facts.
+
+```bash
+docudevs knowledge-base contract-analysis run-contract RUN_ID
+```
+
+### `knowledge-base contract-analysis run-contract-text`
+
+Print the text of one captured document of a check exactly as the check read it.
+
+```bash
+docudevs knowledge-base contract-analysis run-contract-text RUN_ID JOB_GUID > contract.txt
+```
+
+### `knowledge-base contract-analysis run-playbook`
+
+Get the playbook revision a check used, as captured for the check.
+
+```bash
+docudevs knowledge-base contract-analysis run-playbook RUN_ID
+```
+
+### `knowledge-base contract-analysis run-propose`
+
+Propose one finding of a contract check as a test case for the playbook's authors.
+
+```bash
+docudevs knowledge-base contract-analysis run-propose RUN_ID \
+  --result-fingerprint sha256:... \
+  --clause-id notice \
+  --expected-verdict flagged \
+  --reason "Two days of notice is too short." \
+  --idempotency-key notice-proposal-1
+```
+
+- `--result-fingerprint`, `--clause-id`, `--reason`, `--idempotency-key`: All required
+- `--expected-verdict [satisfactory|mixed|flagged|ai_unsure|not_found|does_not_apply]`: Required
+- `--expected-red-flag TEXT`: Optional red flag as `id=triggered` or `id=not_triggered` (repeatable)
+
+### `knowledge-base contract-analysis run-proposals`
+
+List the test cases proposed from a check, newest first, with their outcomes.
+
+```bash
+docudevs knowledge-base contract-analysis run-proposals RUN_ID
+```
+
+### `knowledge-base contract-analysis run-proposal-withdraw`
+
+Withdraw an open proposal you made from a check.
+
+```bash
+docudevs knowledge-base contract-analysis run-proposal-withdraw RUN_ID PROPOSAL_ID
+```
+
+### `knowledge-base contract-analysis proposals`
+
+List the test cases proposed to a playbook, oldest first.
+
+```bash
+docudevs knowledge-base contract-analysis proposals CASE_ID --status open
+```
+
+- `--status [open|accepted|declined|withdrawn]`: Only proposals in this status
+
+### `knowledge-base contract-analysis proposal-accept`
+
+Accept a proposed test case; its expectation joins the test suite, not approved.
+
+```bash
+docudevs knowledge-base contract-analysis proposal-accept CASE_ID PROPOSAL_ID --expected-suite-revision 3
+```
+
+- `--expected-suite-revision INTEGER`: The test suite revision you read (required)
+
+### `knowledge-base contract-analysis proposal-decline`
+
+Decline a proposed test case with a reason the proposer can read.
+
+```bash
+docudevs knowledge-base contract-analysis proposal-decline CASE_ID PROPOSAL_ID --reason "Not a playbook rule."
+```
+
+- `--reason TEXT`: Required
 
 ## Operations Management
 
@@ -708,18 +894,18 @@ docudevs operations submit JOB_GUID --type error-analysis --parameter quality=de
 - `--timeout INTEGER`: Wait timeout in seconds (default: 120)
 - `--poll-interval FLOAT`: Polling interval in seconds (default: 2.0)
 
-### `operations contract-analysis`
+### Contract analysis operation
 
-Run contract analysis against a published knowledge-base profile.
+Run contract analysis against a published knowledge-base profile with `operations submit` and the `contract-analysis` type.
 
 ```bash
-docudevs operations contract-analysis JOB_GUID --knowledge-base-id KNOWLEDGE_BASE_ID
+docudevs operations submit JOB_GUID \
+  --type contract-analysis \
+  --parameter knowledgeBaseId=KNOWLEDGE_BASE_ID \
+  --wait
 ```
 
-- `--knowledge-base-id INTEGER` (alias `--knowledge-base`): Knowledge base ID (required)
-- `--wait/--no-wait`: Wait for the result (default: wait)
-- `--timeout FLOAT`: Wait timeout in seconds (default: 120)
-- `--poll-interval FLOAT`: Polling interval in seconds (default: 2.0)
+Use the options of `operations submit` above. The knowledge base is passed as the `knowledgeBaseId` parameter.
 
 ### `operations error-analysis`
 
@@ -796,15 +982,11 @@ docudevs operations result JOB_GUID --type error-analysis
 
 ## Billing
 
-The CLI has no `billing` command group and the Python SDK client has no billing helper methods (there is no `list_billing_prices`, `create_billing_checkout_session`, or `get_billing_balance`). Token packs and balance are managed in the DocuDevs web app; see [Billing Tokens](/docs/reference/billing-tokens).
+The CLI has no `billing` command group and the Python SDK client has no billing helper methods (there is no `list_billing_prices`, `create_billing_checkout_session`, or `get_billing_balance`). Credit packs and balance are managed in the DocuDevs web app; see [Billing and credits](/docs/reference/billing-credits).
 
 ## LLM Provider Management
 
 Manage LLM providers and key bindings.
-
-:::warning
-`llm create` and `llm update` call SDK convenience wrappers that currently send outdated field names and do not match the current provider contract. Use the generated API functions (see [Bring Your Own LLM](/docs/administration/bring-your-own-llm)) or the REST API directly instead of these two commands.
-:::
 
 ### `llm providers`
 
@@ -817,6 +999,10 @@ docudevs llm providers
 ### `llm create`
 
 Create an LLM provider.
+
+:::warning
+This command does not work with the current API. It sends `type`, `baseUrl` and `model`, and `POST /llm/providers` requires `apiUrl` and `modelType`, so the request is rejected. Create the provider with the cURL example on [Bring your own LLM](/docs/administration/bring-your-own-llm#create-a-provider).
+:::
 
 ```bash
 docudevs llm create --name "My OpenAI" --type OPENAI --api-key "sk-..."
@@ -832,7 +1018,7 @@ docudevs llm get PROVIDER_ID
 
 ### `llm update`
 
-Update LLM provider.
+Update LLM provider. Only `--name` takes effect: the API ignores the other options this command sends. Use the cURL example on [Bring your own LLM](/docs/administration/bring-your-own-llm#update-or-delete-a-provider) to change other fields.
 
 ```bash
 docudevs llm update PROVIDER_ID --name "New Name"
@@ -866,10 +1052,6 @@ docudevs llm bind KEY --provider-id PROVIDER_ID
 
 Manage OCR providers and key bindings.
 
-:::warning
-`ocr create` and `ocr update` call SDK convenience wrappers that currently send outdated field names and do not match the current provider contract. Use the generated API functions (see [Bring Your Own OCR](/docs/administration/bring-your-own-ocr)) or the REST API directly instead of these two commands.
-:::
-
 ### `ocr providers`
 
 List OCR providers.
@@ -882,8 +1064,12 @@ docudevs ocr providers
 
 Create an OCR provider.
 
+:::warning
+This command does not work with the current API. It sends `model`, and `POST /ocr/providers` requires `modelId`, so the request is rejected. Create the provider with the cURL example on [Bring your own OCR](/docs/administration/bring-your-own-ocr#create-a-provider).
+:::
+
 ```bash
-docudevs ocr create --name "My Azure OCR" --endpoint "https://..." --api-key "..."
+docudevs ocr create --name "My Azure OCR" --endpoint "https://example.cognitiveservices.azure.com" --api-key "..."
 ```
 
 ### `ocr get`
@@ -896,7 +1082,7 @@ docudevs ocr get PROVIDER_ID
 
 ### `ocr update`
 
-Update OCR provider.
+Update OCR provider. Only `--name` and `--endpoint` take effect: the API ignores `--model` and `--description`. Use the cURL example on [Bring your own OCR](/docs/administration/bring-your-own-ocr#update-or-delete-a-provider) to change other fields.
 
 ```bash
 docudevs ocr update PROVIDER_ID --name "New Name"
@@ -946,15 +1132,389 @@ Get the result of a completed job.
 docudevs result JOB_GUID
 ```
 
-## Case Agent and Evaluation
+## Records
+
+Manage the records dataset of a case: its configuration, single records, bulk loads, imports and search. See [Records datasets and field mapping](/docs/advanced/records-datasets) and [Importing records](/docs/advanced/records-import).
+
+### `records dataset-set`
+
+Configure the dataset from a JSON file with `fieldMapping` and the optional `embeddedText`, `examplePolicy` and `indexSettings`.
+
+```bash
+docudevs records dataset-set CASE_ID dataset.json --reindex
+```
+
+- `--reindex`: Confirm re-embedding of existing records
+
+### `records dataset-get`
+
+Show the dataset configuration.
+
+```bash
+docudevs records dataset-get CASE_ID
+```
+
+### `records upsert`
+
+Upsert one record.
+
+```bash
+docudevs records upsert CASE_ID SKU-1001 --text title="Steel bolt" --metadata supplier=example
+```
+
+- `--text TEXT`: Text field as `name=value` (repeatable, at least one required)
+- `--label TEXT`: Category code
+- `--label-source [import|review]`: Origin of the label
+- `--metadata TEXT`: Metadata as `name=value` (repeatable)
+
+### `records get`
+
+Show one record.
+
+```bash
+docudevs records get CASE_ID SKU-1001
+```
+
+### `records delete`
+
+Delete one record.
+
+```bash
+docudevs records delete CASE_ID SKU-1001
+```
+
+### `records list`
+
+List records ordered by key.
+
+```bash
+docudevs records list CASE_ID --subtree FASTENERS --all
+```
+
+- `--label TEXT`: Exact category code
+- `--subtree TEXT`: Category code whose subtree to list
+- `--label-source [import|review]`: Filter by label origin
+- `--attribute TEXT`: Metadata filter as `name=value` (repeatable)
+- `--limit INTEGER`: Page size (1-200)
+- `--continuation TEXT`: Continuation token of the previous page
+- `--all`: Follow continuation tokens and print every record
+
+### `records stats`
+
+Show per-label record counts.
+
+```bash
+docudevs records stats CASE_ID --size 20
+```
+
+- `--page INTEGER`: Zero-based category page
+- `--size INTEGER`: Categories per page (default 50)
+- `--q TEXT`: Case-insensitive category-code substring
+
+### `records bulk`
+
+Upsert records from an ndjson or csv file. The command sends a batch when the file is small and a file import otherwise.
+
+```bash
+docudevs records bulk CASE_ID records.ndjson --wait
+```
+
+- `--format [ndjson|csv]`: Input format (default: from the file name)
+- `--mapping-file PATH`: JSON field mapping overriding the dataset mapping
+- `--wait/--no-wait`: Wait for the import to finish (default: `--no-wait`)
+
+### `records import-url`
+
+Import records from an HTTPS URL fetched by DocuDevs.
+
+```bash
+docudevs records import-url CASE_ID https://example.com/records.csv.gz --format csv --gzip --wait
+```
+
+- `--format [ndjson|csv]`: File format (required)
+- `--mode [upsert|sync]`: Import mode (default: `upsert`)
+- `--gzip`: The file at the URL is gzip-compressed
+- `--mapping-file PATH`: JSON field mapping overriding the dataset mapping
+- `--wait/--no-wait`: Wait for the import to finish (default: `--no-wait`)
+
+### `records sync`
+
+Synchronise the dataset with a full snapshot. Without `--confirm` the command runs a dry run; apply it by passing the import ID of the completed dry run.
+
+```bash
+docudevs records sync CASE_ID snapshot.ndjson
+docudevs records sync CASE_ID snapshot.ndjson --confirm IMPORT_ID
+```
+
+- `--confirm INTEGER`: Apply for real; the import ID of the completed dry run
+- `--format [ndjson|csv]`: Input format (default: from the file name)
+- `--mapping-file PATH`: JSON field mapping overriding the dataset mapping
+- `--max-delete-fraction FLOAT`: Largest share of existing records a sync may delete
+- `--confirm-large-delete`: Allow a sync that exceeds the delete limit
+- `--reviewed-records [keep|delete]`: What to do with reviewed records absent from the snapshot
+- `--reviewed-label-policy [reviewWins|importWins]`: Which label wins for a reviewed record
+- `--wait/--no-wait`: Wait and print the report (default: wait)
+
+### `records imports`
+
+List a case's imports, newest first.
+
+```bash
+docudevs records imports CASE_ID --limit 20
+```
+
+- `--limit INTEGER`: Page size, 1 to 200
+- `--continuation TEXT`: Token of the previous page
+
+### `records import-status`
+
+Show an import's status, counters and sync summary.
+
+```bash
+docudevs records import-status CASE_ID IMPORT_ID --wait
+```
+
+- `--wait/--no-wait`: Wait for the import to finish (default: `--no-wait`)
+
+### `records import-retry`
+
+Requeue a failed or stuck import.
+
+```bash
+docudevs records import-retry CASE_ID IMPORT_ID
+```
+
+### `records search`
+
+Search the records or documents of a case. See [Case search](/docs/advanced/case-search).
+
+```bash
+docudevs records search CASE_ID "steel bolt" --kind records --top-k 5
+```
+
+- `--kind [records|documents]`: What to search (default: `records`)
+- `--top-k INTEGER`: Number of results
+- `--exhaustive/--no-exhaustive`: Search exhaustively or not
+- `--oversampling FLOAT`: Oversampling factor
+- `--hybrid/--no-hybrid`: Combine keyword and vector search or not
+- `--semantic-rerank/--no-semantic-rerank`: Apply semantic reranking or not
+- `--subtree TEXT`: Restrict records to a category subtree
+- `--label-source [import|review]`: Restrict records by label origin
+- `--attribute TEXT`: Metadata filter as `name=value` (repeatable)
+- `--document-id TEXT`: Restrict documents to these job IDs (repeatable)
+
+## Category Trees
+
+Manage the category trees of a records case. See [Category trees and activation](/docs/advanced/category-trees).
+
+### `trees upload`
+
+Upload a JSON tree, either a node list or `{name, nodes}`, as a draft version.
+
+```bash
+docudevs trees upload CASE_ID tree.json --name "Fasteners v1"
+```
+
+- `--name TEXT`: Version name
+
+### `trees list`
+
+List tree versions.
+
+```bash
+docudevs trees list CASE_ID
+```
+
+### `trees node`
+
+Show one category with its path, children and siblings.
+
+```bash
+docudevs trees node CASE_ID VERSION_ID FASTENERS
+```
+
+### `trees activate`
+
+Activate a tree version.
+
+```bash
+docudevs trees activate CASE_ID VERSION_ID --successor-file successors.json --wait
+```
+
+- `--successor-file PATH`: JSON object mapping retired or missing codes to active codes
+- `--allow-missing`: Activate although record labels name unknown codes
+- `--wait/--no-wait`: Wait for the activation job (default: `--no-wait`)
+
+### `trees activation-report`
+
+Show the report of a tree activation. Find the import ID with `records imports`.
+
+```bash
+docudevs trees activation-report CASE_ID VERSION_ID IMPORT_ID
+```
+
+## Case Memo
+
+Manage the classification memo of a records case. See [Case memo](/docs/advanced/case-memo).
+
+### `memo add`
+
+Add an instruction or a feedback entry. An instruction is proposed until it is approved.
+
+```bash
+docudevs memo add CASE_ID instruction "Treat bolts with a hex head as fasteners" --scope subtree --code FASTENERS
+```
+
+- `TYPE`: `instruction` or `feedback`
+- `--scope [global|subtree|record|document]`: Scope of the entry (default: `global`)
+- `--code TEXT`: Category code of a subtree scope
+- `--key TEXT`: Record key of a record scope
+- `--document-id TEXT`: Document ID of a document scope
+- `--links-file PATH`: JSON file with `classification_results` and `record_keys`
+
+### `memo list`
+
+List memo entries.
+
+```bash
+docudevs memo list CASE_ID --status proposed
+```
+
+- `--type [instruction|feedback|correction]`: Filter by entry type
+- `--scope [global|subtree|record|document]`: Filter by scope
+- `--status [proposed|active|retired]`: Filter by status
+- `--version INTEGER`: Read the snapshot at this memo version
+
+### `memo approve`
+
+Approve a proposed instruction.
+
+```bash
+docudevs memo approve CASE_ID ENTRY_ID
+```
+
+### `memo retire`
+
+Retire a memo entry.
+
+```bash
+docudevs memo retire CASE_ID ENTRY_ID
+```
+
+### `memo revisions`
+
+List every revision of a memo entry.
+
+```bash
+docudevs memo revisions CASE_ID ENTRY_ID
+```
+
+## Classification
+
+Classify rows or records against a category tree or a knowledge base. See [Classification and matching](/docs/advanced/classification).
+
+### `classify start`
+
+Start a classify job from exactly one of `--rows-file`, `--keys-file` or `--file`.
+
+```bash
+docudevs classify start CASE_ID --keys-file keys.txt --max-total-tokens 100000 --wait
+```
+
+- `--rows-file PATH`: JSON list of inline rows `{key, text, metadata}`
+- `--keys-file PATH`: Record keys, one per line
+- `--file PATH`: ndjson, jsonl or csv file (optionally `.gz`) to upload
+- `--format [ndjson|csv]`: File format when the name does not say
+- `--config-file PATH`: JSON classify config
+- `--max-total-tokens INTEGER`: Token budget; required for uploaded files
+- `--wait/--no-wait`: Wait for the job to finish (default: `--no-wait`)
+
+### `classify status`
+
+Show the status, counts, usage and pinned versions of a classify job.
+
+```bash
+docudevs classify status CASE_ID JOB_ID --wait
+```
+
+- `--wait/--no-wait`: Wait for the job to finish (default: `--no-wait`)
+
+### `classify list`
+
+List a case's classify jobs, newest first.
+
+```bash
+docudevs classify list CASE_ID --limit 20
+```
+
+- `--limit INTEGER`: Page size, 1 to 200
+- `--continuation TEXT`: Token of the previous page
+
+### `classify cancel`
+
+Cancel a classify job.
+
+```bash
+docudevs classify cancel CASE_ID JOB_ID
+```
+
+### `classify results`
+
+Show classify result rows.
+
+```bash
+docudevs classify results CASE_ID JOB_ID --review-required --all
+```
+
+- `--flag TEXT`: Rows with this flag
+- `--review-required/--no-review-required`: Rows that need (or do not need) review
+- `--level INTEGER`: Tree level; with `--code`, matches the chosen code at that level
+- `--code TEXT`: Chosen code
+- `--decision [accept|correct|feedback|none]`: Review state
+- `--routing TEXT`: Comma-separated flags that route a row to review
+- `--limit INTEGER`: Page size, 1 to 1000
+- `--continuation TEXT`: Token of the previous page
+- `--all`: Follow every page and print one list
+
+### `classify csv`
+
+Export classify results as CSV. It takes the same filters as `classify results`.
+
+```bash
+docudevs classify csv CASE_ID JOB_ID --decision none --output results.csv
+```
+
+- `--flag`, `--review-required/--no-review-required`, `--level`, `--code`, `--decision`, `--routing`: As in `classify results`
+- `--output FILE` (alias `-o`): Write the CSV to this file instead of stdout
+
+### `classify review`
+
+Accept, correct or comment on one result row.
+
+```bash
+docudevs classify review CASE_ID JOB_ID ROW_ID correct --code FASTENERS --reason "Wrong category"
+```
+
+- `DECISION`: `accept`, `correct` or `feedback`
+- `--code TEXT`: The right code (for `correct`)
+- `--reason TEXT`: Why the model was wrong (for `correct`)
+- `--text TEXT`: The comment (for `feedback`)
+
+## Case Agent
+
+See [Case agent](/docs/advanced/case-agent), [Agent actions](/docs/advanced/agent-actions) and [Agent runs](/docs/advanced/agent-runs).
 
 ### `agent actions`
 
-List the pending-action inbox of a case.
+List the pending actions of a case, newest first.
 
 ```bash
-docudevs agent actions CASE_ID [--status STATUS] [--limit N] [--before ID]
+docudevs agent actions CASE_ID --status pending --limit 20
 ```
+
+- `--status TEXT`: Filter by status, such as `pending`
+- `--limit INTEGER`: Page size
+- `--before INTEGER`: Paging cursor from the previous page
 
 ### `agent confirm`
 
@@ -969,34 +1529,45 @@ docudevs agent confirm ACTION_ID
 Reject a pending action, optionally with a reason.
 
 ```bash
-docudevs agent reject ACTION_ID [--reason TEXT]
+docudevs agent reject ACTION_ID --reason "Not needed"
 ```
+
+- `--reason TEXT`: Why the action is rejected
 
 ### `agent run start`
 
-Start a headless agent run. `PLAYBOOK` is `general` (needs `--goal`) or `investigate-flagged` (needs `job_id` in `--params-file`). `--budget-tokens` is authorised when the run starts.
+Start a headless agent run and print its run ID. `PLAYBOOK` is `general` (needs `--goal`) or `investigate-flagged` (needs `job_id` in `--params-file`).
 
 ```bash
 docudevs agent run start CASE_ID investigate-flagged --params-file params.json --budget-tokens 60000 --wait
 ```
 
-`params.json` holds `max_rows`, `flags` and `job_id`.
+- `--goal TEXT`: What the run should do; required by the `general` playbook
+- `--params-file PATH`: JSON file with `max_rows`, `flags` and `job_id`
+- `--budget-tokens INTEGER`: Tokens the run may use in total; authorised when the run starts
+- `--wait/--no-wait`: Wait for the run to finish (default: `--no-wait`)
 
 ### `agent run status`
 
-Show a run's state and report. `--wait` polls until it finishes.
+Show the status, usage, pending actions and report of a run.
 
 ```bash
 docudevs agent run status CASE_ID RUN_ID --wait
 ```
 
+- `--wait/--no-wait`: Wait for the run to finish (default: `--no-wait`)
+
 ### `agent run cancel`
 
-Cancel a run after its current turn.
+Cancel a run at its next turn boundary.
 
 ```bash
 docudevs agent run cancel CASE_ID RUN_ID
 ```
+
+## Holdout Evaluation
+
+Holdout evaluations score classification variants on a case. See [Holdout evaluation and memo A/B](/docs/advanced/case-evals). For contract-analysis playbooks use the commands under [Playbooks and Playbook Evaluation](#playbooks-and-playbook-evaluation).
 
 ### `eval holdout`
 
@@ -1006,21 +1577,116 @@ Start a holdout evaluation. `--variants-file` is a JSON list of `{"name", "memo_
 docudevs eval holdout CASE_ID --variants-file variants.json --sample-size 200 --seed 7 --group-field base_product_id --wait
 ```
 
-### `eval status`
-
-Show an evaluation, waiting for it with `--wait`.
-
-```bash
-docudevs eval status CASE_ID EVAL_ID --wait
-```
+- `--variants-file PATH`: JSON list of variants (required)
+- `--sample-size INTEGER`: Rows in the scored sample, 10 to 5000 (default 200)
+- `--seed INTEGER`: Seed of the grouped split
+- `--group-field TEXT`: Record metadata key that groups variants of one product
+- `--grouping-mode [nearDuplicate|none]`: `nearDuplicate` (default) leaves out near-duplicates of the sample; `none` is ungrouped and its accuracy is optimistic
+- `--grouping-threshold FLOAT`: Cosine similarity at or above which a record is a near-duplicate (0 to 1, default 0.98)
+- `--config-file PATH`: JSON classify settings shared by the variants
+- `--wait/--no-wait`: Wait for the evaluation to finish (default: `--no-wait`)
 
 ### `eval compare`
 
-Score two completed evaluations against each other. Choose variants with `--baseline-variant` and `--candidate-variant`.
+Score two completed evaluations against each other without classifying again. Choose variants with `--baseline-variant` and `--candidate-variant`.
 
 ```bash
 docudevs eval compare CASE_ID BASELINE_EVAL_ID CANDIDATE_EVAL_ID --baseline-variant baseline --candidate-variant with-rule
 ```
+
+- `--baseline-variant TEXT`: Variant of the baseline evaluation (default: its first)
+- `--candidate-variant TEXT`: Variant of the candidate evaluation (default: its first)
+
+## Playbooks and Playbook Evaluation
+
+Test a contract-analysis playbook against gold answers and edit its draft. See [Playbook evaluation](/docs/core/playbook-evaluation) for the whole procedure.
+
+### `eval status`
+
+Show an evaluation's status. A holdout evaluation is read by its number; a contract-analysis evaluation by its ID.
+
+```bash
+docudevs eval status CASE_ID EVALUATION_ID --wait
+```
+
+- `--wait/--no-wait`: Wait for the evaluation to finish (default: `--no-wait`)
+
+### `eval list`
+
+List a case's contract-analysis evaluations, newest first, with their status and trial counts.
+
+```bash
+docudevs eval list CASE_ID
+```
+
+### `eval import`
+
+Import a gold table as approved contract-analysis test cases.
+
+```bash
+docudevs eval import CASE_ID --gold gold.xlsx --mapping mapping.yaml --dry-run
+```
+
+- `--gold PATH`: Gold table (CSV, XLSX or JSON rows) (required)
+- `--mapping PATH`: YAML or JSON mapping from the table to clauses and facts (required)
+- `--dry-run`: Validate the table and report what would be written, without writing
+
+### `eval split`
+
+Assign test cases to the tuning and holdout sets as a new suite revision.
+
+```bash
+docudevs eval split CASE_ID --holdout 0.3 --seed 1
+```
+
+- `--holdout FLOAT`: Share of each scenario held back for the holdout set (0 to 1, default: 0.3)
+- `--seed INTEGER`: Seed for the held-back selection (default: 1)
+
+### `eval run`
+
+Start one scored trial per test case and wait for the results.
+
+```bash
+docudevs eval run CASE_ID --set tuning --repeats 2
+```
+
+- `--set [tuning|holdout|all]`: Which test cases to run (default: `all`)
+- `--limit INTEGER`: Run only the first N cases of the set, in suite order
+- `--llm-level [mini|default]`: Save this model level to the draft before running; omit it to keep the draft's level
+- `--repeats INTEGER`: Run each case this many times (1 to 3) to find unstable expectations (default: 1)
+- `--no-wait`: Print the evaluation ID and return without waiting for the trials
+
+### `eval report`
+
+Show an evaluation report as Markdown or JSON.
+
+```bash
+docudevs eval report CASE_ID EVALUATION_ID --against published --format json
+```
+
+- `--against TEXT`: Compare with another evaluation of the same case, or `published` for the newest settled evaluation of the published draft revision that covers every case of this evaluation, preferring the same suite revision
+- `--format [json|md]`: Output format (default: `md`)
+
+### `playbook export`
+
+Export the playbook of a case as a document.
+
+```bash
+docudevs playbook export CASE_ID --view draft > playbook.json
+```
+
+- `--view [draft|published]`: Which version to export (default: `draft`)
+
+### `playbook import`
+
+Import a playbook document as the draft.
+
+```bash
+docudevs playbook import CASE_ID playbook.json --reason "Clarified the liability clause"
+```
+
+- `--draft-revision INTEGER`: Draft revision to replace (default: the current draft)
+- `--reason TEXT`: Why the draft changed, recorded in the draft change log (at most 500 characters)
 
 ## Global Options
 
