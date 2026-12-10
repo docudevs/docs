@@ -4,7 +4,7 @@ description: Attach reference lookup data and Excel export templates to a named 
 ---
 <!-- Generated from docs/core/lookup-files.md. Do not edit by hand. -->
 
-A **lookup file** is a reference dataset — a spreadsheet, delimited file, or short document — attached to a named configuration and searched by the `LOOKUP_FILE_SEARCH` tool during extraction, to resolve schema values that are not present in the source document itself. A **batch lookup file** is the same mechanism scoped to a single batch run. An **Excel template** is a separate, unrelated attachment used only when exporting a result to `.xlsx` — it has no effect on extraction.
+A **lookup file** is a reference dataset — a spreadsheet, delimited file, or short document — attached to a named configuration and used by a lookup tool during extraction, to resolve schema values that are not present in the source document itself. A **batch lookup file** is the same mechanism scoped to a single batch run. An **Excel template** is a separate, unrelated attachment used only when exporting a result to `.xlsx` — it has no effect on extraction.
 
 ## Configuration lookup files
 
@@ -73,7 +73,7 @@ docudevs configuration lookup-file upload invoice-config vendors.csv
 docudevs configuration lookup-file delete invoice-config
 ```
 
-Deleting the file at the end removes the configuration's lookup data. The CLI has no command to download a configuration's lookup file.
+Deleting the file at the end removes the configuration's lookup data. Downloads retain the original uploaded bytes.
 
 ### Accepted file types
 
@@ -86,6 +86,130 @@ The uploaded file is preprocessed into a runtime search artifact at upload time:
 | `.docx` | Text extracted from the document, split into passages | `{"score": ..., "passage": "..."}` |
 
 Any other extension is rejected with a 400. There is no separate endpoint or parameter to set a search result limit: it defaults to 8 and is not exposed as a caller-adjustable option on the upload call.
+
+### Reference dictionaries
+
+The optional upload query parameter `runtimeArtifactType=reference-jsonl` selects a reference dictionary instead of the default search context. Supported dictionary inputs are CSV, TSV, delimited TXT, XLSX, XLS and JSONL. Use `runtimeArtifactType=text` for search context. Omitting the parameter retains the attachment's existing type, or uses search context for a new attachment. An unknown explicit type is rejected. Successful uploads acknowledge the stored `runtimeArtifactType`, `sha256` and `runtimeSha256` alongside `status`. When a type is explicitly requested, the SDK verifies this acknowledgment; an older server that ignores the option is reported as incompatible. Such a failed compatibility check may follow an accepted upload, so inspect the attachment before retrying.
+
+Dictionary rows contain `key` and `canonical` values. `aliases` and `previous` provide alternate keys; other columns are retained as payload. JSONL can provide a nested `payload` object. Either `key` or `canonical` can supply the other when only one is present. For a business-code translation, supply both explicitly, preserving identifiers such as leading zeros as text. Rows without a usable reference key are rejected rather than silently discarded.
+
+For example, `reference-codes.csv` can contain:
+
+```csv
+key,canonical,label
+OLD-A,NEW-A,Example category A
+OLD-B,NEW-B,Example category B
+```
+
+This example replaces the lookup file on an existing SIMPLE configuration, verifies the uploaded bytes, then removes the file:
+
+**cURL**
+
+```bash
+curl -s -S -f -o /dev/null -X POST \
+  "https://api.docudevs.ai/configuration/invoice-config/lookup-file?runtimeArtifactType=reference-jsonl" \
+  -H "Authorization: $API_KEY" \
+  -F "file=@reference-codes.csv"
+
+curl -s -S -f "https://api.docudevs.ai/configuration/invoice-config" \
+  -H "Authorization: $API_KEY" \
+  > reference-configuration.json
+expected_hash=$(jq -er '.lookupFile.sha256' reference-configuration.json)
+
+curl -s -S -f -o reference-codes-downloaded.csv \
+  "https://api.docudevs.ai/configuration/invoice-config/lookup-file" \
+  -H "Authorization: $API_KEY"
+actual_hash=$(sha256sum reference-codes-downloaded.csv | cut -d " " -f 1)
+test "$actual_hash" = "$expected_hash"
+printf 'Dictionary SHA-256: %s\n' "$actual_hash"
+
+curl -s -S -f -o /dev/null -X DELETE \
+  "https://api.docudevs.ai/configuration/invoice-config/lookup-file" \
+  -H "Authorization: $API_KEY"
+```
+
+**Python**
+
+```python
+original = Path("reference-codes.csv").read_bytes()
+expected_hash = hashlib.sha256(original).hexdigest()
+uploaded = await client.upload_configuration_lookup_file(
+    "invoice-config", original, file_name="reference-codes.csv",
+    runtime_artifact_type="reference-jsonl",
+)
+if uploaded.status_code not in (200, 201):
+    raise RuntimeError(f"Dictionary upload failed: {uploaded.status_code}")
+
+configuration = await client.get_configuration("invoice-config")
+if configuration.status_code != 200:
+    raise RuntimeError(f"Configuration read failed: {configuration.status_code}")
+metadata = json.loads(configuration.content).get("lookupFile") or {}
+assert metadata.get("runtimeArtifactType") == "reference-jsonl"
+assert metadata.get("sha256") == expected_hash
+
+downloaded = await client.get_configuration_lookup_file("invoice-config")
+assert hashlib.sha256(downloaded).hexdigest() == expected_hash
+Path("reference-codes-downloaded.csv").write_bytes(downloaded)
+print(json.dumps({"sha256": expected_hash, "sizeBytes": len(downloaded)}))
+
+deleted = await client.delete_configuration_lookup_file("invoice-config")
+if deleted.status_code not in (200, 204):
+    raise RuntimeError(f"Dictionary delete failed: {deleted.status_code}")
+```
+
+**Java**
+
+```java
+import ai.docudevs.client.UploadRequest;
+import com.fasterxml.jackson.databind.JsonNode;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+
+byte[] original = Files.readAllBytes(Path.of("reference-codes.csv"));
+String expectedHash = HexFormat.of().formatHex(
+        MessageDigest.getInstance("SHA-256").digest(original));
+client.uploadConfigurationLookupFile("invoice-config",
+        new UploadRequest("reference-codes.csv", "text/csv", original),
+        "reference-jsonl");
+
+JsonNode metadata = client.getConfiguration("invoice-config").path("lookupFile");
+if (!"reference-jsonl".equals(metadata.path("runtimeArtifactType").asText())
+        || !expectedHash.equals(metadata.path("sha256").asText())) {
+    throw new IllegalStateException("Dictionary metadata does not match the uploaded file");
+}
+byte[] downloaded = client.downloadConfigurationLookupFile("invoice-config");
+String actualHash = HexFormat.of().formatHex(
+        MessageDigest.getInstance("SHA-256").digest(downloaded));
+if (!expectedHash.equals(actualHash)) {
+    throw new IllegalStateException("Downloaded dictionary does not match the uploaded file");
+}
+Files.write(Path.of("reference-codes-downloaded.csv"), downloaded);
+System.out.println("Dictionary SHA-256: " + actualHash);
+client.deleteConfigurationLookupFile("invoice-config");
+```
+
+**CLI**
+
+```bash
+docudevs configuration lookup-file upload invoice-config reference-codes.csv \
+  --runtime-artifact-type reference-jsonl
+docudevs get-configuration invoice-config > reference-configuration.json
+docudevs configuration lookup-file download invoice-config \
+  --output reference-codes-downloaded.csv > reference-download.json
+test "$(jq -er '.lookupFile.sha256' reference-configuration.json)" = \
+  "$(jq -er '.sha256' reference-download.json)"
+docudevs configuration lookup-file delete invoice-config
+```
+
+A dictionary provides `REFERENCE_DICTIONARY_LOOKUP` during extraction. Its normalized exact, alias, previous-key and fuzzy matches are reference suggestions; they do not automatically transform each output row. Inspect ambiguity and missing matches. Where an import requires exact business codes, apply a deterministic conversion with explicit column bindings and normalization to the extracted results, and retain unresolved rows in an exception report. Do not select a guessed code or treat the dictionary validator's deduplicated accepted values as a row-preserving export.
+
+### Integrity and batch snapshots
+
+Lookup metadata includes `sha256` for the original uploaded bytes, `sizeBytes` and `runtimeSha256` for the compiled lookup content. Hashes are 64-character lowercase hexadecimal strings. Original-file downloads include a quoted SHA-256 `ETag` when hash metadata is available; older attachments may omit these fields until captured in a batch snapshot. Downloads and batch admission reject integrity mismatches with `409`. If a replacement upload was interrupted, upload the known-good file again before using the attachment.
+
+Starting a batch captures a batch-owned lookup copy and its hashes with the processing configuration. Later configuration edits do not change that admitted batch. Batch lookup uploads and deletions are allowed only before processing starts; later mutations return a conflict. If a source changes during snapshot creation, admission can return a conflict rather than use mismatched content; retry after the upload completes.
 
 ### Using the tool during extraction
 
@@ -519,6 +643,6 @@ There is no working `DocuDevsClient` helper to download the template file you up
 ## Schemas
 
 - `ExcelTemplateConfig`: `startRow` (int, required), `startCol` (int, required), `includeHeaders` (bool, required), `sheetName` (string, optional), `sheets` (array of `SheetWriteTarget`, optional).
-- `LookupFileConfig`: `topK` (int, required), `fileName`, `contentType`, `uploadedAt`, `runtimeArtifactType` (all optional, reported back after upload).
+- `LookupFileConfig`: `topK` (int, required), `fileName`, `contentType`, `uploadedAt`, `runtimeArtifactType`, `sha256`, `runtimeSha256` and `sizeBytes` (all optional, reported back after upload).
 
 Both are nested fields (`excelTemplate`, `lookupFile`) on the named configuration's stored request body.

@@ -3,7 +3,7 @@ title: Lookup Files and Excel Templates
 description: Attach reference lookup data and Excel export templates to a named configuration, or override the lookup data for a single batch.
 ---
 
-A **lookup file** is a reference dataset — a spreadsheet, delimited file, or short document — attached to a named configuration and searched by the `LOOKUP_FILE_SEARCH` tool during extraction, to resolve schema values that are not present in the source document itself. A **batch lookup file** is the same mechanism scoped to a single batch run. An **Excel template** is a separate, unrelated attachment used only when exporting a result to `.xlsx` — it has no effect on extraction.
+A **lookup file** is a reference dataset — a spreadsheet, delimited file, or short document — attached to a named configuration and used by a lookup tool during extraction, to resolve schema values that are not present in the source document itself. A **batch lookup file** is the same mechanism scoped to a single batch run. An **Excel template** is a separate, unrelated attachment used only when exporting a result to `.xlsx` — it has no effect on extraction.
 
 ## Configuration lookup files
 
@@ -11,7 +11,7 @@ A **lookup file** is a reference dataset — a spreadsheet, delimited file, or s
 
 <Example name="lookup-files/manage-configuration-lookup-file" />
 
-Deleting the file at the end removes the configuration's lookup data. The CLI has no command to download a configuration's lookup file.
+Deleting the file at the end removes the configuration's lookup data. Downloads retain the original uploaded bytes.
 
 ### Accepted file types
 
@@ -24,6 +24,32 @@ The uploaded file is preprocessed into a runtime search artifact at upload time:
 | `.docx` | Text extracted from the document, split into passages | `{"score": ..., "passage": "..."}` |
 
 Any other extension is rejected with a 400. There is no separate endpoint or parameter to set a search result limit: it defaults to 8 and is not exposed as a caller-adjustable option on the upload call.
+
+### Reference dictionaries
+
+The optional upload query parameter `runtimeArtifactType=reference-jsonl` selects a reference dictionary instead of the default search context. Supported dictionary inputs are CSV, TSV, delimited TXT, XLSX, XLS and JSONL. Use `runtimeArtifactType=text` for search context. Omitting the parameter retains the attachment's existing type, or uses search context for a new attachment. An unknown explicit type is rejected. Successful uploads acknowledge the stored `runtimeArtifactType`, `sha256` and `runtimeSha256` alongside `status`. When a type is explicitly requested, the SDK verifies this acknowledgment; an older server that ignores the option is reported as incompatible. Such a failed compatibility check may follow an accepted upload, so inspect the attachment before retrying.
+
+Dictionary rows contain `key` and `canonical` values. `aliases` and `previous` provide alternate keys; other columns are retained as payload. JSONL can provide a nested `payload` object. Either `key` or `canonical` can supply the other when only one is present. For a business-code translation, supply both explicitly, preserving identifiers such as leading zeros as text. Rows without a usable reference key are rejected rather than silently discarded.
+
+For example, `reference-codes.csv` can contain:
+
+```csv
+key,canonical,label
+OLD-A,NEW-A,Example category A
+OLD-B,NEW-B,Example category B
+```
+
+This example replaces the lookup file on an existing SIMPLE configuration, verifies the uploaded bytes, then removes the file:
+
+<Example name="lookup-files/import-reference-dictionary" />
+
+A dictionary provides `REFERENCE_DICTIONARY_LOOKUP` during extraction. Its normalized exact, alias, previous-key and fuzzy matches are reference suggestions; they do not automatically transform each output row. Inspect ambiguity and missing matches. Where an import requires exact business codes, apply a deterministic conversion with explicit column bindings and normalization to the extracted results, and retain unresolved rows in an exception report. Do not select a guessed code or treat the dictionary validator's deduplicated accepted values as a row-preserving export.
+
+### Integrity and batch snapshots
+
+Lookup metadata includes `sha256` for the original uploaded bytes, `sizeBytes` and `runtimeSha256` for the compiled lookup content. Hashes are 64-character lowercase hexadecimal strings. Original-file downloads include a quoted SHA-256 `ETag` when hash metadata is available; older attachments may omit these fields until captured in a batch snapshot. Downloads and batch admission reject integrity mismatches with `409`. If a replacement upload was interrupted, upload the known-good file again before using the attachment.
+
+Starting a batch captures a batch-owned lookup copy and its hashes with the processing configuration. Later configuration edits do not change that admitted batch. Batch lookup uploads and deletions are allowed only before processing starts; later mutations return a conflict. If a source changes during snapshot creation, admission can return a conflict rather than use mismatched content; retry after the upload completes.
 
 ### Using the tool during extraction
 
@@ -70,6 +96,6 @@ There is no working `DocuDevsClient` helper to download the template file you up
 ## Schemas
 
 - `ExcelTemplateConfig`: `startRow` (int, required), `startCol` (int, required), `includeHeaders` (bool, required), `sheetName` (string, optional), `sheets` (array of `SheetWriteTarget`, optional).
-- `LookupFileConfig`: `topK` (int, required), `fileName`, `contentType`, `uploadedAt`, `runtimeArtifactType` (all optional, reported back after upload).
+- `LookupFileConfig`: `topK` (int, required), `fileName`, `contentType`, `uploadedAt`, `runtimeArtifactType`, `sha256`, `runtimeSha256` and `sizeBytes` (all optional, reported back after upload).
 
 Both are nested fields (`excelTemplate`, `lookupFile`) on the named configuration's stored request body.
