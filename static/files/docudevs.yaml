@@ -1113,6 +1113,10 @@ paths:
           description: Document upload admission is unavailable
         "201":
           description: Document uploaded successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaseDocument"
   /cases/{caseId}/documents/{documentId}:
     get:
       tags:
@@ -2842,6 +2846,10 @@ paths:
         schema:
           type: string
       responses:
+        "404":
+          description: Configuration or lookup file was not found
+        "409":
+          description: Stored lookup file integrity does not match its metadata
         "200":
           description: downloadLookupFile 200 response
           content:
@@ -2859,6 +2867,20 @@ paths:
         required: true
         schema:
           type: string
+      - name: runtimeArtifactType
+        in: query
+        description: "Runtime representation to compile: text or reference-jsonl."
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
+          enum:
+          - text
+          - reference-jsonl
+          allowableValues:
+          - text
+          - reference-jsonl
       requestBody:
         content:
           multipart/form-data:
@@ -3489,6 +3511,10 @@ paths:
         schema:
           type: string
       responses:
+        "404":
+          description: Batch job or lookup file was not found
+        "409":
+          description: Stored lookup file integrity does not match its metadata
         "200":
           description: downloadBatchLookupFile 200 response
           content:
@@ -3506,6 +3532,20 @@ paths:
         required: true
         schema:
           type: string
+      - name: runtimeArtifactType
+        in: query
+        description: "Runtime representation to compile: text or reference-jsonl."
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
+          enum:
+          - text
+          - reference-jsonl
+          allowableValues:
+          - text
+          - reference-jsonl
       requestBody:
         content:
           multipart/form-data:
@@ -3522,6 +3562,12 @@ paths:
                 explode: false
         required: true
       responses:
+        "404":
+          description: Batch job was not found for this organization
+        "409":
+          description: Lookup file cannot be changed after batch processing begins
+        "503":
+          description: Batch admission could not acquire the job lock
         "200":
           description: uploadBatchLookupFile 200 response
           content:
@@ -3540,6 +3586,12 @@ paths:
         schema:
           type: string
       responses:
+        "404":
+          description: Batch job was not found for this organization
+        "409":
+          description: Lookup file cannot be deleted after batch processing begins
+        "503":
+          description: Batch admission could not acquire the job lock
         "200":
           description: deleteBatchLookupFile 200 response
   /document/batch/{guid}/process:
@@ -8084,7 +8136,9 @@ paths:
         "200":
           description: "Server-sent agent session events. An agent.turn.needs_input\
             \ event includes turnId, status, and questionId. An agent.workspace.state_changed\
-            \ event includes turnId, status, and workspaceRuntime."
+            \ event includes turnId, status, and workspaceRuntime. An agent.message.snapshot\
+            \ event includes turnId, status, text, generation, and progressSequence;\
+            \ snapshots are provisional while status is RUNNING."
           content:
             text/event-stream:
               schema:
@@ -8117,6 +8171,8 @@ paths:
     post:
       tags:
       - agent-sessions
+      description: Upload a private attachment. Document workspaces accept value-only
+        XLSX workbooks and static PDFs up to 50 MiB per file.
       operationId: uploadAgentSessionFile
       parameters:
       - name: sessionId
@@ -8349,6 +8405,258 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AcceptedAgentTurn"
+  /v1/agent/workflows:
+    get:
+      tags:
+      - agent-workflows
+      description: List the newest revision of each owned workflow.
+      operationId: listWorkspaceWorkflows
+      parameters:
+      - name: after
+        in: query
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
+          format: uuid
+      - name: limit
+        in: query
+        explode: false
+        schema:
+          type: integer
+          format: int32
+          default: 25
+      responses:
+        "200":
+          description: listWorkspaceWorkflows 200 response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceWorkflowPage"
+    post:
+      tags:
+      - agent-workflows
+      description: Create a private reviewed-workflow draft.
+      operationId: createWorkspaceWorkflow
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWorkspaceWorkflowRequest"
+        required: true
+      responses:
+        "201":
+          description: Workflow draft created or recovered by idempotency key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceWorkflowVersion"
+  /v1/agent/workflows/extractions:
+    post:
+      tags:
+      - agent-workflows
+      description: Extract a private skill draft from an accepted retained result.
+      operationId: extractWorkspaceWorkflowSkill
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExtractWorkspaceWorkflowSkillRequest"
+        required: true
+      responses:
+        "202":
+          description: Skill extraction turn accepted or recovered by idempotency
+            key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExtractWorkspaceWorkflowSkillResponse"
+  /v1/agent/workflows/{workflowId}:
+    get:
+      tags:
+      - agent-workflows
+      description: List revisions of an owned workflow in revision order.
+      operationId: getWorkspaceWorkflow
+      parameters:
+      - name: workflowId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: after
+        in: query
+        explode: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: limit
+        in: query
+        explode: false
+        schema:
+          type: integer
+          format: int32
+          default: 25
+      responses:
+        "200":
+          description: getWorkspaceWorkflow 200 response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceWorkflowHistory"
+  /v1/agent/workflows/{workflowId}/runs:
+    post:
+      tags:
+      - agent-workflows
+      description: "Run an instructions-only revision against two XLSX files, or a\
+        \ skill-backed revision against one to ten supported inputs."
+      operationId: startWorkspaceWorkflowRun
+      parameters:
+      - name: workflowId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RunWorkspaceWorkflowRequest"
+        required: true
+      responses:
+        "202":
+          description: Run accepted or recovered by client message ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceWorkflowRun"
+        "409":
+          description: Revision is unpublished or the workspace already has a different
+            turn
+  /v1/agent/workflows/{workflowId}/runs/{runId}:
+    get:
+      tags:
+      - agent-workflows
+      description: Read the current status of a reviewed workflow run.
+      operationId: getWorkspaceWorkflowRun
+      parameters:
+      - name: workflowId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: getWorkspaceWorkflowRun 200 response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceWorkflowRun"
+  /v1/agent/workflows/{workflowId}/versions:
+    post:
+      tags:
+      - agent-workflows
+      description: Append a draft revision to an owned workflow.
+      operationId: addWorkspaceWorkflowRevision
+      parameters:
+      - name: workflowId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWorkspaceWorkflowRequest"
+        required: true
+      responses:
+        "201":
+          description: Workflow revision created or recovered by idempotency key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceWorkflowVersion"
+  /v1/agent/workflows/{workflowId}/versions/{revision}/publish:
+    post:
+      tags:
+      - agent-workflows
+      description: Publish one reviewed revision for verified runs.
+      operationId: publishWorkspaceWorkflowRevision
+      parameters:
+      - name: workflowId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: revision
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: publishWorkspaceWorkflowRevision 200 response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceWorkflowVersion"
+  /v1/agent/workflows/{workflowId}/versions/{revision}/skill:
+    get:
+      tags:
+      - agent-workflows
+      description: Download the exact captured package bytes for an owned revision.
+      operationId: getWorkspaceWorkflowSkill
+      parameters:
+      - name: workflowId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: revision
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: Captured version-1 skill package envelope
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceSkillPackageEnvelope"
 components:
   schemas:
     AcceptTestCaseProposalRequest:
@@ -10985,6 +11293,25 @@ components:
       - idempotencyKey
       - reason
       - resultFingerprint
+    CreateWorkspaceWorkflowRequest:
+      properties:
+        name:
+          type: string
+        instructions:
+          type: string
+        sourceSessionId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        sourceArtifactRevisionId:
+          type:
+          - string
+          - "null"
+          format: uuid
+      required:
+      - instructions
+      - name
     DatasetClassifyDefaults:
       properties:
         targetDepth:
@@ -12310,6 +12637,41 @@ components:
           type:
           - string
           - "null"
+    ExtractWorkspaceWorkflowSkillRequest:
+      properties:
+        name:
+          type: string
+        sessionId:
+          type: string
+          format: uuid
+        sourceArtifactRevisionId:
+          type: string
+          format: uuid
+        clientMessageId:
+          type: string
+        workflowId:
+          type:
+          - string
+          - "null"
+          format: uuid
+      required:
+      - clientMessageId
+      - name
+      - sessionId
+      - sourceArtifactRevisionId
+    ExtractWorkspaceWorkflowSkillResponse:
+      properties:
+        workflow:
+          $ref: "#/components/schemas/WorkspaceWorkflowVersion"
+        sessionId:
+          type: string
+          format: uuid
+        turn:
+          $ref: "#/components/schemas/AcceptedAgentTurn"
+      required:
+      - sessionId
+      - turn
+      - workflow
     ExtractionMode:
       enum:
       - SIMPLE
@@ -13032,6 +13394,19 @@ components:
           - string
           - "null"
         runtimeArtifactType:
+          type:
+          - string
+          - "null"
+        sha256:
+          type:
+          - string
+          - "null"
+        sizeBytes:
+          type:
+          - integer
+          - "null"
+          format: int64
+        runtimeSha256:
           type:
           - string
           - "null"
@@ -16944,6 +17319,26 @@ components:
           type: string
       required:
       - secret
+    RunWorkspaceWorkflowRequest:
+      properties:
+        revision:
+          type: integer
+          format: int32
+        sessionId:
+          type: string
+          format: uuid
+        clientMessageId:
+          type: string
+        inputFileIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - clientMessageId
+      - inputFileIds
+      - revision
+      - sessionId
     SaveAgentRunReportRequest:
       description: "The report a run saves: what it found, what it proposed and what\
         \ it could not decide"
@@ -19260,3 +19655,185 @@ components:
             is warm or suspended.
       required:
       - state
+    WorkspaceSkillCheck:
+      properties:
+        name:
+          type: string
+        command:
+          type: string
+        outcome:
+          type: string
+        details:
+          type: string
+      required:
+      - command
+      - details
+      - name
+      - outcome
+    WorkspaceSkillDescriptor:
+      properties:
+        sha256:
+          type: string
+        sizeBytes:
+          type: integer
+          format: int32
+        fileCount:
+          type: integer
+          format: int32
+        review:
+          $ref: "#/components/schemas/WorkspaceSkillReview"
+      required:
+      - fileCount
+      - review
+      - sha256
+      - sizeBytes
+    WorkspaceSkillPackageEnvelope:
+      properties:
+        protocolVersion:
+          type: integer
+          format: int32
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkspaceSkillPackageFile"
+      required:
+      - files
+      - protocolVersion
+    WorkspaceSkillPackageFile:
+      properties:
+        path:
+          type: string
+        contentBase64:
+          type: string
+        sha256:
+          type: string
+      required:
+      - contentBase64
+      - path
+      - sha256
+    WorkspaceSkillReview:
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        assets:
+          type: array
+          items:
+            type: string
+        lessons:
+          type: array
+          items:
+            type: string
+        improvements:
+          type: array
+          items:
+            type: string
+        checks:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkspaceSkillCheck"
+      required:
+      - assets
+      - checks
+      - description
+      - improvements
+      - lessons
+      - name
+    WorkspaceWorkflowHistory:
+      properties:
+        workflowId:
+          type: string
+          format: uuid
+        versions:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkspaceWorkflowVersion"
+        nextRevision:
+          type:
+          - integer
+          - "null"
+          format: int32
+      required:
+      - versions
+      - workflowId
+    WorkspaceWorkflowPage:
+      properties:
+        workflows:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkspaceWorkflowVersion"
+        nextCursor:
+          type:
+          - string
+          - "null"
+          format: uuid
+      required:
+      - workflows
+    WorkspaceWorkflowRun:
+      properties:
+        runId:
+          type: string
+          format: uuid
+        workflowId:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          format: int32
+        sessionId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        failureCode:
+          type:
+          - string
+          - "null"
+      required:
+      - revision
+      - runId
+      - sessionId
+      - status
+      - workflowId
+    WorkspaceWorkflowVersion:
+      properties:
+        workflowId:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          format: int32
+        name:
+          type: string
+        instructions:
+          type: string
+        published:
+          type: boolean
+        sourceSessionId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        sourceArtifactRevisionId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        extractionTurnId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        skill:
+          type:
+          - "null"
+          - object
+          allOf:
+          - $ref: "#/components/schemas/WorkspaceSkillDescriptor"
+      required:
+      - instructions
+      - name
+      - published
+      - revision
+      - workflowId
