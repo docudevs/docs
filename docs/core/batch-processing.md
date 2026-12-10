@@ -40,11 +40,19 @@ The example creates a batch with a concurrency limit of three, uploads three inv
 | `totalDocuments` | Count of documents currently attached to the batch. |
 | `completedDocuments` | Number of documents that finished successfully. |
 | `failedDocuments` | Number of documents that completed with errors. |
-| `maxConcurrency` | Upper bound of documents processed in parallel. |
+| `maxConcurrency` | Requested upper bound on unfinished document dispatches; the installation can impose a lower limit. |
+
+## Admission and progress
+
+Starting a batch accepts durable work before queue publication. If publication is temporarily unavailable, accepted inputs and pending dispatches remain available for retry. Poll the existing job ID for progress instead of submitting another batch. Repeating a start for an admitted batch returns `409`.
+
+Every document uses the batch's captured processing configuration and mapping artifacts. Editing the source configuration after admission does not alter that batch. Each completed or failed document frees a dispatch slot; duplicate completion events do not increase the counts again. A failed document does not prevent later documents from being scheduled.
+
+Queue delivery is at least once. Unfinished processing may repeat after a worker interruption or an uncertain publication, so do not assume exactly-once calls to external systems. Interrupting a conversation does not cancel a submitted batch.
 
 ## Best Practices
 
-- **Concurrency**: Set `maxConcurrency` between 3 and 8 for optimal throughput. Lower it for very large files.
+- **Concurrency**: Use `maxConcurrency` to bound the batch's dispatch window. Worker capacity and provider limits also affect throughput; a larger value does not guarantee faster processing.
 - **Validation**: Ensure all documents in a batch are of the same type (e.g., all invoices) so they share the same schema.
 - **Error Handling**: Batch jobs continue even if individual documents fail. A failed or missing document is `null` in the results list, and an empty row in CSV or Excel. Check each entry for `null`; the `status` and `error` of each document are in `documents` of `GET /job/result/{guid}`. See [Result Formats](/docs/core/result-formats#batch-results).
 
