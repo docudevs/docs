@@ -2846,6 +2846,10 @@ paths:
         schema:
           type: string
       responses:
+        "404":
+          description: Configuration or lookup file was not found
+        "409":
+          description: Stored lookup file integrity does not match its metadata
         "200":
           description: downloadLookupFile 200 response
           content:
@@ -3507,6 +3511,10 @@ paths:
         schema:
           type: string
       responses:
+        "404":
+          description: Batch job or lookup file was not found
+        "409":
+          description: Stored lookup file integrity does not match its metadata
         "200":
           description: downloadBatchLookupFile 200 response
           content:
@@ -3554,6 +3562,12 @@ paths:
                 explode: false
         required: true
       responses:
+        "404":
+          description: Batch job was not found for this organization
+        "409":
+          description: Lookup file cannot be changed after batch processing begins
+        "503":
+          description: Batch admission could not acquire the job lock
         "200":
           description: uploadBatchLookupFile 200 response
           content:
@@ -3572,6 +3586,12 @@ paths:
         schema:
           type: string
       responses:
+        "404":
+          description: Batch job was not found for this organization
+        "409":
+          description: Lookup file cannot be deleted after batch processing begins
+        "503":
+          description: Batch admission could not acquire the job lock
         "200":
           description: deleteBatchLookupFile 200 response
   /document/batch/{guid}/process:
