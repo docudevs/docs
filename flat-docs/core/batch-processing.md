@@ -213,6 +213,8 @@ Every document uses the batch's captured processing configuration and mapping ar
 
 Queue delivery is at least once. Unfinished processing may repeat after a worker interruption or an uncertain publication, so do not assume exactly-once calls to external systems. Interrupting a conversation does not cancel a submitted batch.
 
+When a batch document is redelivered, the worker checks its persisted dispatch status and skips processing if that document is already terminal. If the status service is unavailable, processing waits for a queue retry. This check does not prevent simultaneous in-flight deliveries, so it does not provide an exactly-once or lease guarantee.
+
 ## Best Practices
 
 - **Concurrency**: Use `maxConcurrency` to bound the batch's dispatch window. Worker capacity and provider limits also affect throughput; a larger value does not guarantee faster processing.
