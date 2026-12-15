@@ -215,6 +215,12 @@ Queue delivery is at least once. Unfinished processing may repeat after a worker
 
 When a batch document is redelivered, the worker checks its persisted dispatch status and skips processing if that document is already terminal. If the status service is unavailable, processing waits for a queue retry. This check does not prevent simultaneous in-flight deliveries, so it does not provide an exactly-once or lease guarantee.
 
+## Downloading large CSV results
+
+The batch CSV route builds a disk-backed snapshot before streaming the response. Server memory usage is bounded by one document result and the discovered columns. The CSV retains the existing column order and values, with empty cells for null or missing results. Fields containing commas, quotes, carriage returns or newlines are quoted.
+
+The Python `result_csv` convenience method and CLI buffer the response. For large downloads, use the authenticated `GET /job/result/{guid}/csv` route with an HTTP client that streams the response directly to disk. Check the HTTP status before saving the body. See [Result Formats](https://docs.docudevs.ai/docs/core/result-formats#batch-results) for the result formats.
+
 ## Best Practices
 
 - **Concurrency**: Use `maxConcurrency` to bound the batch's dispatch window. Worker capacity and provider limits also affect throughput; a larger value does not guarantee faster processing.
