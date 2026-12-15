@@ -42,6 +42,10 @@ The example creates a batch with a concurrency limit of three, uploads three inv
 | `failedDocuments` | Number of documents that completed with errors. |
 | `maxConcurrency` | Requested upper bound on unfinished document dispatches; the installation can impose a lower limit. |
 
+## Listing batches
+
+Use `GET /job/list?isBatch=true` to list batches for the authenticated organization. Set `isBatch=false` to list non-batch jobs, or omit the parameter to include both. The filter applies before pagination. Use `page` and `size` to request subsequent pages.
+
 ## Admission and progress
 
 Starting a batch accepts durable work before queue publication. If publication is temporarily unavailable, accepted inputs and pending dispatches remain available for retry. Poll the existing job ID for progress instead of submitting another batch. Repeating a start for an admitted batch returns `409`.

@@ -4775,6 +4775,13 @@ paths:
           type:
           - string
           - "null"
+      - name: isBatch
+        in: query
+        explode: false
+        schema:
+          type:
+          - boolean
+          - "null"
       responses:
         "200":
           description: listJobs 200 response

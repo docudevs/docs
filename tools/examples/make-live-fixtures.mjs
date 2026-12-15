@@ -215,6 +215,7 @@ const files = {
     ['Vendor', 'Invoice number', 'Total'],
     ['', '', ''],
   ]),
+  'reference-codes.csv': 'code,description\nA01,Standard\nA02,Extended\n',
   'vendors-2024.csv': 'vendor_id,vendor_name,country\nV001,Sample Vendor Co.,NL\nV002,Other Vendor Ltd,DE\nV003,Third Supplier BV,BE\n',
   'vendor-catalog.csv': 'sku,description,unit_price\nA-100,Widget,9.50\nA-200,Gadget,14.25\nA-300,Gizmo,3.10\n',
   'invoice-schema.json': `${JSON.stringify(
