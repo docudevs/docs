@@ -192,3 +192,14 @@ test('generated API metadata is scanned after bounded decoding', () => {
     assert.match(scanText(invalid, file, [])[0], /invalid generated API metadata/);
   }
 });
+
+test('discarded duplicate API values cannot hide escaped private content', () => {
+  const json = '{"description":"SECRET-LITERAL-ONE","description":"Public"}';
+  const encoded = `api: ${deflateSync(json).toString('base64')}`;
+  assert.ok(addedLineFindings('docs/openapi/example.api.mdx', encoded, ['SECRET-LITERAL-ONE'])
+    .includes('forbidden literal #1'));
+  const escaped = json.replace('SECRET', 'SE\\u0043RET');
+  const hidden = `api: ${deflateSync(escaped).toString('base64')}`;
+  assert.ok(addedLineFindings('docs/openapi/example.api.mdx', hidden, ['SECRET-LITERAL-ONE'])
+    .includes('forbidden literal #1'));
+});

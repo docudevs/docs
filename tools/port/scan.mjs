@@ -72,9 +72,14 @@ function apiMetadataFindings(file, line, literals) {
     if (!encoded || compressed.toString('base64') !== encoded) throw new Error();
     const result = inflateSync(compressed, { maxOutputLength: 8 * 1024 * 1024, info: true });
     if (result.engine.bytesWritten !== compressed.length) throw new Error();
-    const value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(result.buffer));
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(result.buffer);
+    const value = JSON.parse(text);
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error();
-    return lineFindings(JSON.stringify(value), true, literals);
+    const found = new Set(lineFindings(text, true, literals));
+    for (const [string] of text.matchAll(/"(?:[^"\\]|\\.)*"/g)) {
+      for (const finding of lineFindings(JSON.parse(string), true, literals)) found.add(finding);
+    }
+    return [...found];
   } catch {
     return ['invalid generated API metadata'];
   }
