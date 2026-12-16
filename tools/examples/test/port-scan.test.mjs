@@ -5,7 +5,8 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scanText } from '../../port/scan.mjs';
+import { deflateSync } from 'node:zlib';
+import { addedLineFindings, scanText } from '../../port/scan.mjs';
 
 const SCAN = fileURLToPath(new URL('../../port/scan.mjs', import.meta.url));
 const fence = (body) => `# Title\n\n\`\`\`bash\n${body}\n\`\`\`\n`;
@@ -171,4 +172,34 @@ test('generated flattened docs are checked for forbidden text only', async () =>
   assert.deepEqual(addedLineFindings('flat-docs/a.md', line, ['SECRETVALUE']), ['forbidden literal #1']);
   assert.deepEqual(addedLineFindings('flat-docs/a.md', 'see https://dev.mysql.com/doc', []), []);
   assert.deepEqual(addedLineFindings('docs/a.md', 'see https://dev.mysql.com/doc', []), ['non-API host']);
+});
+
+const apiLine = (value) => `api: ${deflateSync(JSON.stringify(value)).toString('base64')}`;
+
+test('generated API metadata is scanned after bounded decoding', () => {
+  const file = 'docs/openapi/example.api.mdx';
+  const clean = apiLine({ operationId: 'listJobs', description: 'An ordinary public API operation.' });
+  assert.deepEqual(addedLineFindings(file, clean, []), []);
+  assert.deepEqual(scanText(clean, file, []), []);
+  assert.deepEqual(scanText(clean, `/checkout/${file}`, []), []);
+  const privateValue = apiLine({ example: 'SECRET-LITERAL-ONE' });
+  assert.deepEqual(addedLineFindings(file, privateValue, ['SECRET-LITERAL-ONE']), ['forbidden literal #1']);
+  assert.match(scanText(privateValue, file, ['SECRET-LITERAL-ONE'])[0], /forbidden literal #1/);
+  assert.ok(addedLineFindings(file, apiLine({ token: 'aA1'.repeat(20) }), []).includes('token-like string'));
+  for (const invalid of ['api: invalid!', 'api: eJxx', apiLine('not an object'),
+      `api: ${deflateSync('x'.repeat(9 * 1024 * 1024)).toString('base64')}`]) {
+    assert.deepEqual(addedLineFindings(file, invalid, []), ['invalid generated API metadata']);
+    assert.match(scanText(invalid, file, [])[0], /invalid generated API metadata/);
+  }
+});
+
+test('discarded duplicate API values cannot hide escaped private content', () => {
+  const json = '{"description":"SECRET-LITERAL-ONE","description":"Public"}';
+  const encoded = `api: ${deflateSync(json).toString('base64')}`;
+  assert.ok(addedLineFindings('docs/openapi/example.api.mdx', encoded, ['SECRET-LITERAL-ONE'])
+    .includes('forbidden literal #1'));
+  const escaped = json.replace('SECRET', 'SE\\u0043RET');
+  const hidden = `api: ${deflateSync(escaped).toString('base64')}`;
+  assert.ok(addedLineFindings('docs/openapi/example.api.mdx', hidden, ['SECRET-LITERAL-ONE'])
+    .includes('forbidden literal #1'));
 });

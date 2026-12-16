@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { inflateSync } from 'node:zlib';
 
 const ALLOWED_HOSTS = ['api.docudevs.ai', 'docs.docudevs.ai', 'docudevs.ai', 'example.com', 'example.org', 'json-schema.org', 'jqlang.org', 'learn.microsoft.com', 'context7.com', 'schemas.openxmlformats.org', 'pypi.org', 'example.openai.azure.com', 'example.cognitiveservices.azure.com'];
 const PLACEHOLDER_HOSTS = ['example.com', 'example.org'];
@@ -63,8 +64,30 @@ function isGenerated(file) {
   return GENERATED_PATHS.some((path) => file.startsWith(path));
 }
 
+function apiMetadataFindings(file, line, literals) {
+  if (!/(?:^|\/)docs\/openapi\/.+\.api\.mdx$/.test(file) || !line.startsWith('api:')) return null;
+  try {
+    const encoded = line.slice(4).trim();
+    const compressed = Buffer.from(encoded, 'base64');
+    if (!encoded || compressed.toString('base64') !== encoded) throw new Error();
+    const result = inflateSync(compressed, { maxOutputLength: 8 * 1024 * 1024, info: true });
+    if (result.engine.bytesWritten !== compressed.length) throw new Error();
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(result.buffer);
+    const value = JSON.parse(text);
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error();
+    const found = new Set(lineFindings(text, true, literals));
+    for (const [string] of text.matchAll(/"(?:[^"\\]|\\.)*"/g)) {
+      for (const finding of lineFindings(JSON.parse(string), true, literals)) found.add(finding);
+    }
+    return [...found];
+  } catch {
+    return ['invalid generated API metadata'];
+  }
+}
+
 export function addedLineFindings(file, line, literals) {
-  return isGenerated(file) ? forbiddenFindings(line, literals) : lineFindings(line, true, literals);
+  return apiMetadataFindings(file, line, literals) ??
+    (isGenerated(file) ? forbiddenFindings(line, literals) : lineFindings(line, true, literals));
 }
 
 function lineFindings(line, inCode, literals) {
@@ -87,7 +110,7 @@ export function scanText(text, file, extraLiterals) {
       return;
     }
     const inCode = !markdown || inFence;
-    for (const message of lineFindings(line, inCode, extraLiterals)) findings.push(`${file}:${index + 1}: ${message}`);
+    for (const message of (apiMetadataFindings(file, line, extraLiterals) ?? lineFindings(line, inCode, extraLiterals))) findings.push(`${file}:${index + 1}: ${message}`);
   });
   return findings;
 }

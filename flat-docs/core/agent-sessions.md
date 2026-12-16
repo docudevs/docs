@@ -95,7 +95,7 @@ Where the `document-workspace` kind is available, create a session of that kind 
 
 ## Download workspace results
 
-A completed turn can publish up to five files in value-only XLSX, DOCX or PDF format, with a limit of 5 MiB per file and 15 MiB per turn. For example, one turn can produce an XLSX reconciliation, a DOCX report and a PDF copy. DocuDevs performs format-specific checks and publishes the verified files together with the turn's reply. A correction creates a new revision ID.
+A completed turn can publish up to five files in XLSX, DOCX, PDF, CSV or JSON format, with a limit of 5 MiB per file and 15 MiB per turn. Workbooks must contain values only. DocuDevs checks workbooks, documents and PDFs for their format; CSV and JSON artifacts must be valid UTF-8 text without NUL bytes, and CSV syntax or complete strict JSON is checked before publication. These checks preserve the uploaded output bytes. For example, a turn can return a mapped CSV, a CSV of exceptions and a JSON manifest. A correction creates a new revision ID.
 
 - Use `GET /v1/agent/sessions/{sessionId}/artifacts` to list the session's published `revisions`. To find every file from a turn, match each revision's `turnId` to the completed turn ID and pass each `nextCursor` as `after` until there are no more pages.
 - Each revision has `revisionId`, `turnId`, `name`, `mediaType`, `sizeBytes`, `sha256`, `passedChecks`, `accepted` and a `download` URL. GET the `download` URL with the same session credential. It returns the immutable bytes as an `application/octet-stream` attachment. Use `name` and `mediaType` from the revision to identify the file, and compare its SHA-256 digest with `sha256` to verify the downloaded bytes.
