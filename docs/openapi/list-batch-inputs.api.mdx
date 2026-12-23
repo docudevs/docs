@@ -1,0 +1,68 @@
+---
+id: list-batch-inputs
+title: "List admitted batch inputs by ascending index"
+description: "Revision is the total document count. Complete means every document has metadata. Older inputs may be missing. Pass nextAfter as after to continue."
+sidebar_label: "List admitted batch inputs by ascending index"
+hide_title: true
+hide_table_of_contents: true
+api: eJzNVcuO00oQ/ZVWr7hSSDIPkMhuYBAKIBihYTWaRcWuxA3tbtNdDmMi/ztV7dgxk4wumyvdTWK7Xqdep3aaYBP14k6vgLJC3090jjELpiLjnV7oL7g1kR+ViYoKVOQJrMp9VpfoSGW+djRVb3xZWSRUJYKLCrcYmoNSAZEFBDkQTNVnm2NQxlU18Wdo1IrNTIzGbabqBmJUDh/oak2sxYaQHshzKEfG1TjVE+0rDCAIlzljtCbSa4G/TE5ZXkEAjohBUttpxy+st6lNzkIjeVVABT8H/FGbgOyFQo0THbMCS9CLnaamEptIgYHptp0MbhKi3s+PmlPlF3yorM9ZvAYbTzkyjnCT7NY+lEDdp4tzLRVfQ235y/OzcRxrSkP/SZyz+bxt7yX7WHkXMYr9+Xwuf3+2/1FpFSup3oo9Sk+4w2IHVWVNlpoy+xbFeDcCVwVpGZku1De/eie9OC6zYOoG7m9SagVBN3kj9ZX3lsdQpN2UjWQQAkgZDWEZj4EZl+PDX0YWFx+wOWjf9VlMtKut1festDYWP6V2nki1xNzAbfp6QhrNL3zdEMZ/xfPyMukXcP7i5cnRHY353QHSZJ/uGMjgZhyfJ4UMWfF5mIWlW/vke9jWcSUOQLtSHBfwEaqhj0PTJsOYjIbiJJQb2CA7FJeXp4Z46bZgTa4q1lMrZqw8Kh8Uu1cJb7K7PLZLEdRPJiHnSa3FkH+ZjAojDjbgzK808J2HV8ce3nMI1k0xhcNASSb4UwxezC+eCgl5IkRmXeuz76p2sAVjYWUx1Y2ZrfBCfBukRHZMZQs96/l2lqh8thO6a2dDNY00TFq0r981q1/jNqqrm6V+TPuD8LoncV6UDBNLi8FUvYXIS0NcnmbPzkz6pBpfh4H5o0iE9dk/S7u11mfTi+lcKlD5SCWkTd9T3kemm5Q9EeYq5dFfilXD1yBDlwuCfnD/AL070NH/9GztF5NYcVZZMGlw6mATEaUu3uk+PKt3J3miF8PhSq3kHSi4cqK8260g4tdg21Y+d0dCLl5uooxLPtyJ78JUw+nifagFiZZz84Ruf34OuvfyEkyaw5NBnmzHsy/7Vf9HPVWGnqBdM47Zg0kVaIVRC4RcuIbjd6KrLMNqDPToEgnwYWfevb3lJfoNxcsRFg==
+sidebar_class_name: "get api-method"
+info_path: docs/openapi/docudevs-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"List admitted batch inputs by ascending index"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/document/batch/{guid}/inputs"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Revision is the total document count. Complete means every document has metadata. Older inputs may be missing. Pass nextAfter as after to continue.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"guid","in":"path","required":true,"schema":{"type":"string"}},{"name":"after","in":"query","explode":false,"schema":{"type":"integer","format":"int32","default":-1}},{"name":"limit","in":"query","explode":false,"schema":{"type":"integer","format":"int32","default":100}}]}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"200":{"description":"listBatchInputs 200 response","content":{"application/json":{"schema":{"properties":{"jobGuid":{"type":"string"},"revision":{"type":"integer","format":"int32"},"complete":{"type":"boolean"},"inputs":{"type":"array","items":{"properties":{"index":{"type":"integer","format":"int32"},"itemKey":{"type":["string","null"]},"fileName":{"type":"string"},"mediaType":{"type":"string"},"sizeBytes":{"type":"integer","format":"int64"},"sha256":{"type":"string"}},"required":["fileName","index","mediaType","sha256","sizeBytes"],"title":"BatchInputInfo"}},"nextAfter":{"type":["integer","null"],"format":"int32"}},"required":["complete","inputs","jobGuid","revision"],"title":"BatchInputPage"}}}},"400":{"description":"Invalid page bounds or job type"},"404":{"description":"Batch was not found for this organization"},"409":{"description":"Job is bound to a review"},"503":{"description":"Batch admission lock unavailable"}}}
+>
+
+</StatusCodes>

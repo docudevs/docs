@@ -195,6 +195,19 @@ docudevs batch process invoice1.pdf invoice2.pdf invoice3.pdf \
   --output results.json
 ```
 
+## Resume an interrupted upload
+
+Keep the batch ID and assign a stable identifier to each source document before uploading. Send it in the optional `Idempotency-Key` header on `POST /document/batch/{guid}/upload`. The identifier is case-sensitive, scoped to one batch and accepts 1–128 ASCII letters, digits, periods, underscores, colons or hyphens. Use separate identifiers for separate invoices, even if they have identical names or contents.
+
+If the connection drops, retry with the same identifier and bytes. The response gives the original zero-based index and the current document count. Changed content under the same key returns HTTP 409. Omitting the header appends a new document on each successful upload.
+
+To see which uploads succeeded, request `GET /document/batch/{guid}/inputs`. Each entry includes its index, optional item key, display filename, declared media type, byte count and SHA-256 digest. The response omits file contents. The CLI exposes these operations as `batch upload --item-key` and `batch inputs`.
+
+- Read `inputs` in ascending index order. An empty list means no documents matched the cursor. The default page size is 100. Set `limit` between 1 and 500.
+- Pass `nextAfter` as the next request's `after` value until the response omits it. The cursor is exclusive. The first page starts after −1.
+- Compare `revision` across pages. It is the total document count. If it changes, refresh the inventory before processing.
+- `complete` indicates whether all accepted documents have metadata. Older uploads may have none. Check expected identifiers and digests against your own source list before starting, even when `complete` is true.
+
 ## Core Concepts
 
 | Concept | Description |
