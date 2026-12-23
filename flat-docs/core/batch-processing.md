@@ -208,6 +208,23 @@ To see which uploads succeeded, request `GET /document/batch/{guid}/inputs`. Eac
 - Compare `revision` across pages. It is the total document count. If it changes, refresh the inventory before processing.
 - `complete` indicates whether all accepted documents have metadata. Older uploads may have none. Check expected identifiers and digests against your own source list before starting, even when `complete` is true.
 
+## Review a pilot before processing the rest
+
+Keep the source batch in `CREATED` state. Check that the input inventory is complete and save its revision. To inspect an original, request `GET /document/batch/{guid}/inputs/{index}`. The API checks the stored size and SHA-256 digest and returns up to 50 MiB as an attachment.
+
+Send `POST /document/batch/{guid}/selections` with a fresh `Idempotency-Key`, the inventory `revision`, a saved `configurationName` and **one** choice of scope.
+
+| Scope | Request field | Processing order |
+|---|---|---|
+| Pilot | `indices` with 1–100 distinct zero-based indices | The order supplied |
+| Remaining invoices | `pilotJobGuid` of a finished pilot on this source | Original order, skipping successful pilot documents |
+
+Each request starts a new batch and returns its `jobGuid`. Poll that job as usual. If the response is lost, repeat the same request with the same key. A new key starts separate billable work. Review failures before submitting the remaining documents, since failed pilot items are processed again. Starting the source directly processes **all** its inputs again.
+
+A changed revision, configuration or lookup file requires a new review. An empty remainder returns HTTP 409. To combine pilot and follow-up results, join each result index to its execution's inventory. The fields `sourceJobGuid` and `sourceIndex` identify the original even when filenames repeat. Keep the pilot results until reconciliation is complete.
+
+Delete selected jobs before deleting the source. Selected drafts become eligible for automatic cleanup after the configured retention period once their child jobs are gone. Ordinary unselected drafts retain their existing lifecycle.
+
 ## Core Concepts
 
 | Concept | Description |

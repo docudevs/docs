@@ -1,0 +1,68 @@
+---
+id: start-batch-selection
+title: "Run a pilot or the remaining inputs of a draft batch"
+description: "Provide a saved configuration and the reviewed revision. Select 1–100 ordered distinct indices or a finished pilot job to skip its successes. Retry with the same key and request to recover the child job."
+sidebar_label: "Run a pilot or the remaining inputs of a draft batch"
+hide_title: true
+hide_table_of_contents: true
+api: eJzdVc1uGzcQfhWCpxbYSHKcHqpbYgeFU6A15OQk+DBajrS0d0mG5EoWhAX6Dn3DPElmuLvS6idBWvRUH2QuZzg/38x8s5MRVkFO53IBMS/kYyYVhtxrF7U1cirvvV1rhQJEgDUqkVuz1KvaA8sFGCVigcLjWuOGxHwIJBmJBywxj+Lqy19/X00mwnqFnhSUDlEbEmijdI6BBGR7qY0OBYmdLm0UT3YhohXhWTuhYxChzkk1YBiJGUa/FRsdi+Q4QIXiGbcpEo+fawyRn3rM7Rp90skLXSq2OZKZtA7b2O8UZRci+PiOM2/D5Zwz6cCT2YiegdlJQx+ku6q1IqFmVBzEgs7sUFNWchp9jZkMeYEVyOlOxq3DZN9rs5JNk+3N3CmsnI1o8u2r33HbWywQCKB/ZPOxVaaM31m1ZQ0qDhmOfATnSp2nTMdPgUu5G5hynnGIGgN/9UUbONFkaJXiWVpfQWyvrl/LJpNHLfBHyuosOM4q1fcgm0vwHjhhU5cld5qOWIUfckr2Umd8sIvfuAwDo53H3iqrHiCcXwg2O+RLMUQdS/Z93ASzFldy3JxWJF0EZ01ok3s9mfC/46m50FeCFEX/Umb/tlZPpwgMIK/g5caavPaeu+tHgR2i1Vs/s3WK1I1HiDjr02kSUG8uQXFn1lBqJcJ+wJLmm3PNB1v7HEUiIqaFY6oxxAtLWxvVvv/1wvsIJWZELLmtaED1gr9o2OK2t0YoE/msjmP5ZXJ9bislKUBVOnCniNLmz6I2sAZdAhlOyBFHFJZpxFnqlaxlhakcK5vXFdV2nFIZ75g5mvHeaSBVLvPsMLzvX6ByJR4P4+TiqB0afj9h8pN5NnZjxEcq91SkMcvSOJyOzdF8Lm1qka6stxT0La6DeHt/J0+3wF5426UmqCuZkhlNejAS7yFo5t4NbJl/KXCi3yi2VFPR4xFYoiAC2Sdpm6W8Gl2PJhwRo1hB6v6OK2c1rZhuJ1jfbZoKaFmQW21cTSbtklSUh2VsO+c09gEr/u+WWTfeEV/i2JWEC8NY+zLRRmrGuezBJ/Uen2m3ygYdSfNdcBPTg91uAQE/+bJp+Jqi8MQlczquwevU/LwVKXc+U1MtoQz4HdR/mnUM87P4VszdJRheD8QXNX/RkcDoN2/zSHrdlvzP/bd+zlfzPhRe4K3STWv3Fc/aQOOMww8v3lK9Xfyu7uOATO7/fPjIxep2emUVv/Gw4c1FvwkY69q6MWHw3U6WYFY1rFi3tcl/XwEe93GH
+sidebar_class_name: "post api-method"
+info_path: docs/openapi/docudevs-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Run a pilot or the remaining inputs of a draft batch"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/document/batch/{guid}/selections"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Provide a saved configuration and the reviewed revision. Select 1–100 ordered distinct indices or a finished pilot job to skip its successes. Retry with the same key and request to recover the child job.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"guid","in":"path","required":true,"schema":{"type":"string"}},{"name":"Idempotency-Key","in":"header","required":true,"schema":{"type":"string"}}]}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={{"content":{"application/json":{"schema":{"properties":{"revision":{"type":"integer","format":"int32"},"configurationName":{"type":"string"},"indices":{"type":["array","null"],"items":{"type":"integer","format":"int32"}},"pilotJobGuid":{"type":["string","null"]}},"required":["configurationName","revision"],"title":"BatchSelectionRequest"}}},"required":true}}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"200":{"description":"startBatchSelection 200 response","content":{"application/json":{"schema":{"properties":{"jobGuid":{"type":"string"},"maxConcurrency":{"type":"integer","format":"int32"}},"required":["jobGuid","maxConcurrency"],"title":"BatchCreateResponse"}}}},"400":{"description":"Invalid selection"},"404":{"description":"Source batch or configuration not found"},"409":{"description":"Stale, incompatible, empty or conflicting selection"},"503":{"description":"Batch admission lock unavailable"}}}
+>
+
+</StatusCodes>

@@ -840,6 +840,12 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "openapi/download-batch-input",
+          label: "Download a verified batch input up to 50 MiB",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
           id: "openapi/download-batch-lookup-file",
           label: "downloadBatchLookupFile",
           className: "api-method get",
@@ -872,6 +878,12 @@ const sidebar: SidebarsConfig = {
           type: "doc",
           id: "openapi/schedule-batch",
           label: "scheduleBatch",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "openapi/start-batch-selection",
+          label: "Run a pilot or the remaining inputs of a draft batch",
           className: "api-method post",
         },
         {

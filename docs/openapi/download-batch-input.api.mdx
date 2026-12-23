@@ -1,0 +1,68 @@
+---
+id: download-batch-input
+title: "Download a verified batch input up to 50 MiB"
+description: "Download a verified batch input up to 50 MiB"
+sidebar_label: "Download a verified batch input up to 50 MiB"
+hide_title: true
+hide_table_of_contents: true
+api: eJy9VD1v2zAQ/SsEpxZwIydOhnpLkKDIUKAo2inIcCbPFlGJZMiTY0PQf+8dJRtJnQxZOoni8b1799lrgk3Wywe9AjK1fpzpEDEBueDvrV5qG559E8DeiPnex470TEdI0CJhEmSvPf/w003nLBud53MEqvmc8KlzCZmIUocznU2NLehlr2kfBZMpOb/RwzA70jhvcfdRHucJN5j46TqkFmi8Wlww86PAcww+YxbExXwuH4vZJBcl0DfDVPxOHYDMawK78CRQiLFxpuSoCoaQvnAYCK3Y3ovwhbCV85D2rIyj1pfzy1M1RYUKSbmixAdS69B5qwvg6ylgVDxJVDZgLqC28FCNKlPg9HE8BhlUeM4X7/HgziDaXICS2ASG3JZJoI0Nqsa1rlBczd+gGLWPwsUrbFB1HrbgGlg1KKX+B3E75V6B2mJya8dCVy9YuqgoqKu5+u5uOI/ceHWQ1tzg2IvcIUtd2WC6lqOvCrTqpRuHqjDkqi9NNZSuWodSHUcNFuemu8VtVtc/7vWpssl4O5GrmILBnLmiAjhTd5AdZlLPsBeRXAEOgdQ+dEkdFGWxWCBgfrbmkfv8bHE2lyzGkKkFL6KmCfhgQl5pPvYd4Y6q2ACPETvpUiO2MVkP+iCN0ePcz/TyOL6SMbkYB5HHp2aFgur7FWT8nZphkOunDrmNlw983EJypbqyDqzLcuYSraHJeCLwOEn6089prj8rdvim8OkS/F6yB00nf3z8g/vDypHd8R99jmkZHvlhjWB56UjQo+3aGIz0AvXuqpC1dOzkb3e/eC7+AqAI5Js=
+sidebar_class_name: "get api-method"
+info_path: docs/openapi/docudevs-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Download a verified batch input up to 50 MiB"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/document/batch/{guid}/inputs/{index}"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Download a verified batch input up to 50 MiB
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"guid","in":"path","required":true,"schema":{"type":"string"}},{"name":"index","in":"path","required":true,"schema":{"type":"integer","format":"int32"}}]}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"200":{"description":"downloadBatchInput 200 response","content":{"application/octet-stream":{"schema":{"type":"string","format":"binary"}}}},"404":{"description":"Batch or input not found"},"409":{"description":"Input content does not match the stored receipt"},"413":{"description":"Input exceeds the interactive sample limit"},"503":{"description":"Batch input storage unavailable"}}}
+>
+
+</StatusCodes>

@@ -3542,6 +3542,40 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/BatchInputPage"
+  /document/batch/{guid}/inputs/{index}:
+    get:
+      tags:
+      - batch
+      summary: Download a verified batch input up to 50 MiB
+      operationId: downloadBatchInput
+      parameters:
+      - name: guid
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: index
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "404":
+          description: Batch or input not found
+        "409":
+          description: Input content does not match the stored receipt
+        "413":
+          description: Input exceeds the interactive sample limit
+        "503":
+          description: Batch input storage unavailable
+        "200":
+          description: downloadBatchInput 200 response
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
   /document/batch/{guid}/lookup-file:
     get:
       tags:
@@ -3726,6 +3760,47 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/BatchScheduleResponse"
+  /document/batch/{guid}/selections:
+    post:
+      tags:
+      - batch
+      summary: Run a pilot or the remaining inputs of a draft batch
+      description: Provide a saved configuration and the reviewed revision. Select
+        1–100 ordered distinct indices or a finished pilot job to skip its successes.
+        Retry with the same key and request to recover the child job.
+      operationId: startBatchSelection
+      parameters:
+      - name: guid
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BatchSelectionRequest"
+        required: true
+      responses:
+        "400":
+          description: Invalid selection
+        "404":
+          description: Source batch or configuration not found
+        "409":
+          description: "Stale, incompatible, empty or conflicting selection"
+        "503":
+          description: Batch admission lock unavailable
+        "200":
+          description: startBatchSelection 200 response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BatchCreateResponse"
   /document/batch/{guid}/upload:
     post:
       tags:
@@ -9360,6 +9435,15 @@ components:
           format: int64
         sha256:
           type: string
+        sourceJobGuid:
+          type:
+          - string
+          - "null"
+        sourceIndex:
+          type:
+          - integer
+          - "null"
+          format: int32
       required:
       - fileName
       - index
@@ -9402,6 +9486,27 @@ components:
       - jobGuid
       - scheduled
       - status
+    BatchSelectionRequest:
+      properties:
+        revision:
+          type: integer
+          format: int32
+        configurationName:
+          type: string
+        indices:
+          type:
+          - array
+          - "null"
+          items:
+            type: integer
+            format: int32
+        pilotJobGuid:
+          type:
+          - string
+          - "null"
+      required:
+      - configurationName
+      - revision
     BatchUploadResponse:
       properties:
         jobGuid:
