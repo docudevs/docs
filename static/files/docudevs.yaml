@@ -19900,6 +19900,50 @@ components:
       - review
       - sha256
       - sizeBytes
+    WorkspaceSkillEntryPoint:
+      properties:
+        version:
+          type: integer
+          format: int32
+        script:
+          type: string
+        inputs:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkspaceSkillEntryPointInput"
+        outputs:
+          type: array
+          items:
+            type: string
+        services:
+          type: array
+          items:
+            type: string
+      required:
+      - inputs
+      - outputs
+      - script
+      - services
+      - version
+    WorkspaceSkillEntryPointInput:
+      properties:
+        role:
+          type: string
+        mediaTypes:
+          type: array
+          items:
+            type: string
+        minFiles:
+          type: integer
+          format: int32
+        maxFiles:
+          type: integer
+          format: int32
+      required:
+      - maxFiles
+      - mediaTypes
+      - minFiles
+      - role
     WorkspaceSkillPackageEnvelope:
       properties:
         protocolVersion:
@@ -19946,6 +19990,12 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/WorkspaceSkillCheck"
+        entryPoint:
+          type:
+          - "null"
+          - object
+          allOf:
+          - $ref: "#/components/schemas/WorkspaceSkillEntryPoint"
       required:
       - assets
       - checks
