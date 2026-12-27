@@ -94,6 +94,15 @@ paths:
       tags:
       - agent
       operationId: chat
+      parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       requestBody:
         content:
           application/json:
@@ -340,6 +349,14 @@ paths:
         \ tokens cannot start runs."
       operationId: startCaseAgentRun
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -529,6 +546,14 @@ paths:
         \ records table versions are pinned when the job starts."
       operationId: startCaseClassify
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -623,6 +648,14 @@ paths:
       description: "Idempotent: committing a queued job returns it unchanged."
       operationId: commitCaseClassify
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -890,6 +923,14 @@ paths:
         \ carrying the agent actor marker may only leave feedback."
       operationId: reviewCaseClassifyResult
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -1071,6 +1112,14 @@ paths:
       - cases
       operationId: uploadCaseDocument
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -1345,6 +1394,14 @@ paths:
         \ a gate."
       operationId: startCaseHoldoutEval
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -1560,6 +1617,14 @@ paths:
         human decision.
       operationId: evaluateCaseMemoEntry
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -1770,6 +1835,14 @@ paths:
         \ blocks to upload/blocks/{index}, then call commit."
       operationId: createCaseRecordImport
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -1828,6 +1901,14 @@ paths:
         \ it unchanged."
       operationId: commitCaseRecordImport
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -1876,6 +1957,14 @@ paths:
         merged. Staged input is kept for 7 days after a failure.
       operationId: retryCaseRecordImport
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -2053,6 +2142,14 @@ paths:
         \ it. Poll the returned job or import."
       operationId: putCaseRecord
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -2089,6 +2186,14 @@ paths:
       summary: Delete one record
       operationId: deleteCaseRecord
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -2118,6 +2223,14 @@ paths:
       summary: "Upsert and delete up to 1,000 records or 10 MB in one call"
       operationId: batchCaseRecords
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -2265,6 +2378,14 @@ paths:
         \ codes with counts."
       operationId: activateCaseTree
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -2433,6 +2554,14 @@ paths:
       - cases
       operationId: uploadCaseDocumentLegacy
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -2494,6 +2623,15 @@ paths:
       tags:
       - compare
       operationId: submitCompare
+      parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       requestBody:
         content:
           multipart/form-data:
@@ -2565,6 +2703,14 @@ paths:
       - compare
       operationId: submitCompareExport
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: compareGuid
         in: path
         required: true
@@ -3016,6 +3162,15 @@ paths:
       tags:
       - contract-analysis-runs
       operationId: createContractAnalysisRun
+      parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       requestBody:
         content:
           application/json:
@@ -3435,6 +3590,14 @@ paths:
       - document
       operationId: analyzeDocument
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: ocr
         in: query
         explode: false
@@ -3487,6 +3650,15 @@ paths:
       tags:
       - batch
       operationId: createBatch
+      parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       requestBody:
         content:
           application/json:
@@ -3770,6 +3942,14 @@ paths:
         Retry with the same key and request to recover the child job.
       operationId: startBatchSelection
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: guid
         in: path
         required: true
@@ -3857,6 +4037,14 @@ paths:
       - document
       operationId: generateSchema
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: instructionsText
         in: query
         explode: false
@@ -3904,6 +4092,14 @@ paths:
       - document
       operationId: ocrDocumentSync
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: format
         in: query
         explode: false
@@ -3950,6 +4146,14 @@ paths:
       - document
       operationId: ocrDocument
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: guid
         in: path
         required: true
@@ -3984,6 +4188,14 @@ paths:
       - document
       operationId: processDocument
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: guid
         in: path
         required: true
@@ -4043,6 +4255,14 @@ paths:
       - document
       operationId: processDocumentWithConfiguration
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: guid
         in: path
         required: true
@@ -4110,6 +4330,15 @@ paths:
       tags:
       - document
       operationId: uploadDocument
+      parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       requestBody:
         content:
           multipart/form-data:
@@ -4137,6 +4366,15 @@ paths:
       tags:
       - document
       operationId: uploadFiles
+      parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       requestBody:
         content:
           multipart/form-data:
@@ -4193,6 +4431,14 @@ paths:
       - document
       operationId: uploadFilesSync
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: configuration
         in: query
         explode: false
@@ -4911,6 +5157,13 @@ paths:
           type:
           - boolean
           - "null"
+      - name: clientReference
+        in: query
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
       responses:
         "200":
           description: listJobs 200 response
@@ -5592,6 +5845,14 @@ paths:
       - job
       operationId: applyPdfAcroFormFieldDefinitions
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: parentGuid
         in: path
         required: true
@@ -5837,6 +6098,14 @@ paths:
       - contract-analysis-evaluations
       operationId: startContractAnalysisEvaluation
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -5975,6 +6244,14 @@ paths:
       - knowledge-base-profiles
       operationId: generateContractAnalysisProfile
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -6311,6 +6588,14 @@ paths:
         \ count as roles until a person or API client records them."
       operationId: suggestContractAnalysisSourceRoles
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -6620,6 +6905,14 @@ paths:
       - contract-analysis-trials
       operationId: createContractAnalysisTrial
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -7413,6 +7706,15 @@ paths:
       tags:
       - operations
       operationId: submitOperation
+      parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       requestBody:
         content:
           application/json:
@@ -7492,6 +7794,14 @@ paths:
       - operations
       operationId: createGenerativeTask
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: parentJobId
         in: path
         required: true
@@ -7828,6 +8138,14 @@ paths:
       - submission-portals
       operationId: submit
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: id
         in: path
         required: true
@@ -7903,6 +8221,14 @@ paths:
       - template
       operationId: fill
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: name
         in: path
         required: true
@@ -7970,6 +8296,14 @@ paths:
       - document
       operationId: uploadTemplate
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: name
         in: path
         required: true
@@ -8307,8 +8641,8 @@ paths:
     post:
       tags:
       - agent-sessions
-      description: Upload a private attachment. Document workspaces accept value-only
-        XLSX workbooks and static PDFs up to 50 MiB per file.
+      description: Upload a private attachment. Document workspaces accept XLSX workbooks
+        without macros and static PDFs up to 50 MiB per file.
       operationId: uploadAgentSessionFile
       parameters:
       - name: sessionId
@@ -14950,6 +15284,10 @@ components:
           - "null"
           format: date-time
         clientRunStatus:
+          type:
+          - string
+          - "null"
+        clientReference:
           type:
           - string
           - "null"

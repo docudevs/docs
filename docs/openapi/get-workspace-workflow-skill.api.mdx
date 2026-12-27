@@ -31,7 +31,7 @@ import Heading from "@theme/Heading";
   path={"/v1/agent/workflows/{workflowId}/versions/{revision}/skill"}
   context={"endpoint"}
 >
-
+  
 </MethodEndpoint>
 
 
@@ -49,14 +49,14 @@ Download the exact captured package bytes for an owned revision.
 <ParamsDetails
   parameters={[{"name":"workflowId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}},{"name":"revision","in":"path","required":true,"schema":{"type":"integer","format":"int32"}}]}
 >
-
+  
 </ParamsDetails>
 
 <RequestSchema
   title={"Body"}
   body={undefined}
 >
-
+  
 </RequestSchema>
 
 <StatusCodes
@@ -64,5 +64,8 @@ Download the exact captured package bytes for an owned revision.
   label={undefined}
   responses={{"200":{"description":"Captured version-1 skill package envelope","content":{"application/json":{"schema":{"properties":{"protocolVersion":{"type":"integer","format":"int32"},"files":{"type":"array","items":{"properties":{"path":{"type":"string"},"contentBase64":{"type":"string"},"sha256":{"type":"string"}},"required":["contentBase64","path","sha256"],"title":"WorkspaceSkillPackageFile"}}},"required":["files","protocolVersion"],"title":"WorkspaceSkillPackageEnvelope"}}}}}}
 >
-
+  
 </StatusCodes>
+
+
+      

@@ -31,7 +31,7 @@ import Heading from "@theme/Heading";
   path={"/v1/agent/workflows/{workflowId}/runs"}
   context={"endpoint"}
 >
-
+  
 </MethodEndpoint>
 
 
@@ -49,14 +49,14 @@ Run an instructions-only revision against two XLSX files, or a skill-backed revi
 <ParamsDetails
   parameters={[{"name":"workflowId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}]}
 >
-
+  
 </ParamsDetails>
 
 <RequestSchema
   title={"Body"}
   body={{"content":{"application/json":{"schema":{"properties":{"revision":{"type":"integer","format":"int32"},"sessionId":{"type":"string","format":"uuid"},"clientMessageId":{"type":"string"},"inputFileIds":{"type":"array","items":{"type":"string","format":"uuid"}}},"required":["clientMessageId","inputFileIds","revision","sessionId"],"title":"RunWorkspaceWorkflowRequest"}}},"required":true}}
 >
-
+  
 </RequestSchema>
 
 <StatusCodes
@@ -64,5 +64,8 @@ Run an instructions-only revision against two XLSX files, or a skill-backed revi
   label={undefined}
   responses={{"202":{"description":"Run accepted or recovered by client message ID","content":{"application/json":{"schema":{"properties":{"runId":{"type":"string","format":"uuid"},"workflowId":{"type":"string","format":"uuid"},"revision":{"type":"integer","format":"int32"},"sessionId":{"type":"string","format":"uuid"},"status":{"type":"string"},"failureCode":{"type":["string","null"]}},"required":["revision","runId","sessionId","status","workflowId"],"title":"WorkspaceWorkflowRun"}}}},"409":{"description":"Revision is unpublished or the workspace already has a different turn"}}}
 >
-
+  
 </StatusCodes>
+
+
+      

@@ -31,7 +31,7 @@ import Heading from "@theme/Heading";
   path={"/v1/agent/workflows/{workflowId}/versions/{revision}/publish"}
   context={"endpoint"}
 >
-
+  
 </MethodEndpoint>
 
 
@@ -49,14 +49,14 @@ Publish one reviewed revision for verified runs.
 <ParamsDetails
   parameters={[{"name":"workflowId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}},{"name":"revision","in":"path","required":true,"schema":{"type":"integer","format":"int32"}}]}
 >
-
+  
 </ParamsDetails>
 
 <RequestSchema
   title={"Body"}
   body={undefined}
 >
-
+  
 </RequestSchema>
 
 <StatusCodes
@@ -64,5 +64,8 @@ Publish one reviewed revision for verified runs.
   label={undefined}
   responses={{"200":{"description":"publishWorkspaceWorkflowRevision 200 response","content":{"application/json":{"schema":{"properties":{"workflowId":{"type":"string","format":"uuid"},"revision":{"type":"integer","format":"int32"},"name":{"type":"string"},"instructions":{"type":"string"},"published":{"type":"boolean"},"sourceSessionId":{"type":["string","null"],"format":"uuid"},"sourceArtifactRevisionId":{"type":["string","null"],"format":"uuid"},"extractionTurnId":{"type":["string","null"],"format":"uuid"},"skill":{"type":["null","object"],"allOf":[{"properties":{"sha256":{"type":"string"},"sizeBytes":{"type":"integer","format":"int32"},"fileCount":{"type":"integer","format":"int32"},"review":{"properties":{"name":{"type":"string"},"description":{"type":"string"},"assets":{"type":"array","items":{"type":"string"}},"lessons":{"type":"array","items":{"type":"string"}},"improvements":{"type":"array","items":{"type":"string"}},"checks":{"type":"array","items":{"properties":{"name":{"type":"string"},"command":{"type":"string"},"outcome":{"type":"string"},"details":{"type":"string"}},"required":["command","details","name","outcome"],"title":"WorkspaceSkillCheck"}}},"required":["assets","checks","description","improvements","lessons","name"],"title":"WorkspaceSkillReview"}},"required":["fileCount","review","sha256","sizeBytes"],"title":"WorkspaceSkillDescriptor"}]}},"required":["instructions","name","published","revision","workflowId"],"title":"WorkspaceWorkflowVersion"}}}}}}
 >
-
+  
 </StatusCodes>
+
+
+      

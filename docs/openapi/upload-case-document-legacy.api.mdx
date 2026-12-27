@@ -5,7 +5,7 @@ description: "uploadCaseDocumentLegacy"
 sidebar_label: "uploadCaseDocumentLegacy"
 hide_title: true
 hide_table_of_contents: true
-api: eJyNVE1v2zAM/SsCTxugNlnbDZhvXbtDgQEruvYU+MDITKLNllSJTmsE+u+DZMdOm+7jJot+j+QT+XbAuA5QLEBhoAClBOvII2trbioooHW1xeoKA11b1TZk+ButUXUgwaHHhph8wu/AYENQZJ6bCiRoAwU45A1I8PTYak8VFOxbkhDUhhqEYgfcuYTShmlNHiSsrG+Q+6tPFxBj2cMp8BdbdQmjrGEynI5NW7N26HmWcCcVcmad+J1P/bCmkL6qoYeDzIG9NuvDxEtt0HcQ42HdiwlbRglklK0S7hXpUNp9z43O1VplMWdWMfFJYE/YgAR6drWtCIoV1oFifJktqZQvgrMm9LWfzec5GwXltUucf3kecTafiz0c5KFkh0X9DInlz3qtW10daxUlBEZuw5sh8t76KbKYFDZtXUP5WtecY2QsJbDmOlE+5N7u9k30Gl3MPx+rsO9d9HIIZc2q1oqDeNK8EWgEKtZbEp62mp6Eb02q9OP8/N9cWDU6BG2N0EG0Breoa1zWlOejIudJIU+T/X/PAxIa4o1NG+Zs4LxNvIECZnkPZ7t+jeKsZ8jrtLJZ1UGdRHhN2yAub2/gdd4xOHbjvFUUgjbrBDgVXzFoCiyesBNsk2Jb8iw623qxH+iQInmlJGzJh577w+n56TzJlwpvMM/PsPuDZKnfKfPY8YsSx8FheuaZq1HnJ2l9nacwi7E3JQnF6CqDHqWETdKtWMBut8RAD76OMV0/tuQ7KBalhC16nZ8q2VOlQzpXw8YdlTNuCLy7G6bzvQD5dpnDJZrU1xbrNn2BhF/UTRYYk1FsCCvyuYI+eNXnOckWMYHfMrIo96BLpcjxwe9HS5xschyp2+8/7kHCcvDLJhtNNrjhNcdjsShjjL8Bx/sXYA==
+api: eJzFVc1uEzEQfhXLJ5DyV1qQyK2kHCJVatUWCSnqYbI7SVy8trG9aaNoJd6BN+RJmPFudtMmFXDiZnv+v/lmvJURlkGOZzKDgEHe96R16CEqa6a5HMvSaQv5hIQXNisLNPESl5BtZE868FBgRM/2W2noQgZf+xOtSK1/gwv0aDIkVWVIskLI0dMtx5B55TgGPV+lA2ihYY5aLKwXC2VyZZYirlA82HmggwrC4/cSQxSZR4gYBuLk14+f70Yj4bwyEeYaxfntZDoV2Yoyyzgx8ajiypZRhNJ7W9Zeg4OMzCmRkK2wADneyrhxnHyI5GpJkkKZSzTLuJLjE7rB0+5G8aqq11bLqBFOTYUOSKUnOVHlkeCLvsQjYShdXCYoqNoCYv304UxW1X1tTnV+svmGbTJL2ibysSh1VAR7HLJdP4eYvHb+nefuRUWdpFvedOxYgW3guTLgNxR5P+9ZZ3tPAuqiZeheOm1Su6t9g3NaZYk6Q0vwxz5FQygoGj4RjXJSWoAOWFXPozFK6SE4a0KdO+Gcoj2jymtkFMyCnTmF24NsP6mHwF5ex2tZqvwQK8osRIhlOCpC4pXvJLMOYVNqTei9wDXFaD1St6OKml1+SbXd7IqoMTobfTxEYVe7qOEQVO2Caow12wUYQeRXayRE1gofhS8NZ/p+dPpnX5AXKgSSCRq40sAalObJSvzI0XkkLDtm/117eJ6Q5pD3ibMhpt3BwySHaesMt/UYVcPaQxqnhU2oNuiwwwtcB3F+PT3YIK2wrYb6SiMeeNrJYCA+Q1C8Oh5hI6JlxNbUdrGxpRc7QgeWpJHqSZKG2vfJ4HQwYvg48QISf5rZbyDjervIbcXPUmyJE/EpDp0GlVpSep1YmMDYreCeHLdbpcGDaLJi3Ehnu52T8IvXVcXPtCloeMczOq7Bq9QqXsa5CnzOm4k7SKedEPnmpmHnW0EBj6bZPILhutagS77R8RtuuhVY8aJoVvy/ZfAfP4Cj5dZlHf3H2uL5C6j1JnUd/bQEO41jq7ozOs8ydHFP/WBN8UfQDs311e0dKc+bH6FIqzSt8Iav7ZGYQIvjN6gXuoQ=
 sidebar_class_name: "post api-method"
 info_path: docs/openapi/docudevs-api
 custom_edit_url: null
@@ -51,7 +51,7 @@ uploadCaseDocumentLegacy
 </Heading>
 
 <ParamsDetails
-  parameters={[{"name":"caseId","in":"path","required":true,"schema":{"type":"integer","format":"int64"}}]}
+  parameters={[{"name":"X-Client-Reference","in":"header","description":"Optional label for finding the jobs this request creates. 1–200 printable ASCII characters without surrounding spaces.","schema":{"type":"string","minLength":1,"maxLength":200}},{"name":"caseId","in":"path","required":true,"schema":{"type":"integer","format":"int64"}}]}
 >
   
 </ParamsDetails>

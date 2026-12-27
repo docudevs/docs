@@ -22,6 +22,15 @@ client = DocuDevsClient(
 )
 ```
 
+Pass `client_reference` to label every job that this client creates, and use it to find them again. See [Label jobs with a client reference](/docs/advanced/job-management#label-jobs-with-a-client-reference).
+
+```python
+client = DocuDevsClient(token=os.getenv("API_KEY"), client_reference="invoice-run-42")
+jobs = await client.list_jobs(client_reference="invoice-run-42", sort="createdAt,desc")
+```
+
+In Java, use `DocuDevsClient.builder().clientReference("invoice-run-42")`. In the CLI, use `--client-reference` or the environment variable `DOCUDEVS_CLIENT_REFERENCE`.
+
 ## Schema Helpers
 
 Convenience functions for building JSON Schema strings from Pydantic models or dicts.

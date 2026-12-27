@@ -77,4 +77,5 @@ Delete selected jobs before deleting the source. Selected drafts become eligible
 - **Concurrency**: Set `maxConcurrency` between 3 and 8 for optimal throughput. Lower it for very large files.
 - **Validation**: Ensure all documents in a batch are of the same type (e.g., all invoices) so they share the same schema.
 - **Error Handling**: Batch jobs continue even if individual documents fail. A failed or missing document is `null` in the results list, and an empty row in CSV or Excel. Check each entry for `null`; the `status` and `error` of each document are in `documents` of `GET /job/result/{guid}`. See [Result Formats](/docs/core/result-formats#batch-results).
+- **Documents without a result**: DocuDevs checks unfinished batches every few minutes. A document that never reports back ends with the error `No result arrived in time` after the whole batch has been inactive for 24 hours. The batch can then finish with the documents that succeeded.
 

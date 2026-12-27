@@ -31,7 +31,7 @@ import Heading from "@theme/Heading";
   path={"/document/batch/{guid}/inputs/{index}"}
   context={"endpoint"}
 >
-
+  
 </MethodEndpoint>
 
 
@@ -49,14 +49,14 @@ Download a verified batch input up to 50 MiB
 <ParamsDetails
   parameters={[{"name":"guid","in":"path","required":true,"schema":{"type":"string"}},{"name":"index","in":"path","required":true,"schema":{"type":"integer","format":"int32"}}]}
 >
-
+  
 </ParamsDetails>
 
 <RequestSchema
   title={"Body"}
   body={undefined}
 >
-
+  
 </RequestSchema>
 
 <StatusCodes
@@ -64,5 +64,8 @@ Download a verified batch input up to 50 MiB
   label={undefined}
   responses={{"200":{"description":"downloadBatchInput 200 response","content":{"application/octet-stream":{"schema":{"type":"string","format":"binary"}}}},"404":{"description":"Batch or input not found"},"409":{"description":"Input content does not match the stored receipt"},"413":{"description":"Input exceeds the interactive sample limit"},"503":{"description":"Batch input storage unavailable"}}}
 >
-
+  
 </StatusCodes>
+
+
+      

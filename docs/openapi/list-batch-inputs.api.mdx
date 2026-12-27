@@ -31,7 +31,7 @@ import Heading from "@theme/Heading";
   path={"/document/batch/{guid}/inputs"}
   context={"endpoint"}
 >
-
+  
 </MethodEndpoint>
 
 
@@ -49,14 +49,14 @@ Revision is the total document count. Complete means every document has metadata
 <ParamsDetails
   parameters={[{"name":"guid","in":"path","required":true,"schema":{"type":"string"}},{"name":"after","in":"query","explode":false,"schema":{"type":"integer","format":"int32","default":-1}},{"name":"limit","in":"query","explode":false,"schema":{"type":"integer","format":"int32","default":100}}]}
 >
-
+  
 </ParamsDetails>
 
 <RequestSchema
   title={"Body"}
   body={undefined}
 >
-
+  
 </RequestSchema>
 
 <StatusCodes
@@ -64,5 +64,8 @@ Revision is the total document count. Complete means every document has metadata
   label={undefined}
   responses={{"200":{"description":"listBatchInputs 200 response","content":{"application/json":{"schema":{"properties":{"jobGuid":{"type":"string"},"revision":{"type":"integer","format":"int32"},"complete":{"type":"boolean"},"inputs":{"type":"array","items":{"properties":{"index":{"type":"integer","format":"int32"},"itemKey":{"type":["string","null"]},"fileName":{"type":"string"},"mediaType":{"type":"string"},"sizeBytes":{"type":"integer","format":"int64"},"sha256":{"type":"string"},"sourceJobGuid":{"type":["string","null"]},"sourceIndex":{"type":["integer","null"],"format":"int32"}},"required":["fileName","index","mediaType","sha256","sizeBytes"],"title":"BatchInputInfo"}},"nextAfter":{"type":["integer","null"],"format":"int32"}},"required":["complete","inputs","jobGuid","revision"],"title":"BatchInputPage"}}}},"400":{"description":"Invalid page bounds or job type"},"404":{"description":"Batch was not found for this organization"},"409":{"description":"Job is bound to a review"},"503":{"description":"Batch admission lock unavailable"}}}
 >
-
+  
 </StatusCodes>
+
+
+      

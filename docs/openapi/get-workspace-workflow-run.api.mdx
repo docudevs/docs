@@ -31,7 +31,7 @@ import Heading from "@theme/Heading";
   path={"/v1/agent/workflows/{workflowId}/runs/{runId}"}
   context={"endpoint"}
 >
-
+  
 </MethodEndpoint>
 
 
@@ -49,14 +49,14 @@ Read the current status of a reviewed workflow run.
 <ParamsDetails
   parameters={[{"name":"workflowId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}},{"name":"runId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}]}
 >
-
+  
 </ParamsDetails>
 
 <RequestSchema
   title={"Body"}
   body={undefined}
 >
-
+  
 </RequestSchema>
 
 <StatusCodes
@@ -64,5 +64,8 @@ Read the current status of a reviewed workflow run.
   label={undefined}
   responses={{"200":{"description":"getWorkspaceWorkflowRun 200 response","content":{"application/json":{"schema":{"properties":{"runId":{"type":"string","format":"uuid"},"workflowId":{"type":"string","format":"uuid"},"revision":{"type":"integer","format":"int32"},"sessionId":{"type":"string","format":"uuid"},"status":{"type":"string"},"failureCode":{"type":["string","null"]}},"required":["revision","runId","sessionId","status","workflowId"],"title":"WorkspaceWorkflowRun"}}}}}}
 >
-
+  
 </StatusCodes>
+
+
+      
