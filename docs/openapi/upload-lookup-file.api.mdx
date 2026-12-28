@@ -5,7 +5,7 @@ description: "uploadLookupFile"
 sidebar_label: "uploadLookupFile"
 hide_title: true
 hide_table_of_contents: true
-api: eJx9VE1v2zAM/SsGTxugNFl3821bN6DAgBVbdwpyYCwm0WpLqkRnNQz994GSmzpNsZOoj0c+PT1qBMZ9hHoNjbM7s+8DsnEWNgqcpzK51VBD71uH+rtzD73/ZloCBR4DdsQUBD+CxY6gLoMCY6EGj3wABYEeexNIQ82hJwWxOVCHUI/AgxdM5GDsHlLalMMU+bPTg5xonGWyLGHXt2w8Bl7uXOgWGjnneMnmg3BmQ1FmO2F5UUOBgJGhhq2xGAZIac5wXXCbpIBs47RgZskmOvclJ3rfmiaLtHQNEy8iB8IOFNCTb50mqHfYRkrpvIrokBeidzYWvterlQyaYhOMz69wKXt1vVpVzzBQc3nmZP5EQc+1Qa2NbGF7d6bS6xcoTP9PAhR0xAcnvvAucvYCH6CG5ZmLlqOYIS3bjFzsCtTYncuVDYumcOOa/oaOsfp0dwuvS582JejIcuWDayhGY/cCuKq+YjQUufqLQ8Wuapw9UuBqcH2o9ASKspP9ouBIIZbcH64+Xq0gqXyHDrNgk4nLjaty5Wq68xmzk3JMT7z0LRorqfrQZidmOV43lYJ66o65IhsFBxGxXsM4bjHS79CmJMuPPYUB6vVGwRGDwa3otR5Bmyixnsx1wexkCnj3c7Lc+wrU24ynRbSDiINtLzNQ8EDDczcn6YYDoaaQ65etL6XKIvfCC/StLk3qGfSpacjz7PiFa+UPOLnr7seve1CwnT6DLndU7uDpNU9hvd6klP4Bii2sHQ==
+api: eJylVE1v1DAQ/SuWTyBldwvccisUpEpIVKVwWfXgTSZdU8d2/bFtFOW/M2OnIdktlRCnOJ6vN8/zpudB3HlebnlldCPvohNBGs1vC24s5J/Lmpc8WmVE/dWY+2i/SAW84FY40UIAR/E91/iDjulTcKnxbEXY49nBQ5QOME1wEQruqz20gpc9D52lGB+c1Hd8GIopjYs6yBbOXZCNqMINOY5ZHyK4Dn9q8JWTNuEt+XUOYA6sAw86JOwsGFaZ1iLikgV4Csw4dGnAga5g9csbrdaYC56wvxoLN0L5FyBunzEWXEeliB/QsSUDZU1NLpKSh1DKPIqdgp9CRfCvOQ/DbeYJfPho6o4q44sE7IOObVRBIt9h0xjXrmoRErY/KK2j5wqSqvS8oQc6obfgFCwwId9JLZBDJHz2ONscdztQb5WpKWaWbIRzk3MKa5WsEscbUwUIK6wCoj3hchiWVWgE0oW3RvuM9/3ZGX2WD3o8cQy92HMYlpnRMwdDhC65EXUtySTU1YKl4+HLSF8HgXVx5PeGJGGND0kGOOQl3ywEtOlpjoeNSpGrJodK3ZhUWQbilF+YKl7AwbPzq8uTgZ6MdGixU4aPXIH3iJYC1uyz8NhKYI+iy3OuD9gd60x0rB6DPFnSvBQcrT7nfrf+sD7j2C310IpE2Ci83DHLLbOx5wWyiTka5o1VAlWJqaJTaRITHcf7pODluBjmjODM74lEdO/7nfDww6lhoOuscVortfQkoXqS5hGWaQz+cwO82NM9dH/dRQcSNVo5SfcgnCSY/wj5zfWoi7fsbxDGS6G7ec1naInUgSS7B1GDS/Wz6VOusjqC+9Iqob2bg86rCmyYuZ9Ii7qdJHD17fsNOu/GjdUm2ac1M47cdCy3uOOG34B3P80=
 sidebar_class_name: "post api-method"
 info_path: docs/openapi/docudevs-api
 custom_edit_url: null
@@ -47,7 +47,7 @@ uploadLookupFile
 </Heading>
 
 <ParamsDetails
-  parameters={[{"name":"name","in":"path","required":true,"schema":{"type":"string"}}]}
+  parameters={[{"name":"name","in":"path","required":true,"schema":{"type":"string"}},{"name":"runtimeArtifactType","in":"query","description":"Runtime representation to compile: text or reference-jsonl.","explode":false,"schema":{"type":["string","null"],"enum":["text","reference-jsonl"],"allowableValues":["text","reference-jsonl"]}}]}
 >
   
 </ParamsDetails>

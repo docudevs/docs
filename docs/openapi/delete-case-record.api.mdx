@@ -5,7 +5,7 @@ description: "Delete one record"
 sidebar_label: "Delete one record"
 hide_title: true
 hide_table_of_contents: true
-api: eJy9VE1v2zAM/SsCTxugNVkX7OBbtwRDgB2GYjsFOagW06ixJVWkswWG/vtAOXFTJIfuspNlkY8fj4/qgc0jQbWC2hB+SFiHZAnWGkLEZNgFv7RQgcUGGb8awvviAhqiSaZFxiTwHrxpEaoSZilm56GCaHgLGhI+dy6hhYpThxqo3mJroOqBD1FQzjM+YgINm5Baw8PV5xnkrMfQOzz8a1zi5Pwj5LwWZ4rBE5LYb6e38rFIdXJR2oQK7uoaI6NVm5BUTKFGIoFrqINn9CwQE2Pj6sLM5IkE15/ljUl4YzdkcW0MiYXAN3Sq4Sk8fOucvVK/BmLDHV1r7ZyG1UvKl3AjeK2BHTeCHqa4LM6ntiFniTabTi+p+dIYv1MygeIxu/QQbSgfWG1C522p67XDvEhIBY8qnTTUIm/Di76KqngLFUxERzTpBznlyVGYk36Hh1xUsAmFjGM/81B3c9yTuvuxhIvMJ6McWvR8NlwB3KiFIYfE6rc5KA6qDn6PidUhdEnZI4jEYg0b0LDHREPsjzefbqZCSgzErSlyOOr1WsOvChtnyfiHJ7ExzkukLjVFSoWJYTEJNFTjap22VEMlE1lr2AZi8e37B0P4KzU5y/Vzh+kA1WqtYW+SMw/C1aoH60jOFqqNaQgvyhrlDu/uj9p6r0BfL/d4abxs5940nfyBLus6vgeyxv8xaxHqOmvYorGYStODZRD7GeZin+WtGHU5X3xf/FxAzn8Bc/e/bQ==
+api: eJzFVc1u2zAMfhVBpw1Ik7Qrdsita4IhQIEN3QYMKHJQbCZWK0uaRKcNDAN7h73hnmSk7Lgp4sN62U6RJf58JL+PqSWqbZSzO5mpCGcBMhfyKFcj6TwEhdrZZS5nMgcDCNdkc5tM5Eh6FVRJl4Hda2npgwy/n10bDRbPbmEDAWwGZKotvRSgcgj0lUPMgvYcm64/pYMywqg1GLFxQWy0zbXdCixA3Lt1pIOOIsCPCiKKLIBCiGNx/vvnr4vpVPigLaq1AXH15Xq5FFlByDIGJh41Fq5CEasQXNVGjV5l5E5AYlZAqeSslrj3DD4ihdrSS6ntDdgtFnJ2Tl/q6fBF+Zpm1FfLTVvmhwq9IpORZKA6ALUNQwUDaQgubFMrqNpSYXv1/lIeh36A/WvjdvCbZsXG0TsbIfL7xfSCf142/irLwCPkqeU+OGpKbKvPHAG0yC7Ke6OzxIPJfWS/+igveRFLULdZdOldQKbLX1Q6kjTZj5XOB/BTaaiwikOlHbfh7jnlc7jemZqAGg17t5xdJuND2RSLo11Op6et+WCUfRA8gWRxeWrBShDWITWPaJVwvTSYJ8EIZ0GEg2JILYV7VlPSEJNKTphHcVK3dGomnQwnNUFoEgs2LjWjq2fusmoOuyiuPi9PBNU/8qGkOR4Nlx3GYqGiZiU9qr1AJ2jcO5qi2LsqiLxzivySK1QUn15jG/t8/G485aZ4F7FUiQ4dX4cKfgGsnyXCE068UcRtilQFk6iUOtGuoUius15ah51EdzwRGmtBydm2rtdk9C2YpuFrWg9hT/d03KmgeSOkzZTryGdq/EaZCCewerrLN7cdt94KSjcIt7tUltW5U6biLzoytH4fsIz/YdZE1BWZdSv2dUX/xwU8WGtb0+D/SF85N7i1a+V89HaysXgb9sqbL24WXxek1z/8WGKg
 sidebar_class_name: "delete api-method"
 info_path: docs/openapi/docudevs-api
 custom_edit_url: null
@@ -47,7 +47,7 @@ Delete one record
 </Heading>
 
 <ParamsDetails
-  parameters={[{"name":"caseId","in":"path","required":true,"schema":{"type":"integer","format":"int64"}},{"name":"key","in":"path","required":true,"schema":{"type":"string"}}]}
+  parameters={[{"name":"X-Client-Reference","in":"header","description":"Optional label for finding the jobs this request creates. 1–200 printable ASCII characters without surrounding spaces.","schema":{"type":"string","minLength":1,"maxLength":200}},{"name":"caseId","in":"path","required":true,"schema":{"type":"integer","format":"int64"}},{"name":"key","in":"path","required":true,"schema":{"type":"string"}}]}
 >
   
 </ParamsDetails>

@@ -1,0 +1,71 @@
+---
+id: publish-workspace-workflow-revision
+title: "publishWorkspaceWorkflowRevision"
+description: "Publish one reviewed revision for verified runs."
+sidebar_label: "publishWorkspaceWorkflowRevision"
+hide_title: true
+hide_table_of_contents: true
+api: eJy9Vjtz2zAM/is8Tu2dGuVx7eAtTTpkSi5Jm8GXgZYgmzElKnzIdX367wX0lmMndodOpknhA/jhA8ANd2Ju+WTKxRwy92WlzTJRemX5c8BjsJGRuZM64xN+52dK2gXTGTADhYQVxNXC4jlLtGEFGJlI2vWZPeEB1zkYQeY3MQLkNcATurC5iOCp8XXfYKBBLoxIwYGhkDY8wz9o2AaFKAGXFEsu3ALXBl69NIDgzngIuI0WkAo+2XC3zsnSOiOzOX6J4aXC4Y73MuZlGXTgpvd+FLTMHMzBDLFx6+IcwZ/J3OY6s2DJ4vz0lH7GdH7EBkMr1sKgl0ijw8wRkMhzJaOK2PDFEtpmEF9uiHYna98D7j6mJejZOOSiQcPhNm5JVOLaRxSi3flBc30YhjXTWoHI6NhqbyJ4AGsb9bQfTfvgM68UyfTNJWrjS+QgEZFrCT0WBX47I6obPHpzfAxLiScDk+pLLInZC0SOTIRSt0kl83HG7EKcf/22kzQr/8D3tQN7YHoSqeBK+1o1B3xfl/VbEe1N80jSO86FteCG0QpjxJpKzUG6SxhoozDpY9UcYCRTjLiAFCvkSEusm2j5rs2BXEQ6TUW2o8zwTHuHx/s4dEKqPdH1bWjaOehNmgLs8VFWTjpFIF1jeSAlXtEtEXELsslPx8I4o1u09qlp/O71dl/raNtbL8dOakEr96G49+JeN8Fpw8vnbfRRy+mY6ftMMGz1g7a4y1vbjH/hJCKDsqyow9G00NUo09ZV4wpnxYSHxVlYjc+wG5/hpvdQhkUNg7ttCGXYBFaNnURX2W+iuNaRv4bCssu7G749hbtDWlBeGGYooj6ZzcnghP0QFqXq2EqsmdMM5wa6d2yNTZHFjZGlk1g4gfhNcIh9dnJxclo1Z7weSq2Xe0sj6xhiLUVsML632kE3sv7l7dDUgsM2HOZKyGoseFP11Jr3KS/O8MOK+UFKKfmT0ZOhpZ8OBhpoM4ACWFA+EXCzmQkLP40qS9p+9WDWuI/LQhgpZpQfbNixtLRGJSRCWXjn4p/uG4V+Zvvu1LadjJpOIZSnf7hcwnr89qFHy3/03DGFpYYMgYhxatDt6+PLKILcDQzfvEroHdRVzN3twyOW0V/czp9g
+sidebar_class_name: "post api-method"
+info_path: docs/openapi/docudevs-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"publishWorkspaceWorkflowRevision"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/v1/agent/workflows/{workflowId}/versions/{revision}/publish"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Publish one reviewed revision for verified runs.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"workflowId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}},{"name":"revision","in":"path","required":true,"schema":{"type":"integer","format":"int32"}}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"200":{"description":"publishWorkspaceWorkflowRevision 200 response","content":{"application/json":{"schema":{"properties":{"workflowId":{"type":"string","format":"uuid"},"revision":{"type":"integer","format":"int32"},"name":{"type":"string"},"instructions":{"type":"string"},"published":{"type":"boolean"},"sourceSessionId":{"type":["string","null"],"format":"uuid"},"sourceArtifactRevisionId":{"type":["string","null"],"format":"uuid"},"extractionTurnId":{"type":["string","null"],"format":"uuid"},"skill":{"type":["null","object"],"allOf":[{"properties":{"sha256":{"type":"string"},"sizeBytes":{"type":"integer","format":"int32"},"fileCount":{"type":"integer","format":"int32"},"review":{"properties":{"name":{"type":"string"},"description":{"type":"string"},"assets":{"type":"array","items":{"type":"string"}},"lessons":{"type":"array","items":{"type":"string"}},"improvements":{"type":"array","items":{"type":"string"}},"checks":{"type":"array","items":{"properties":{"name":{"type":"string"},"command":{"type":"string"},"outcome":{"type":"string"},"details":{"type":"string"}},"required":["command","details","name","outcome"],"title":"WorkspaceSkillCheck"}}},"required":["assets","checks","description","improvements","lessons","name"],"title":"WorkspaceSkillReview"}},"required":["fileCount","review","sha256","sizeBytes"],"title":"WorkspaceSkillDescriptor"}]}},"required":["instructions","name","published","revision","workflowId"],"title":"WorkspaceWorkflowVersion"}}}}}}
+>
+  
+</StatusCodes>
+
+
+      

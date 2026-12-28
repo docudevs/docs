@@ -5,7 +5,7 @@ description: "ocrDocumentSync"
 sidebar_label: "ocrDocumentSync"
 hide_title: true
 hide_table_of_contents: true
-api: eJytVD1z2zAM/Ss8zEysJu1QbWnSIVNyTTr5PNAUHLOlSIaE5Oh0+u89ULJsx/1Yuoki8N7DA8AeSL0kKJdQed3U6AhWEnzAqMh4d19BCV7Hu+nyqXMaJAQVVY2EkTN7cKpGKGHjY60IJBgHJbw2GDuQgG/B+gqh3CibUELSW6wVlD1QF5CZE0XjXkCCa6yF1TDIGdLr+B/wVhIivjaY6IuvOg7V3hHXWvZQN5ZMUJEWrP+iUpTBDrAhsh1kMPFptmkmPPBNBpSwNk7FDoZhJDYRq1OLBwnotK847x3oJO15xFYhWKNzLxZeE9JFooiqPjNiGE7ZKDaYf6TgXRq1XxVFZsOkowmMed5dcVUUYp8F8tipYy0/Eif3Z+7vzRjlfCw+nxM+3H4TqqpNSsY7ob3bWKMpiZ2hrVBOKE2mRRGxNbgTsXEwSPhUXP8LySTRONUqY9XaYjb/r5WChBpp63nEg0+U55q2UMJi34+F13GRxljjNj7XachyoQx1h20SN4/38J5qvtwTihC9xpSMe+GES/FVJYOJxE51gjzb0GIk0fkmij194ps8kBJajGnE/nB5fVmwJyy6VrkNh3U5ME41ngib20T4RotglcnuNtHmSc/lH82pnBYwW7CSsGWbyiX0/Vol/B7tMPDvcTX5JahMYvOreTt/Ynf8MrTKNkwPvON/CB4pD5ErPkSTm1oueXW2qCqMmXBMuR2H9CIvzSH3d6vNxGPSjdYYjkWdzTdTzyPy+PD0DBLW0wtS59XLlU0dmj9Z5DD8AilA2R8=
+api: eJzFVUtu2zAQvQrBtX9p2kW9S5wuDBRIkKRAgSCLMTW2mVKkSlJOBENA79Ab9iSdoWTJjp12U6A7jmY4nzfvUVsZYRXk9EFmTpU52igfB9IV6CFqZ+eZnEqn/FXrvKuskgNZgIccI3q+uZWWDIr7OpwZTUHDW1yiR6uQQrUlzxohQ09WhkF5XXBq+nydDmCEgQUasXReLLXNtF2JuEbx5BaBDjoIj99LDFEojxAxjMTZrx8/300movDaRlgYFBd3s/lcqDV1prgx8azj2pVRhNJ7VzZZQwGKrlMjQa0xBzndylgV3HyIlGpFnlzbz2hXcS2nZ2TBy86ienU96KalbnOIuwmpP1+RgS+FcRn5l2ACHtd56AvZ0hj5uJ+SgP4H+Wh/LV6XLqs4VDkbebN0zEsTNa0vjrn/YQYxJevTFp6XHzUGtjpSnACqBWAqF9oCNUuTpMLaY3ZIKHIQGxyv4HXStrX7JjcUhdEqMW/saI1xSNUQ8iMg6vqwWvQlpg+hcDY0vdO+UrUDyr3ismAS7W5RlT2k9nt5Cnx5+yZrmnbeTz4eF7ye3QrIch0C2YLyLylrbOgpwApiq94g9bDR+Cx8aSVl+jA5/1smUkVpYQPaMP0T+H+clJmNpAgWdOFCTCpmWsvxbh8EuR+HJlbbpUtz6mh4UE51hZsgLm7mRzrunLuCpEtHQgusObowEp8gaBbwM1QiOoZhQyQTlSu92JUP7EmEHEjyhib32eh8NGFMuOkc0hp6ufQV2xkPGuvWFPEljgsDOqFbepOYnsbf4+mgFWCCgFS0ZpgoYLtdQMAv3tQ1f26kye9epgODn3Xq/IbV/suwAVNyeckafyO4KdlHPrLhdVrq9IGl0z6eJwu+Grej7/98Wk9i3gx78g9xgFITN2vmGKZnoY849Xj1ly6UwmIf9iMFM7idCG6u7+4peNG+kXl6XNLuWg52R15DXf8GQT18Ug==
 sidebar_class_name: "post api-method"
 info_path: docs/openapi/docudevs-api
 custom_edit_url: null
@@ -47,7 +47,7 @@ ocrDocumentSync
 </Heading>
 
 <ParamsDetails
-  parameters={[{"name":"format","in":"query","explode":false,"schema":{"type":["string","null"]}},{"name":"ocr","in":"query","explode":false,"schema":{"type":["string","null"]}}]}
+  parameters={[{"name":"X-Client-Reference","in":"header","description":"Optional label for finding the jobs this request creates. 1–200 printable ASCII characters without surrounding spaces.","schema":{"type":"string","minLength":1,"maxLength":200}},{"name":"format","in":"query","explode":false,"schema":{"type":["string","null"]}},{"name":"ocr","in":"query","explode":false,"schema":{"type":["string","null"]}}]}
 >
   
 </ParamsDetails>

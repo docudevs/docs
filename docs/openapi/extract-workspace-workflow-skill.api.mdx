@@ -1,0 +1,71 @@
+---
+id: extract-workspace-workflow-skill
+title: "extractWorkspaceWorkflowSkill"
+description: "Extract a private skill draft from an accepted retained result."
+sidebar_label: "extractWorkspaceWorkflowSkill"
+hide_title: true
+hide_table_of_contents: true
+api: eJytV8Fy4zYM/RUOT+2MHW/sjbfNLZvkkOl0didJuwePD7QE2dxQokpSyroe/3sBSpZoW3blTnNwKBF4AIFHANpwJ5aW3864WELmhu/avCVKv1s+H/AYbGRk7qTO+C1//OGMiBwTLDeyFA6YfZNKsdiIxLHE6JSJjIkogtxBzAw4ITO/sIVyV3zAdQ5GENpTjHhQ4X1DizYXEXyrTb8QKkrnwogUHBhyb8MzfECtpxjSXDvIovXwN1ijnCTnViBiMPhk4K9CGkADzhQw4DZaQSr47Ya7dU4A1hmZLfl2O6+EwbrPOl6TRKQzBHa0FHmuZOSdHX23dP5NAJUbOoqTYOmp8uzIANoGa+vTHu4OeKJNKtAWLwoZe2ldmAjuEDbBsDxDKS9QjpREz39Hg5jHLh2U2eU23J61mFmBYZ8fYW/DmM6ODA2q44eHPXMUhHfSKWjp1J3+5yoxaH17mFL/wuY6s1X0xx/G9G+fqx6E1QzDV8wVJuCmNsjKSJeAqGyxZrIlFXvzpPqPVNiF+PROz3yaOmaBsESPlp7jjTS+moxJ/CQFZYbrwsfAdgrkxUJJu4LQrYXWCkTWkvLlmMj/Tpw+jO6D0mbxFZN4sQ++mgQqXhJr0eI7RI5UhFJfEl9i9jNmV2J8M+2+2PJv+Lx2YHumJ5EK7nVR8amHPGUfOkh0Ms177O/YF9aCC70VxghfPB2kXcRAHYVJ32dNDyWZosclpHh3LtTEGxW9ndXpGYtIp6nIukugLhxun4ohNix1wru9ElgbaFWaIrjDD+pcU+B8TbqnUx6WtdkuP00U9jN6ENY2NbXdk9aeKx4dWmvp2FBtsKN7SO6TuA+1c9rw7fwQfa/kNJFp60xQ3PZ6Upe1XVP4E6cAUri4qVLdP+aOOygk57qyE67oQYpabrDDDk5zV7edO5qwqIYdKwe903vcBuaCllk1RSIX4ePotNI0Z+XaOj9OuRU+jcrrkR/1Rs2oN2orLB2AetxzOxg9/hBprqC9cm2wglTwSSJ+uUmmH4c3n64/DT/eTMfDxSSJhuPo1+kkmU5FIqbnJoPeCEeTTutP2GP7wfkOmWif3jrIDzoqHqC07O7rEz+cgZtNWtBtxFlYRxSGbEkKV+xRWCSZY+9izZxmOEfglOHYGs/N4lrJ0k4snED8smb2Lb++mlx98C0ZE4YFJoh4nSDWZJ7tUs920/JBB2jml/9hbK+J79CLUa5wl5wsjO+qFatmvLxGQc+rIA/EppBbSOUVkRHlN5uFsPCHUdstvUa2GRzBZ7gshZFiQamYzdFOPdhTe46lpQ1MbiKUhTNn/um5vlw/s1P+05jX9TVRClWQNMpsaqH7Cnf4SjitxNFc2GpUN/6s7Dy4oV+/vLyi8KL+DEl1TDpGUFmmX/SGPp6aIc6/23AlsmWBMcf9CpP+/gFNpci/
+sidebar_class_name: "post api-method"
+info_path: docs/openapi/docudevs-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"extractWorkspaceWorkflowSkill"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/v1/agent/workflows/extractions"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Extract a private skill draft from an accepted retained result.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"Idempotency-Key","in":"header","required":true,"schema":{"type":"string"}}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={{"content":{"application/json":{"schema":{"properties":{"name":{"type":"string"},"sessionId":{"type":"string","format":"uuid"},"sourceArtifactRevisionId":{"type":"string","format":"uuid"},"clientMessageId":{"type":"string"},"workflowId":{"type":["string","null"],"format":"uuid"}},"required":["clientMessageId","name","sessionId","sourceArtifactRevisionId"],"title":"ExtractWorkspaceWorkflowSkillRequest"}}},"required":true}}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"202":{"description":"Skill extraction turn accepted or recovered by idempotency key","content":{"application/json":{"schema":{"properties":{"workflow":{"properties":{"workflowId":{"type":"string","format":"uuid"},"revision":{"type":"integer","format":"int32"},"name":{"type":"string"},"instructions":{"type":"string"},"published":{"type":"boolean"},"sourceSessionId":{"type":["string","null"],"format":"uuid"},"sourceArtifactRevisionId":{"type":["string","null"],"format":"uuid"},"extractionTurnId":{"type":["string","null"],"format":"uuid"},"skill":{"type":["null","object"],"allOf":[{"properties":{"sha256":{"type":"string"},"sizeBytes":{"type":"integer","format":"int32"},"fileCount":{"type":"integer","format":"int32"},"review":{"properties":{"name":{"type":"string"},"description":{"type":"string"},"assets":{"type":"array","items":{"type":"string"}},"lessons":{"type":"array","items":{"type":"string"}},"improvements":{"type":"array","items":{"type":"string"}},"checks":{"type":"array","items":{"properties":{"name":{"type":"string"},"command":{"type":"string"},"outcome":{"type":"string"},"details":{"type":"string"}},"required":["command","details","name","outcome"],"title":"WorkspaceSkillCheck"}}},"required":["assets","checks","description","improvements","lessons","name"],"title":"WorkspaceSkillReview"}},"required":["fileCount","review","sha256","sizeBytes"],"title":"WorkspaceSkillDescriptor"}]}},"required":["instructions","name","published","revision","workflowId"],"title":"WorkspaceWorkflowVersion"},"sessionId":{"type":"string","format":"uuid"},"turn":{"properties":{"turnId":{"type":"string","format":"uuid"},"status":{"type":"string"}},"required":["status","turnId"],"title":"AcceptedAgentTurn"}},"required":["sessionId","turn","workflow"],"title":"ExtractWorkspaceWorkflowSkillResponse"}}}}}}
+>
+  
+</StatusCodes>
+
+
+      

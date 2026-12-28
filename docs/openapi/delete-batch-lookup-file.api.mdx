@@ -5,7 +5,7 @@ description: "deleteBatchLookupFile"
 sidebar_label: "deleteBatchLookupFile"
 hide_title: true
 hide_table_of_contents: true
-api: eJyNUsuO1DAQ/BWrTiCZSVhuvoFmkFbaA0JwGuXgSXom1iZ21u4MRJH/HXWSWZaXxMmPcrWrqnsG20uCOeJkuW5RaYSBomUX/H0Dg4Y6Yvog4EMIj+Pw0XUEjcFG2xNTFPIMb3uCwWV0DTSch8FguYVGpKfRRWpgOI6kkeqWegszg6dBOImj8xfkXMnjNASfKAl+V5ayNJTq6AZR9C896q4s1Y2LnPX/kKDRE7fhp8vFFrcwKJpQjz15LpZYilmM5aJbyG/OK9v5c1h8OO7EyD7U456uSb3/dI/fJTyD+62yGmKoKSXnL0LYqYNNjhKrb3ZSHFQd/JUiqymMUd3kJEEayxYaV4pprf12925XImsMIXFvvYjaGrIaU4t1tXpXm/lf9D13g+k7F0NnnZeCY+wEW1M54iYDehsXDbO1/GU0lUYbEgtjnk820dfY5SzXTyPFCeZYaVxtdPYkwR1nNC7JvoE52y7RH+Lq4Fn+NXj1eZun1wr676K3S+snScl2o5yg8UjTbURzlV90f394OHw5IOcfub4LBQ==
+api: eJyNU02P0zAQ/SuWTyCFprDLgdxALdJKe0AITqsepvEkMXXtrD8KIcp/Z8ZJl0JZiUs78cwbv3lvPMoIbZDVg9xDrDu5K6Tr0UPUzt4pWUmFBiN+4OS9c4fUf9QGZSF78HCkjGfwKC19UHWbtKKkthT3EDuKPT4m7ZF6RZ+wkKHu8AiyGmUcesaE6LVt5TTtuDj0zgYMnH+zXvOfwlB73TOj5/gIKhVnrJwKebu+vYZmkPjm9uI7BGFdFI1LVtGvF7HTQTjfgtU/8/Bzl3fXXeZbRcPX1mC5zR7FTEsJaEgSkbUUvXc1hkDDUUWrbeCeb9c3zzEDddRU7qyoXTIqM4Q6q0f8MDM3rj6QVMX/qELik0Od+21j9o1cqWSpXJ2OaGOZuZYjOzeVJoNfNTNa28Zlo3Q07NSGMBs8BfH+0538m8JTcrN0vpyfACuxhaAxRFJ/ENHRkPaEPorBJS/OdAJnFESg/pQNc+/Xq5vVmtXrXYhHsExq2bh5MDEruHizDP8Hv6d1i/gjlr0BnS1O3nBuVuVBnmkQen4PhayWnb6Uhja1IyaMGMc9BPzqzTTx8WNCP9A5hSfwGvYsHL0PpQPHZEUDJuAVORIj8r2VfPF5eTAvBd36T9LLIdiBVQKT+IvCAw7nNzjtpgv3N9v77Zct7c0vbbNZtw==
 sidebar_class_name: "delete api-method"
 info_path: docs/openapi/docudevs-api
 custom_edit_url: null
@@ -62,7 +62,7 @@ deleteBatchLookupFile
 <StatusCodes
   id={undefined}
   label={undefined}
-  responses={{"200":{"description":"deleteBatchLookupFile 200 response"}}}
+  responses={{"200":{"description":"deleteBatchLookupFile 200 response"},"404":{"description":"Batch job was not found for this organization"},"409":{"description":"Lookup file cannot be deleted after batch processing begins"},"503":{"description":"Batch admission could not acquire the job lock"}}}
 >
   
 </StatusCodes>

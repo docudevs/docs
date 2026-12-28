@@ -1,0 +1,71 @@
+---
+id: list-batch-inputs
+title: "List admitted batch inputs by ascending index"
+description: "Revision is the total document count. Complete means every document has metadata. Older inputs may be missing. Pass nextAfter as after to continue."
+sidebar_label: "List admitted batch inputs by ascending index"
+hide_title: true
+hide_table_of_contents: true
+api: eJzNVUuP2zYQ/isETw3g2N5HAtS3TTYInBbpIkhPxh7G0thiQpEKOXJWMfTfO0NZsnbtRQMEBXqxJc3rm9c3e02wjXqx0mugrND3E51jzIKpyHinF/oT7kzkR2WiogIVeQKrcp/VJTpSma8dTdVbX1YWCVWJ4KLCHYbmqFRAZAFBDgRT9ZfNMSjjqpr4MzRqzWYmRuO2U3UHMSqHD3SzIdZiQ0gP5DmUI+NqnOqJ9hUGEITLnDFaE+mNwF8mpyyvIABHxCCp7bXjF9bb1iZnoZG8KqCCnwN+q01A9kKhxomOWYEl6MVeU1OJTaTAwHTbTgY3CVHv51vNqfILPlTW5yzegI3nHBlHuE12Gx9KoO7T1aWWim+gtvzl5cU4jjWlof8kzsV83rb3kn2svIsYxf5yPpe/x+1/UlrFSqq3Yo/SE+6w2EFVWZOlpsy+RDHej8BVQVpGpgv1xa/fSy9OyyyYuoH7mZRaQdBN3kh97b3lMRRpN2UjGYQAUkZDWMZTYMbl+PCTkcXFH9gctVd9FhPtamv1PSttjMWPqZ1nUi0xN/A5fT0jjeYHvmkI47/ieX2d9Au4fPX6vCtfhww/PK36OcCd6vJxHVajwJ3maUHa8TKtjolPDkUdpzuAHWfJPsmQFeTHiVu6jU++B074JVTDtAyjMRmGcTR6Z6HcwRbZobi8PrcqS7cDa3JVsZ5aMy/mUfmg2L1KeJPd9aldiqC+M9U5T2ojhvzLlFcYcbAFZ36kteo8/H7qgRsr9JxiClOCkkzwuxi8ml89FxLyRLvM7dZnX1XtYAfGwtpiqhvzZ+GFXrdIiVKZMBd61rP6LB2M2V5ItZ0N1TTSMGnRoX63rH6Lu6hu7pb66XEZhLf9qeB1zDDdAjGYqncQeTWJy9McbgCfFlINT+lwX6JI5Lawf5Z25KEvplfTuVSg8pFKSHxyINY/mdRS9kSYq5RHf4/WDd+cDF0uCPrBfQR6fyS9/+lxPKw/seKssmDS4NTBJrpLXVzpPjyrd4d/ohfDeUyt5B0ouHKivN+vIeLfwbatfO5OkdzV3EQZl3y4Rl+FD4cDyftQCxItR+0Z3f7IHXXv5SWYNIdngzzbjt8+HVb9hXquDP0ZcM04Zg8mVaAVGiwQcuEajt+JbrIMqzHQk3snwIedef/uMy/RP4U3M5I=
+sidebar_class_name: "get api-method"
+info_path: docs/openapi/docudevs-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"List admitted batch inputs by ascending index"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/document/batch/{guid}/inputs"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Revision is the total document count. Complete means every document has metadata. Older inputs may be missing. Pass nextAfter as after to continue.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"guid","in":"path","required":true,"schema":{"type":"string"}},{"name":"after","in":"query","explode":false,"schema":{"type":"integer","format":"int32","default":-1}},{"name":"limit","in":"query","explode":false,"schema":{"type":"integer","format":"int32","default":100}}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"200":{"description":"listBatchInputs 200 response","content":{"application/json":{"schema":{"properties":{"jobGuid":{"type":"string"},"revision":{"type":"integer","format":"int32"},"complete":{"type":"boolean"},"inputs":{"type":"array","items":{"properties":{"index":{"type":"integer","format":"int32"},"itemKey":{"type":["string","null"]},"fileName":{"type":"string"},"mediaType":{"type":"string"},"sizeBytes":{"type":"integer","format":"int64"},"sha256":{"type":"string"},"sourceJobGuid":{"type":["string","null"]},"sourceIndex":{"type":["integer","null"],"format":"int32"}},"required":["fileName","index","mediaType","sha256","sizeBytes"],"title":"BatchInputInfo"}},"nextAfter":{"type":["integer","null"],"format":"int32"}},"required":["complete","inputs","jobGuid","revision"],"title":"BatchInputPage"}}}},"400":{"description":"Invalid page bounds or job type"},"404":{"description":"Batch was not found for this organization"},"409":{"description":"Job is bound to a review"},"503":{"description":"Batch admission lock unavailable"}}}
+>
+  
+</StatusCodes>
+
+
+      

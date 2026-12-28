@@ -1,0 +1,71 @@
+---
+id: get-workspace-workflow
+title: "getWorkspaceWorkflow"
+description: "List revisions of an owned workflow in revision order."
+sidebar_label: "getWorkspaceWorkflow"
+hide_title: true
+hide_table_of_contents: true
+api: eJy1VktP20AQ/iurPbVSSniIHnKjgFqkSq2AlkPEYWKPk4W11+yuE9LI/70zfseJC7TqyY+d1873zWMjPcydnEwlzDHxH1bGPkbarJy8H8kQXWBV6pVJ5ER+Vc4Li0vl6NsJEwlIhFklGIpaS6ikkRDGhmgP5EiaFC2wkauQzMzR35G4SyHAu0qPhFKwEKNHy8FsZEIfJFwbJs2RVBxFCn5B7xafMmWRDHqb4Ui6YIExyMlG+nXKms5blcxJMjI2Bk9/skyFMs9HjXGIyF1t9ylDu6YPfE61Cek4Au32GVaJx3mh11imXyfHkvMVQabpz2HXjVax8v/FzfFpnt9zLlxKiKBj9ePDQ35sQ7cv54IkRa1KVgNDHhPPypCmWgUFZOMHxxY2nQBTy4B6VfrrIPRy8kdySQAzfTrCYC1wSpTH2P2zg5p+r0kliZcY9e3mjBa9Z4HvBdsKpNlMK7fAblgzYzRCwsfOZDbAG3SuIn4tNG2DTzKtuc52LlEqn1EOIgj8dXWlt1rBZ2+huMFtZt8ew6Oik45KIUnVPHvAwLMKaP0tKqp1GzG3gOPTj3uT5tQv/LT26F4JT6Q0npuspOUr5Bl9XO2SaBDmrTrZcw7Oof8jW3sqpKMJ9BcovqukYop4iTGV4Bs1qTCDxzcU1GAuAhPHkOwpMzozmafjoRx6UHogurZRTxsHrUpVgK19opVXXrORpmPdMBPP+ZZksWeywqfJwjaivbS20FR+B71dlzzqe2vp2FBtVNO9S+5BuxdVcMbK/L5vfavlNJlp+0ynuY26bXGft7rL/yz7bXGThBrC9U57nHYKaqcZVIXVC7Rp4q8O4wvtDoYGX54XCNKgX5hqGShmP830iRwvj8bFFjJutpDxpnWQFzM0MkXolaMLE2QXuHTi7PuV7C8szSG/MAMEcSHgjpzMWeFAXIKjovBiBWvhjaARSFfzYk3tV4SVkuOTEDzIZnqR7aODk4PDYgwY54nUbWHxnUSTANFZcXq9phm4f79ZVeXmCdhxqkEVkyezRdsuk0pgHZFgkdYOXAzdZBu7BV2E5TebGTj8YXWe8+9yYeEmHyoHM80MqHaWR1x3tqgl6IyDkbz6DMjWq1Are88fVrHwfieDSXt3XTHyvRjKRN0Pk3XXZx1M5/pUi5QABEprEUUpcBYEmHbD3dmLOPyGy58vb4nfvwGW1+cw
+sidebar_class_name: "get api-method"
+info_path: docs/openapi/docudevs-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"getWorkspaceWorkflow"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/v1/agent/workflows/{workflowId}"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+List revisions of an owned workflow in revision order.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"workflowId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}},{"name":"after","in":"query","explode":false,"schema":{"type":"integer","format":"int32","default":0}},{"name":"limit","in":"query","explode":false,"schema":{"type":"integer","format":"int32","default":25}}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"200":{"description":"getWorkspaceWorkflow 200 response","content":{"application/json":{"schema":{"properties":{"workflowId":{"type":"string","format":"uuid"},"versions":{"type":"array","items":{"properties":{"workflowId":{"type":"string","format":"uuid"},"revision":{"type":"integer","format":"int32"},"name":{"type":"string"},"instructions":{"type":"string"},"published":{"type":"boolean"},"sourceSessionId":{"type":["string","null"],"format":"uuid"},"sourceArtifactRevisionId":{"type":["string","null"],"format":"uuid"},"extractionTurnId":{"type":["string","null"],"format":"uuid"},"skill":{"type":["null","object"],"allOf":[{"properties":{"sha256":{"type":"string"},"sizeBytes":{"type":"integer","format":"int32"},"fileCount":{"type":"integer","format":"int32"},"review":{"properties":{"name":{"type":"string"},"description":{"type":"string"},"assets":{"type":"array","items":{"type":"string"}},"lessons":{"type":"array","items":{"type":"string"}},"improvements":{"type":"array","items":{"type":"string"}},"checks":{"type":"array","items":{"properties":{"name":{"type":"string"},"command":{"type":"string"},"outcome":{"type":"string"},"details":{"type":"string"}},"required":["command","details","name","outcome"],"title":"WorkspaceSkillCheck"}}},"required":["assets","checks","description","improvements","lessons","name"],"title":"WorkspaceSkillReview"}},"required":["fileCount","review","sha256","sizeBytes"],"title":"WorkspaceSkillDescriptor"}]}},"required":["instructions","name","published","revision","workflowId"],"title":"WorkspaceWorkflowVersion"}},"nextRevision":{"type":["integer","null"],"format":"int32"}},"required":["versions","workflowId"],"title":"WorkspaceWorkflowHistory"}}}}}}
+>
+  
+</StatusCodes>
+
+
+      

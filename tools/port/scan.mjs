@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
+import { inflateSync } from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 
 const ALLOWED_HOSTS = ['api.docudevs.ai', 'docs.docudevs.ai', 'docudevs.ai', 'example.com', 'example.org', 'json-schema.org', 'jqlang.org', 'learn.microsoft.com', 'context7.com', 'schemas.openxmlformats.org', 'pypi.org', 'example.openai.azure.com', 'example.cognitiveservices.azure.com'];
@@ -63,7 +64,31 @@ function isGenerated(file) {
   return GENERATED_PATHS.some((path) => file.startsWith(path));
 }
 
+function apiMetadataFindings(line, literals) {
+  const invalid = ['invalid compressed API metadata'];
+  try {
+    const encoded = line.slice('api: '.length);
+    const bytes = Buffer.from(encoded, 'base64');
+    if (bytes.toString('base64') !== encoded) return invalid;
+    const { buffer, engine } = inflateSync(bytes, { maxOutputLength: 1024 * 1024, info: true });
+    if (engine.bytesWritten !== bytes.length) return invalid;
+    const decoded = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+    const operation = JSON.parse(decoded);
+    if (typeof operation.method !== 'string' || typeof operation.path !== 'string') return invalid;
+    return [...new Set([
+      ...forbiddenFindings(line, literals),
+      ...lineFindings(decoded, true, literals),
+      ...lineFindings(JSON.stringify(operation), true, literals),
+    ])];
+  } catch {
+    return invalid;
+  }
+}
+
 export function addedLineFindings(file, line, literals) {
+  if (/^docs\/openapi\/[^/]+\.api\.mdx$/.test(file) && line.startsWith('api: ')) {
+    return apiMetadataFindings(line, literals);
+  }
   return isGenerated(file) ? forbiddenFindings(line, literals) : lineFindings(line, true, literals);
 }
 

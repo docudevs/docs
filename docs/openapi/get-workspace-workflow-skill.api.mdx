@@ -1,0 +1,71 @@
+---
+id: get-workspace-workflow-skill
+title: "getWorkspaceWorkflowSkill"
+description: "Download the exact captured package bytes for an owned revision."
+sidebar_label: "getWorkspaceWorkflowSkill"
+hide_title: true
+hide_table_of_contents: true
+api: eJy9VE1v2zAM/SuCThvgxk279ZBbt3ZDb8W+egh6YG0m1uJYqkQ7NQz/95GO7SRN9wUMO1mmxEfy8ZGNJlgGPZtrWGJBJxvrV4vcboK+j3SKIfHGkbGFnukruylyC6miDBU+QUIqAUelx1Q5SFYMoB5qwqAW1isoFL/nK4+VCYww0ZG2Dj0I3E3KgEukOw4X2Bnv+rifVybP+aUDD2sk9JJbowv+YY8hO3aPtJGkHFDGZ4+PpeFE9Ix8iZEOSYZr0LNGU+3EM5A3xZJfcm5rILaUpUl120Yj+JDo30KbgnCJfh+bTednDH4v7sHZImAQj7PTU/kc8vp+ILHiatl0MlVBWBhJxaLCnKnjCInlYAUJCDiXm6RjM/4eBKnZy8154ZrMNi7/kU1s/m0b4Y+SZ4vJt+79W/AeamGHcB1eCCJ8HTHejkm/g4AXb158ETI4e3vxwlW7z//8GVI0tKh3Z7bJUC7+o646Pd1uifzA9TDkM8xtldERR79Dux660rYdJqs1s72sh9RmOq6mcTdZ8ThZcbOTcRv3TWfroL82Dv0QmGJhO1L6PK5sUl5hFdTl7Y0+Hs/+Ug5rjqi4ogRDYCLFYaKuIXCrSG2gVmQVk8nBSdW29CrtnYLcpEDA+NWgFj2dnE9OpVHOBlpDJ6B+arhaNfKjhjFWwxwf5Njs9PsvtkmvFcInil0OPLScYenznRjnupryw64B/N0tt0jPDnbJ0AW52NsD20awEjKuW+Ca5oG199XnbSvmxxJ9zXY+VuANPEibeF2lJsiZ1bCAPOAvaHj1qZfia/WziobpK2T2KshL+ePjCuvDlSi77D9GHnlq7/lthpDyHpHqt9eXSYKO9hyPFpasx3FqPl5/4Un6ASmWRVw=
+sidebar_class_name: "get api-method"
+info_path: docs/openapi/docudevs-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"getWorkspaceWorkflowSkill"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/v1/agent/workflows/{workflowId}/versions/{revision}/skill"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Download the exact captured package bytes for an owned revision.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"workflowId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}},{"name":"revision","in":"path","required":true,"schema":{"type":"integer","format":"int32"}}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"200":{"description":"Captured version-1 skill package envelope","content":{"application/json":{"schema":{"properties":{"protocolVersion":{"type":"integer","format":"int32"},"files":{"type":"array","items":{"properties":{"path":{"type":"string"},"contentBase64":{"type":"string"},"sha256":{"type":"string"}},"required":["contentBase64","path","sha256"],"title":"WorkspaceSkillPackageFile"}}},"required":["files","protocolVersion"],"title":"WorkspaceSkillPackageEnvelope"}}}}}}
+>
+  
+</StatusCodes>
+
+
+      

@@ -1,0 +1,71 @@
+---
+id: add-workspace-workflow-revision
+title: "addWorkspaceWorkflowRevision"
+description: "Append a draft revision to an owned workflow."
+sidebar_label: "addWorkspaceWorkflowRevision"
+hide_title: true
+hide_table_of_contents: true
+api: eJzNVktz2zYQ/iscnNoZyYqkWGl1c+wcPD0kY7vNQePDClxKiEmCBUApqob/PbvgW5JdKdNDfZBBYF/Y/fbD7oWDlRXzhYAVpm641eYlivXWiueBCNFKozKndCrm4ibLMA0DCEIDkQsMbpSlk8DpANJAb1MMg1r9SgyEztAA696HpA1h+JUObQYSv1ZSD5UJEs7AQIIODceyFyl9kFJtjiwMhOIgMnBrWhv8O1cGybAzOQ6ElWtMQMz3wu0y1rTOqHRFkpE2CTjayXMViqIYNMbvQ0wy7TCVu+EfuKs9rBFCNBf4KIrnUhit+6jDHUtInZJhx0vIslhJn4jRN8uZ3HdMZYbT5BRa/iojO3LAkdE6l2zEnhSwOjcSH9HaKuG1zKJNRZrHMZf1ICW18g2FEYF0dVUus1J0E7boBzwoL0ZKTrmYA781CA5PAMJnkawVh/n3GzYjc2WqJu/G/K8P0dpOC07pHYWBNrQn9QbJYLDcBaotfvDii/+TJetA9N/Rx3eoIN8KK/K78ohrpGlrOmHxnwdEli9jZdfYDWupdYyQ/i/wMhD43RnwN3jKzeUxvCg66ah4SWKd5TeUjlUgjj9Hnk36FbNrmFzPTneR+gc/7hzaM8sTqRhvdV6i5gx5rj5uL+j7HrxPnIO16LrRgjHgqcxhcgoYpBNT0fuoOUNJJRTxBhPqkAs1qW/ky5s6Z+ZC6iSB9ESb0ZnOHR2/lkMHKn4lui5n1Q5alaoBW/sdCmvI65GReMu3POStRV2fJgv9ih6ktS3NMWH2vT2UODr01sKxgdqghnsX3K/avauC00YUz+dQepdnOuQ26NLiKW81Uf9FDz4rFIVPHU0Aa83TQqat81MBvfZzMdqMR348GTXjyWjfeihGm9IMh8V8/dA+xp++Q5LF2AKrpZY+hbb7R9QophH8dh3N3g+vP4w/DN9fzybD5TSSw4n8fTaNZjOIYCbeosXzLHhaj7QHapWwOy3zO9zY4ObLvTgcyJpDXjCEAgKT5LjTFStcBZ/AUle5YAs7HtPoiaNMuWBHgQZhpWT5JAQHZL/KI9keX02v3vl3hCpBXdFJIE1yQVPIoHlyO8PcAWs1L+vFI2TVr46eilEWg/JPV24875fYWIjNmAQ9OjqwYyTMe9NjAxGC45rRRar7/RIs/mniouBtAo2h6W1Byw0YBUsuAT0fobK8pjpGEFt8436/PFT98mvwWvQ1CaZMgRuIc/6iJQ8hvYGXGnBQD6P/eRSlt+MJuAmI5+RS6La0O3xiO63E0YzUatxIiZl7U/a50+tfPj8+kfCyGp0THbKOASYv/vXp0Vkz6vi9vYghXeVUdzovbfLfD4YEbZs=
+sidebar_class_name: "post api-method"
+info_path: docs/openapi/docudevs-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"addWorkspaceWorkflowRevision"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/v1/agent/workflows/{workflowId}/versions"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Append a draft revision to an owned workflow.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"workflowId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}},{"name":"Idempotency-Key","in":"header","required":true,"schema":{"type":"string"}}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={{"content":{"application/json":{"schema":{"properties":{"name":{"type":"string"},"instructions":{"type":"string"},"sourceSessionId":{"type":["string","null"],"format":"uuid"},"sourceArtifactRevisionId":{"type":["string","null"],"format":"uuid"}},"required":["instructions","name"],"title":"CreateWorkspaceWorkflowRequest"}}},"required":true}}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"201":{"description":"Workflow revision created or recovered by idempotency key","content":{"application/json":{"schema":{"properties":{"workflowId":{"type":"string","format":"uuid"},"revision":{"type":"integer","format":"int32"},"name":{"type":"string"},"instructions":{"type":"string"},"published":{"type":"boolean"},"sourceSessionId":{"type":["string","null"],"format":"uuid"},"sourceArtifactRevisionId":{"type":["string","null"],"format":"uuid"},"extractionTurnId":{"type":["string","null"],"format":"uuid"},"skill":{"type":["null","object"],"allOf":[{"properties":{"sha256":{"type":"string"},"sizeBytes":{"type":"integer","format":"int32"},"fileCount":{"type":"integer","format":"int32"},"review":{"properties":{"name":{"type":"string"},"description":{"type":"string"},"assets":{"type":"array","items":{"type":"string"}},"lessons":{"type":"array","items":{"type":"string"}},"improvements":{"type":"array","items":{"type":"string"}},"checks":{"type":"array","items":{"properties":{"name":{"type":"string"},"command":{"type":"string"},"outcome":{"type":"string"},"details":{"type":"string"}},"required":["command","details","name","outcome"],"title":"WorkspaceSkillCheck"}}},"required":["assets","checks","description","improvements","lessons","name"],"title":"WorkspaceSkillReview"}},"required":["fileCount","review","sha256","sizeBytes"],"title":"WorkspaceSkillDescriptor"}]}},"required":["instructions","name","published","revision","workflowId"],"title":"WorkspaceWorkflowVersion"}}}}}}
+>
+  
+</StatusCodes>
+
+
+      

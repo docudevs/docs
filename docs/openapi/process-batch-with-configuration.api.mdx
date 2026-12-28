@@ -5,7 +5,7 @@ description: "processBatchWithConfiguration"
 sidebar_label: "processBatchWithConfiguration"
 hide_title: true
 hide_table_of_contents: true
-api: eJy9lMFu2zAMQH9F4GkDtDpru8N869ph6GUrug07BDkwMhOrtSVXopMGgf99oOwEbt1iGAbsZECmH8knk3tgXEfI57BENiUsNPiGArL17rqAHJrgDcX4Sd7+slxeerey67aPAA0NBqyJKQhkDw5rghzWrS1Ag3VCQC5BQ6CH1gYqIOfQkoZoSqoR8j3wrpFvIgfr1tB1+ogx42Rf5ezfmRzQHDkPLYUdaKDHpvIFQb7CKr4AmsPS+4pQOnZtVcGi6xaSPzbeRYoSeTqbyaOgaIJtkp4/6FOns5k6MEBLu0yOhYJNU1mTorK7KKj9qKgmyCWx7RPf+eUX8T1tW0ONj5femTYEcmY3CrGOaU0BNKx8qJH7o7NTcTXyOj/SJ6yFBrZcCSy1dxkImW4P7XSdkM5n51MpKVzd+aXyQT25Y7XFqJxntfKtKyABPr4GGNxat06QyhqOamu5VFyS6uvkQ5pAG0tbFRmZhPthdvYaF4vaxijVGN9WRaoHTTKSyEKsvLlPqv7iukUhcenTWPnIaXq4hByywpu2JsdZmsJsL/PTZQMtk57ePfGU7Sej0aV/euXTHQ/3cuVNe0WbqC5uruF5rceXV0PysdCLm+sT9RmjpchqizvFXiRvKLDa+TaoQ8VR3hTICBo2FGLPfn9ydjITzdJnjen3HeZvSKJ61yJJPbf0pM7jH8v0yFlToXUCbkOVJiEJnMOhHNDDItOQD0toSAgaph4lbLpkFhpKuZ98Dvv9EiP9DFXXyXG/L2TRFTbispIRGVbGPe1G22WDVStFg6yJDQYrwS9/+Kzb4xKAN7fDGL5VoF+2MByi241zHopJAmT1/cecU5vdotNQEhYUkoA+7sIYanhEmGw8MXecl5tv339A1/0Gsh9R+Q==
+api: eJy1VE1v2zAM/SuCThuQ1VnbHZZb1w5DL1uRbdihyEGR6VitbbkSnTYw/N9Hyh916mTDUOyS2Bb1SD4+vlqi2ni5uJVrhTqVq5m0JTiFxhbXsVzI0lkN3n/i018G00tbJGZTtRFyJkvlVA4IjkFqWdAL3dpUJqZDUzCCwpSeHTxUxgFhoqtgJr1OIVdyUUvclXzHozPFRjbNbIDR42Rf+dvrMdEpPeA8VOB29AJPZWZjOk5U5g8AET3WZqC446LKMrkaQ9Jt0AjxErbGt7TsocfgtTNlYGwhl3BH0aIjlsoTJhGYgggTELHVVQ4FCm0r+o1NkhC5InE2pyjjhaMs8AhxeOjS/b1+UyBswA31z2RiXa6QCqKjs1PiaMWE+tIWHjxfPZ3P+W+/+j/qQdAV0WNQKpofUiuMosoyMzpERXeeoepRlYRKqkPTJr6z6y8soOkcZzJXT5RSV85BoXejkOcGJ42NhXI7oE+wqH80mDFYaO/SgUJY9u00DSOdz8+npIRwQcDCOrEnWvGovCgsioSmGcsA8PEYwEgSDEJ8oRePRHKQR1sn9mlaGQiPVCPjfpifHcNVcW48K4U1lcWhHqUDIwGZETOr7wNV/zBuphAwtcEnrMdgB7SYCxn1Ko6CqKOaDaGJOrSIe3q3x1NUT3a9CWuU2DDjbi5XBHsFWy8ubq4nizUcXvUrNCKULpyIz8qTxJCGshNomeQtqU7sbOWGvfN8EitUhE+nvsV+f3J2Mmeauc9cBfl2298lES3XTJJ4ydJenYNiEZ4wKjNFXkHAlcvCJgQCb2VfDt1unXkmF52rdgnpacojh01dk5Sd8nwIt67XysNPlzUNf24tip07Nl6tM16RzkPuYTeyy63KKi5asu9NYl80OOz9fzG7g/S11R5w4ufCV/ziDFd+uOOjXbxZdv7xVhzL331UxW6cs68rTO7fmHt1zqkMmhVdSkHFZJNMQBt3oTWUOEKYWDUzNyz6zbfvP8gofgMUq93A
 sidebar_class_name: "post api-method"
 info_path: docs/openapi/docudevs-api
 custom_edit_url: null
@@ -47,7 +47,7 @@ processBatchWithConfiguration
 </Heading>
 
 <ParamsDetails
-  parameters={[{"name":"guid","in":"path","required":true,"schema":{"type":"string"}},{"name":"configurationName","in":"path","required":true,"schema":{"type":"string"}},{"name":"trace","in":"query","explode":false,"schema":{"type":["boolean","null"]}}]}
+  parameters={[{"name":"guid","in":"path","required":true,"schema":{"type":"string"}},{"name":"configurationName","in":"path","required":true,"schema":{"type":"string"}},{"name":"trace","in":"query","explode":false,"schema":{"type":["boolean","null"]}},{"name":"expectedRevision","in":"query","description":"Reject processing if the batch document count differs from this reviewed revision","explode":false,"schema":{"type":["integer","null"],"format":"int32"}}]}
 >
   
 </ParamsDetails>

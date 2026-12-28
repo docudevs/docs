@@ -5,7 +5,7 @@ description: "downloadLookupFile"
 sidebar_label: "downloadLookupFile"
 hide_title: true
 hide_table_of_contents: true
-api: eJyFUstu2zAQ/BViTi3A2m560y1A0iJAD0XRngwf1tLaYiORDLlyKgj692Il2cgT1YWP4ezOjmaA0DGj2KIM/uCOXSJxwWNnESLPh7sKBarw6JtA1fcQ7rv41TUMi0iJWhZOWmGAp5ZRzIuF8ygQSWpYJH7oXOIKhaSOLXJZc0soBkgflZMlOX/EOO70cY7BZ86KX202ulScy+TipO0tMeZqszFnIqxOI+xFqRRj48ppkvWfrPzh3f4Wh5BaEhTYO0+px6if/W9/WLQsdVCrjiyTN1KjwPqZr+tBzRnXzUT8dJiZzh/CpMVJo2JuQtnd8Cmb6x93eNn7AuqmZS8mplByzs4flbAyt5QdZzGP1BsJpgz+xElMH7pkqoWUFalICBYnTnmu/Xn1ZbXBaBFDlpYmq5afeh7ZzDObZehn2i5uCv+VdWzIeS3WpUax2ZCXQbMolrw89WRnUYcs+nwY9pT5d2rGUa8fOk49iu3O4kTJ0V4d2w6oXNZ9heJATeZXyi6BwIefSxg/Gti3FS+X5Hu1h5pOT7C45/6c73E3WtRMFaep/wxdlyVHeUJ6FT4N+CUp325/YRz/AWleNgQ=
+api: eJyFU01v2zAM/SsCTxvgJdnWy3wr1m4osMOwj1ORA2PTtlZHUiU6nWH4v4+0kyBpWuxkyuQjHx/JARjrBPk9FN5Vtu4isvUO1hn4QPPjroQcSv/kWo/lN+8fuvDFtgQZBIy4JaaoGQZw8pDQ6ZOBdWIH5EbsSI+djSSJOHaUQSoa2iLkA3AfFJM4WlfDOK41OAXvEiX1f1it9FNSKqINE7eXyBiJMwegFJRumBwrFENobTF1svyTFD+8Wj+DysctCg421mHshdE4ZnC1urpk8flUMeOjaSc6plI+T5iM82wq37kSphSfLlP8ZC+qnAGtEK+j5d6UnuYcQqhojOVkRGwskRGU1P80kW4kvvE6vpp4mpdMI4fl2ayXgw5sXM4k3lUz0rrKT/pYblWgG190N7RL5vr7HTyvfXSqsRXdTYi+oJREUwUszC0mS4lFlt6wN0JgR5FN77sofc6gpJ6puwzEm+bc7xcfFysVMPjEW5zGt1+0Q8tm7tnsmz7jdpww019ehhZlLSVZF1v1zYI8X/4M8v0On2oim9kIBQ0fhg0m+h3bcdTfjx3JpuT3Yu4wWtyoYnIPpU1qi/4VtokumB2XFN782B/IWyNVX2S8/4muV3mw7fQl5gP1h5sb1xLXEJYUp/qz67ooKPAJ6OIg9OiOm/L19pds1z+bLmpY
 sidebar_class_name: "get api-method"
 info_path: docs/openapi/docudevs-api
 custom_edit_url: null
@@ -62,7 +62,7 @@ downloadLookupFile
 <StatusCodes
   id={undefined}
   label={undefined}
-  responses={{"200":{"description":"downloadLookupFile 200 response","content":{"application/json":{"schema":{"type":"string","format":"binary"}}}}}}
+  responses={{"200":{"description":"downloadLookupFile 200 response","content":{"application/json":{"schema":{"type":"string","format":"binary"}}}},"404":{"description":"Configuration or lookup file was not found"},"409":{"description":"Stored lookup file integrity does not match its metadata"}}}
 >
   
 </StatusCodes>

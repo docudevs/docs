@@ -94,6 +94,15 @@ paths:
       tags:
       - agent
       operationId: chat
+      parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       requestBody:
         content:
           application/json:
@@ -340,6 +349,14 @@ paths:
         \ tokens cannot start runs."
       operationId: startCaseAgentRun
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -529,6 +546,14 @@ paths:
         \ records table versions are pinned when the job starts."
       operationId: startCaseClassify
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -623,6 +648,14 @@ paths:
       description: "Idempotent: committing a queued job returns it unchanged."
       operationId: commitCaseClassify
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -890,6 +923,14 @@ paths:
         \ carrying the agent actor marker may only leave feedback."
       operationId: reviewCaseClassifyResult
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -1071,6 +1112,14 @@ paths:
       - cases
       operationId: uploadCaseDocument
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -1113,6 +1162,10 @@ paths:
           description: Document upload admission is unavailable
         "201":
           description: Document uploaded successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaseDocument"
   /cases/{caseId}/documents/{documentId}:
     get:
       tags:
@@ -1341,6 +1394,14 @@ paths:
         \ a gate."
       operationId: startCaseHoldoutEval
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -1556,6 +1617,14 @@ paths:
         human decision.
       operationId: evaluateCaseMemoEntry
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -1766,6 +1835,14 @@ paths:
         \ blocks to upload/blocks/{index}, then call commit."
       operationId: createCaseRecordImport
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -1824,6 +1901,14 @@ paths:
         \ it unchanged."
       operationId: commitCaseRecordImport
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -1872,6 +1957,14 @@ paths:
         merged. Staged input is kept for 7 days after a failure.
       operationId: retryCaseRecordImport
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -2049,6 +2142,14 @@ paths:
         \ it. Poll the returned job or import."
       operationId: putCaseRecord
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -2085,6 +2186,14 @@ paths:
       summary: Delete one record
       operationId: deleteCaseRecord
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -2114,6 +2223,14 @@ paths:
       summary: "Upsert and delete up to 1,000 records or 10 MB in one call"
       operationId: batchCaseRecords
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -2261,6 +2378,14 @@ paths:
         \ codes with counts."
       operationId: activateCaseTree
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -2429,6 +2554,14 @@ paths:
       - cases
       operationId: uploadCaseDocumentLegacy
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -2490,6 +2623,15 @@ paths:
       tags:
       - compare
       operationId: submitCompare
+      parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       requestBody:
         content:
           multipart/form-data:
@@ -2561,6 +2703,14 @@ paths:
       - compare
       operationId: submitCompareExport
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: compareGuid
         in: path
         required: true
@@ -2842,6 +2992,10 @@ paths:
         schema:
           type: string
       responses:
+        "404":
+          description: Configuration or lookup file was not found
+        "409":
+          description: Stored lookup file integrity does not match its metadata
         "200":
           description: downloadLookupFile 200 response
           content:
@@ -2859,6 +3013,20 @@ paths:
         required: true
         schema:
           type: string
+      - name: runtimeArtifactType
+        in: query
+        description: "Runtime representation to compile: text or reference-jsonl."
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
+          enum:
+          - text
+          - reference-jsonl
+          allowableValues:
+          - text
+          - reference-jsonl
       requestBody:
         content:
           multipart/form-data:
@@ -2994,6 +3162,15 @@ paths:
       tags:
       - contract-analysis-runs
       operationId: createContractAnalysisRun
+      parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       requestBody:
         content:
           application/json:
@@ -3413,6 +3590,14 @@ paths:
       - document
       operationId: analyzeDocument
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: ocr
         in: query
         explode: false
@@ -3465,6 +3650,15 @@ paths:
       tags:
       - batch
       operationId: createBatch
+      parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       requestBody:
         content:
           application/json:
@@ -3477,6 +3671,83 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/BatchCreateResponse"
+  /document/batch/{guid}/inputs:
+    get:
+      tags:
+      - batch
+      summary: List admitted batch inputs by ascending index
+      description: Revision is the total document count. Complete means every document
+        has metadata. Older inputs may be missing. Pass nextAfter as after to continue.
+      operationId: listBatchInputs
+      parameters:
+      - name: guid
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: after
+        in: query
+        explode: false
+        schema:
+          type: integer
+          format: int32
+          default: -1
+      - name: limit
+        in: query
+        explode: false
+        schema:
+          type: integer
+          format: int32
+          default: 100
+      responses:
+        "400":
+          description: Invalid page bounds or job type
+        "404":
+          description: Batch was not found for this organization
+        "409":
+          description: Job is bound to a review
+        "503":
+          description: Batch admission lock unavailable
+        "200":
+          description: listBatchInputs 200 response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BatchInputPage"
+  /document/batch/{guid}/inputs/{index}:
+    get:
+      tags:
+      - batch
+      summary: Download a verified batch input up to 50 MiB
+      operationId: downloadBatchInput
+      parameters:
+      - name: guid
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: index
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "404":
+          description: Batch or input not found
+        "409":
+          description: Input content does not match the stored receipt
+        "413":
+          description: Input exceeds the interactive sample limit
+        "503":
+          description: Batch input storage unavailable
+        "200":
+          description: downloadBatchInput 200 response
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
   /document/batch/{guid}/lookup-file:
     get:
       tags:
@@ -3489,6 +3760,10 @@ paths:
         schema:
           type: string
       responses:
+        "404":
+          description: Batch job or lookup file was not found
+        "409":
+          description: Stored lookup file integrity does not match its metadata
         "200":
           description: downloadBatchLookupFile 200 response
           content:
@@ -3506,6 +3781,20 @@ paths:
         required: true
         schema:
           type: string
+      - name: runtimeArtifactType
+        in: query
+        description: "Runtime representation to compile: text or reference-jsonl."
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
+          enum:
+          - text
+          - reference-jsonl
+          allowableValues:
+          - text
+          - reference-jsonl
       requestBody:
         content:
           multipart/form-data:
@@ -3522,6 +3811,12 @@ paths:
                 explode: false
         required: true
       responses:
+        "404":
+          description: Batch job was not found for this organization
+        "409":
+          description: Lookup file cannot be changed after batch processing begins
+        "503":
+          description: Batch admission could not acquire the job lock
         "200":
           description: uploadBatchLookupFile 200 response
           content:
@@ -3540,6 +3835,12 @@ paths:
         schema:
           type: string
       responses:
+        "404":
+          description: Batch job was not found for this organization
+        "409":
+          description: Lookup file cannot be deleted after batch processing begins
+        "503":
+          description: Batch admission could not acquire the job lock
         "200":
           description: deleteBatchLookupFile 200 response
   /document/batch/{guid}/process:
@@ -3553,6 +3854,16 @@ paths:
         required: true
         schema:
           type: string
+      - name: expectedRevision
+        in: query
+        description: Reject processing if the batch document count differs from this
+          reviewed revision
+        explode: false
+        schema:
+          type:
+          - integer
+          - "null"
+          format: int32
       requestBody:
         content:
           application/json:
@@ -3594,6 +3905,16 @@ paths:
           type:
           - boolean
           - "null"
+      - name: expectedRevision
+        in: query
+        description: Reject processing if the batch document count differs from this
+          reviewed revision
+        explode: false
+        schema:
+          type:
+          - integer
+          - "null"
+          format: int32
       responses:
         "404":
           description: Batch job or configuration was not found
@@ -3631,6 +3952,91 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/BatchScheduleResponse"
+  /document/batch/{guid}/selections:
+    post:
+      tags:
+      - batch
+      summary: Run a pilot or the remaining inputs of a draft batch
+      description: Provide a saved configuration and the reviewed revision. Select
+        1–100 ordered distinct indices or a finished pilot job to skip its successes.
+        Pass the preview fingerprint to guard the recipe. Retry with the same key
+        and request to recover the child job.
+      operationId: startBatchSelection
+      parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
+      - name: guid
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BatchSelectionRequest"
+        required: true
+      responses:
+        "400":
+          description: Invalid selection
+        "404":
+          description: Source batch or configuration not found
+        "409":
+          description: "Stale, incompatible, empty or conflicting selection"
+        "503":
+          description: Batch admission lock unavailable
+        "200":
+          description: startBatchSelection 200 response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BatchCreateResponse"
+  /document/batch/{guid}/selections/preview:
+    post:
+      tags:
+      - batch
+      summary: Preview a pilot or the remaining inputs of a draft batch
+      description: "Returns ordered source indices, pilot exclusions and a recipe\
+        \ fingerprint without starting a job."
+      operationId: previewBatchSelection
+      parameters:
+      - name: guid
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BatchSelectionRequest"
+        required: true
+      responses:
+        "400":
+          description: Invalid selection
+        "404":
+          description: Source batch or configuration not found
+        "409":
+          description: "Stale, incompatible or empty selection"
+        "503":
+          description: Batch admission lock unavailable
+        "200":
+          description: previewBatchSelection 200 response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BatchSelectionPreview"
   /document/batch/{guid}/upload:
     post:
       tags:
@@ -3642,6 +4048,15 @@ paths:
         required: true
         schema:
           type: string
+      - name: Idempotency-Key
+        in: header
+        description: "Optional stable item identifier within this batch. Use 1–128\
+          \ ASCII letters, digits, dots, underscores, colons or hyphens. Replaying\
+          \ the same bytes returns the original index. Omit to append."
+        schema:
+          type:
+          - string
+          - "null"
       requestBody:
         content:
           multipart/form-data:
@@ -3660,6 +4075,8 @@ paths:
       responses:
         "404":
           description: Batch processing job was not found for this organization
+        "400":
+          description: Invalid item key or job type
         "409":
           description: Batch upload conflicts with the current job or review state
         "503":
@@ -3676,6 +4093,14 @@ paths:
       - document
       operationId: generateSchema
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: instructionsText
         in: query
         explode: false
@@ -3723,6 +4148,14 @@ paths:
       - document
       operationId: ocrDocumentSync
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: format
         in: query
         explode: false
@@ -3769,6 +4202,14 @@ paths:
       - document
       operationId: ocrDocument
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: guid
         in: path
         required: true
@@ -3803,6 +4244,14 @@ paths:
       - document
       operationId: processDocument
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: guid
         in: path
         required: true
@@ -3862,6 +4311,14 @@ paths:
       - document
       operationId: processDocumentWithConfiguration
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: guid
         in: path
         required: true
@@ -3929,6 +4386,15 @@ paths:
       tags:
       - document
       operationId: uploadDocument
+      parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       requestBody:
         content:
           multipart/form-data:
@@ -3956,6 +4422,15 @@ paths:
       tags:
       - document
       operationId: uploadFiles
+      parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       requestBody:
         content:
           multipart/form-data:
@@ -4012,6 +4487,14 @@ paths:
       - document
       operationId: uploadFilesSync
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: configuration
         in: query
         explode: false
@@ -4723,6 +5206,20 @@ paths:
           type:
           - string
           - "null"
+      - name: isBatch
+        in: query
+        explode: false
+        schema:
+          type:
+          - boolean
+          - "null"
+      - name: clientReference
+        in: query
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
       responses:
         "200":
           description: listJobs 200 response
@@ -5404,6 +5901,14 @@ paths:
       - job
       operationId: applyPdfAcroFormFieldDefinitions
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: parentGuid
         in: path
         required: true
@@ -5649,6 +6154,14 @@ paths:
       - contract-analysis-evaluations
       operationId: startContractAnalysisEvaluation
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -5787,6 +6300,14 @@ paths:
       - knowledge-base-profiles
       operationId: generateContractAnalysisProfile
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -6123,6 +6644,14 @@ paths:
         \ count as roles until a person or API client records them."
       operationId: suggestContractAnalysisSourceRoles
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -6432,6 +6961,14 @@ paths:
       - contract-analysis-trials
       operationId: createContractAnalysisTrial
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: caseId
         in: path
         required: true
@@ -7225,6 +7762,15 @@ paths:
       tags:
       - operations
       operationId: submitOperation
+      parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       requestBody:
         content:
           application/json:
@@ -7304,6 +7850,14 @@ paths:
       - operations
       operationId: createGenerativeTask
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: parentJobId
         in: path
         required: true
@@ -7640,6 +8194,14 @@ paths:
       - submission-portals
       operationId: submit
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: id
         in: path
         required: true
@@ -7715,6 +8277,14 @@ paths:
       - template
       operationId: fill
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: name
         in: path
         required: true
@@ -7782,6 +8352,14 @@ paths:
       - document
       operationId: uploadTemplate
       parameters:
+      - name: X-Client-Reference
+        in: header
+        description: Optional label for finding the jobs this request creates. 1–200
+          printable ASCII characters without surrounding spaces.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
       - name: name
         in: path
         required: true
@@ -8084,7 +8662,9 @@ paths:
         "200":
           description: "Server-sent agent session events. An agent.turn.needs_input\
             \ event includes turnId, status, and questionId. An agent.workspace.state_changed\
-            \ event includes turnId, status, and workspaceRuntime."
+            \ event includes turnId, status, and workspaceRuntime. An agent.message.snapshot\
+            \ event includes turnId, status, text, generation, and progressSequence;\
+            \ snapshots are provisional while status is RUNNING."
           content:
             text/event-stream:
               schema:
@@ -8117,6 +8697,8 @@ paths:
     post:
       tags:
       - agent-sessions
+      description: Upload a private attachment. Document workspaces accept XLSX workbooks
+        without macros and static PDFs up to 50 MiB per file.
       operationId: uploadAgentSessionFile
       parameters:
       - name: sessionId
@@ -8349,6 +8931,258 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AcceptedAgentTurn"
+  /v1/agent/workflows:
+    get:
+      tags:
+      - agent-workflows
+      description: List the newest revision of each owned workflow.
+      operationId: listWorkspaceWorkflows
+      parameters:
+      - name: after
+        in: query
+        explode: false
+        schema:
+          type:
+          - string
+          - "null"
+          format: uuid
+      - name: limit
+        in: query
+        explode: false
+        schema:
+          type: integer
+          format: int32
+          default: 25
+      responses:
+        "200":
+          description: listWorkspaceWorkflows 200 response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceWorkflowPage"
+    post:
+      tags:
+      - agent-workflows
+      description: Create a private reviewed-workflow draft.
+      operationId: createWorkspaceWorkflow
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWorkspaceWorkflowRequest"
+        required: true
+      responses:
+        "201":
+          description: Workflow draft created or recovered by idempotency key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceWorkflowVersion"
+  /v1/agent/workflows/extractions:
+    post:
+      tags:
+      - agent-workflows
+      description: Extract a private skill draft from an accepted retained result.
+      operationId: extractWorkspaceWorkflowSkill
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExtractWorkspaceWorkflowSkillRequest"
+        required: true
+      responses:
+        "202":
+          description: Skill extraction turn accepted or recovered by idempotency
+            key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExtractWorkspaceWorkflowSkillResponse"
+  /v1/agent/workflows/{workflowId}:
+    get:
+      tags:
+      - agent-workflows
+      description: List revisions of an owned workflow in revision order.
+      operationId: getWorkspaceWorkflow
+      parameters:
+      - name: workflowId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: after
+        in: query
+        explode: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: limit
+        in: query
+        explode: false
+        schema:
+          type: integer
+          format: int32
+          default: 25
+      responses:
+        "200":
+          description: getWorkspaceWorkflow 200 response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceWorkflowHistory"
+  /v1/agent/workflows/{workflowId}/runs:
+    post:
+      tags:
+      - agent-workflows
+      description: "Run an instructions-only revision against two XLSX files, or a\
+        \ skill-backed revision against one to ten supported inputs."
+      operationId: startWorkspaceWorkflowRun
+      parameters:
+      - name: workflowId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RunWorkspaceWorkflowRequest"
+        required: true
+      responses:
+        "202":
+          description: Run accepted or recovered by client message ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceWorkflowRun"
+        "409":
+          description: Revision is unpublished or the workspace already has a different
+            turn
+  /v1/agent/workflows/{workflowId}/runs/{runId}:
+    get:
+      tags:
+      - agent-workflows
+      description: Read the current status of a reviewed workflow run.
+      operationId: getWorkspaceWorkflowRun
+      parameters:
+      - name: workflowId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: runId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: getWorkspaceWorkflowRun 200 response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceWorkflowRun"
+  /v1/agent/workflows/{workflowId}/versions:
+    post:
+      tags:
+      - agent-workflows
+      description: Append a draft revision to an owned workflow.
+      operationId: addWorkspaceWorkflowRevision
+      parameters:
+      - name: workflowId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWorkspaceWorkflowRequest"
+        required: true
+      responses:
+        "201":
+          description: Workflow revision created or recovered by idempotency key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceWorkflowVersion"
+  /v1/agent/workflows/{workflowId}/versions/{revision}/publish:
+    post:
+      tags:
+      - agent-workflows
+      description: Publish one reviewed revision for verified runs.
+      operationId: publishWorkspaceWorkflowRevision
+      parameters:
+      - name: workflowId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: revision
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: publishWorkspaceWorkflowRevision 200 response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceWorkflowVersion"
+  /v1/agent/workflows/{workflowId}/versions/{revision}/skill:
+    get:
+      tags:
+      - agent-workflows
+      description: Download the exact captured package bytes for an owned revision.
+      operationId: getWorkspaceWorkflowSkill
+      parameters:
+      - name: workflowId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: revision
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: Captured version-1 skill package envelope
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceSkillPackageEnvelope"
 components:
   schemas:
     AcceptTestCaseProposalRequest:
@@ -8973,6 +9807,62 @@ components:
       required:
       - jobGuid
       - maxConcurrency
+    BatchInputInfo:
+      properties:
+        index:
+          type: integer
+          format: int32
+        itemKey:
+          type:
+          - string
+          - "null"
+        fileName:
+          type: string
+        mediaType:
+          type: string
+        sizeBytes:
+          type: integer
+          format: int64
+        sha256:
+          type: string
+        sourceJobGuid:
+          type:
+          - string
+          - "null"
+        sourceIndex:
+          type:
+          - integer
+          - "null"
+          format: int32
+      required:
+      - fileName
+      - index
+      - mediaType
+      - sha256
+      - sizeBytes
+    BatchInputPage:
+      properties:
+        jobGuid:
+          type: string
+        revision:
+          type: integer
+          format: int32
+        complete:
+          type: boolean
+        inputs:
+          type: array
+          items:
+            $ref: "#/components/schemas/BatchInputInfo"
+        nextAfter:
+          type:
+          - integer
+          - "null"
+          format: int32
+      required:
+      - complete
+      - inputs
+      - jobGuid
+      - revision
     BatchScheduleResponse:
       properties:
         jobGuid:
@@ -8986,6 +9876,61 @@ components:
       - jobGuid
       - scheduled
       - status
+    BatchSelectionPreview:
+      properties:
+        revision:
+          type: integer
+          format: int32
+        indices:
+          type: array
+          items:
+            type: integer
+            format: int32
+        recipeFingerprint:
+          type: string
+        retryCount:
+          type: integer
+          format: int32
+          description: Selected inputs that belonged to the pilot and did not complete
+            successfully
+        excludedIndices:
+          type: array
+          items:
+            type: integer
+            format: int32
+      required:
+      - excludedIndices
+      - indices
+      - recipeFingerprint
+      - retryCount
+      - revision
+    BatchSelectionRequest:
+      properties:
+        revision:
+          type: integer
+          format: int32
+        configurationName:
+          type: string
+        indices:
+          type:
+          - array
+          - "null"
+          items:
+            type: integer
+            format: int32
+        pilotJobGuid:
+          type:
+          - string
+          - "null"
+        expectedRecipeFingerprint:
+          type:
+          - string
+          - "null"
+          description: Recipe fingerprint returned by the selection preview
+          pattern: "[0-9a-f]{64}"
+      required:
+      - configurationName
+      - revision
     BatchUploadResponse:
       properties:
         jobGuid:
@@ -10985,6 +11930,25 @@ components:
       - idempotencyKey
       - reason
       - resultFingerprint
+    CreateWorkspaceWorkflowRequest:
+      properties:
+        name:
+          type: string
+        instructions:
+          type: string
+        sourceSessionId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        sourceArtifactRevisionId:
+          type:
+          - string
+          - "null"
+          format: uuid
+      required:
+      - instructions
+      - name
     DatasetClassifyDefaults:
       properties:
         targetDepth:
@@ -12310,6 +13274,41 @@ components:
           type:
           - string
           - "null"
+    ExtractWorkspaceWorkflowSkillRequest:
+      properties:
+        name:
+          type: string
+        sessionId:
+          type: string
+          format: uuid
+        sourceArtifactRevisionId:
+          type: string
+          format: uuid
+        clientMessageId:
+          type: string
+        workflowId:
+          type:
+          - string
+          - "null"
+          format: uuid
+      required:
+      - clientMessageId
+      - name
+      - sessionId
+      - sourceArtifactRevisionId
+    ExtractWorkspaceWorkflowSkillResponse:
+      properties:
+        workflow:
+          $ref: "#/components/schemas/WorkspaceWorkflowVersion"
+        sessionId:
+          type: string
+          format: uuid
+        turn:
+          $ref: "#/components/schemas/AcceptedAgentTurn"
+      required:
+      - sessionId
+      - turn
+      - workflow
     ExtractionMode:
       enum:
       - SIMPLE
@@ -13032,6 +14031,19 @@ components:
           - string
           - "null"
         runtimeArtifactType:
+          type:
+          - string
+          - "null"
+        sha256:
+          type:
+          - string
+          - "null"
+        sizeBytes:
+          type:
+          - integer
+          - "null"
+          format: int64
+        runtimeSha256:
           type:
           - string
           - "null"
@@ -14362,6 +15374,10 @@ components:
           - "null"
           format: date-time
         clientRunStatus:
+          type:
+          - string
+          - "null"
+        clientReference:
           type:
           - string
           - "null"
@@ -16944,6 +17960,26 @@ components:
           type: string
       required:
       - secret
+    RunWorkspaceWorkflowRequest:
+      properties:
+        revision:
+          type: integer
+          format: int32
+        sessionId:
+          type: string
+          format: uuid
+        clientMessageId:
+          type: string
+        inputFileIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - clientMessageId
+      - inputFileIds
+      - revision
+      - sessionId
     SaveAgentRunReportRequest:
       description: "The report a run saves: what it found, what it proposed and what\
         \ it could not decide"
@@ -19260,3 +20296,185 @@ components:
             is warm or suspended.
       required:
       - state
+    WorkspaceSkillCheck:
+      properties:
+        name:
+          type: string
+        command:
+          type: string
+        outcome:
+          type: string
+        details:
+          type: string
+      required:
+      - command
+      - details
+      - name
+      - outcome
+    WorkspaceSkillDescriptor:
+      properties:
+        sha256:
+          type: string
+        sizeBytes:
+          type: integer
+          format: int32
+        fileCount:
+          type: integer
+          format: int32
+        review:
+          $ref: "#/components/schemas/WorkspaceSkillReview"
+      required:
+      - fileCount
+      - review
+      - sha256
+      - sizeBytes
+    WorkspaceSkillPackageEnvelope:
+      properties:
+        protocolVersion:
+          type: integer
+          format: int32
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkspaceSkillPackageFile"
+      required:
+      - files
+      - protocolVersion
+    WorkspaceSkillPackageFile:
+      properties:
+        path:
+          type: string
+        contentBase64:
+          type: string
+        sha256:
+          type: string
+      required:
+      - contentBase64
+      - path
+      - sha256
+    WorkspaceSkillReview:
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        assets:
+          type: array
+          items:
+            type: string
+        lessons:
+          type: array
+          items:
+            type: string
+        improvements:
+          type: array
+          items:
+            type: string
+        checks:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkspaceSkillCheck"
+      required:
+      - assets
+      - checks
+      - description
+      - improvements
+      - lessons
+      - name
+    WorkspaceWorkflowHistory:
+      properties:
+        workflowId:
+          type: string
+          format: uuid
+        versions:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkspaceWorkflowVersion"
+        nextRevision:
+          type:
+          - integer
+          - "null"
+          format: int32
+      required:
+      - versions
+      - workflowId
+    WorkspaceWorkflowPage:
+      properties:
+        workflows:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkspaceWorkflowVersion"
+        nextCursor:
+          type:
+          - string
+          - "null"
+          format: uuid
+      required:
+      - workflows
+    WorkspaceWorkflowRun:
+      properties:
+        runId:
+          type: string
+          format: uuid
+        workflowId:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          format: int32
+        sessionId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        failureCode:
+          type:
+          - string
+          - "null"
+      required:
+      - revision
+      - runId
+      - sessionId
+      - status
+      - workflowId
+    WorkspaceWorkflowVersion:
+      properties:
+        workflowId:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          format: int32
+        name:
+          type: string
+        instructions:
+          type: string
+        published:
+          type: boolean
+        sourceSessionId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        sourceArtifactRevisionId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        extractionTurnId:
+          type:
+          - string
+          - "null"
+          format: uuid
+        skill:
+          type:
+          - "null"
+          - object
+          allOf:
+          - $ref: "#/components/schemas/WorkspaceSkillDescriptor"
+      required:
+      - instructions
+      - name
+      - published
+      - revision
+      - workflowId

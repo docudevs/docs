@@ -22,6 +22,15 @@ client = DocuDevsClient(
 )
 ```
 
+Pass `client_reference` to label every job that this client creates, and use it to find them again. See [Label jobs with a client reference](/docs/advanced/job-management#label-jobs-with-a-client-reference).
+
+```python
+client = DocuDevsClient(token=os.getenv("API_KEY"), client_reference="invoice-run-42")
+jobs = await client.list_jobs(client_reference="invoice-run-42", sort="createdAt,desc")
+```
+
+In Java, use `DocuDevsClient.builder().clientReference("invoice-run-42")`. In the CLI, use `--client-reference` or the environment variable `DOCUDEVS_CLIENT_REFERENCE`.
+
 ## Schema Helpers
 
 Convenience functions for building JSON Schema strings from Pydantic models or dicts.
@@ -424,6 +433,10 @@ command = client.build_upload_command_pipeline(
 ```
 
 ## Batch Processing
+
+### Review a selection
+
+In SDK builds with selection preview support, `preview_batch_selection(batch_guid, revision=..., configuration_name=..., indices=...)` returns the ordered scope, exclusions, retry count and recipe fingerprint. To review a remainder, supply `pilot_job_guid` in place of `indices`. Pass the reviewed fingerprint as `expected_recipe_fingerprint` to `start_batch_selection(...)` with a stable `idempotency_key`. For an ordinary draft, `process_batch(...)` and `process_batch_with_configuration(...)` accept `expected_revision` to guard the input count. See [pilot review](../core/batch-processing.md#review-a-pilot-before-processing-the-rest).
 
 ### submit_and_process_batch
 

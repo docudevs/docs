@@ -5,7 +5,7 @@ description: "analyzeDocument"
 sidebar_label: "analyzeDocument"
 hide_title: true
 hide_table_of_contents: true
-api: eJytVMFu2zAM/RWBZ7XJ2u0w37p1A3pasbWnIgdGZhNtsqRKdFov8L8PlBMnadpiA3azLL1H8pF8a2BcZKjuoA6mbcgzzDSESAnZBn9VQwXo0XW/6XL7QEPEhA0xJUGuwWNDUEEwCTRYDxU8tJQ60EBP0YWaoLpHl0lDNktqEKo1cBdJwmZO1i9Ag2+dg1nf65GvpmySndNXu2gT5X/nnofgCP2L5PTECQ3/R+6ZhkQPLWX+FOpO3prgWQSr1tC0jm3ExJP7kJqTGrmw7XhjEtHZUpbT2Iwx4k4oIUCGCubWY+qg74fANlF92MheA3kTasE9I92kdjNwY4zOmtLxSTBMfJI5ETZHSvT9YTROLZUfOQafh9zPptMSrXQvCufxDKmz6VRtUaD3ldrP5WcW8OsyLVpbH0vUa8iM3OYXryilkN6ewAM5S4yRcaaBLTuhvI0uYP19W8Qgzfvpx+PiL6T4bLMywd87azirR8tLhV6hYbsilWhl6VGl1kuKH6bnb5Bg3dicbfDKZtV6XKF1OHdUBuFN1UFDQ7wMstQx5GGTeQkVTLazMdlAykLch6LTpl5huaRVVhfXV/A80ng5djimYChn6xcCOFVfMFvKrB6xUxxEihUlVl1ok9pGz3JTdkPDilIeuN+dnp9ORRfJucEyEZst3mSr9io8yGvsP9MTT6JDWwRukyvDVIrf2xi9JZQ+L0Wh6g7W6zlmuk2u7+X3YBFie7XNons9usQv6kYbXKFrJTCI57zy8tjg/gZ15Fw70EwOyZZpqO5k/5eENaWS7oD+PGzaSdn8HfYlf5IcBtCFMRR57/nRkkrocbauv/24AQ3zjQ02xT+Kb216O35Kkn3/B7eaQrs=
+api: eJzFVdtqGzEQ/RWhZ9/StA/1m5u0YCgk5AKFkIfZ3bGtVCttJa0T1yz0H/qH/ZLOaC+2s05oodA3aWc0lzNnzm5lgKWX0zuZ2bTM0QR5P5C2QAdBWTPP5FSCAb35juetw0AW4CDHgI5fbqWhC/l9GZ5pRQ7DK1ygQ5MiuSpDlhVCho5uGfrUqYJD0+eLeAAtNCSoxcI6sVAmU2YpwgrFg008HZQXDr+V6INIHUJAPxInv378fDOZiMIpEyDRKGbXZ/O5SFdUWcqFiUcVVrYMwpfO2bKO6gtI6TkV4tMV5iCnWxk2BRfvA4VakiVX5jOaZVjJ6Qnd4Km9Ub6qGnTd2tS17VFxbkMXfCq0zci4AO2xn+Rul8WUWsv7/Xg1NAl+UsvSof/72Im1GsEcDY5PgXH5h7GJJc1UPthsw76pNYHpQce81EERScKYZpoPMwgx2i5u4ZhiQVEtdOuod2QcHADIIhNlgKqlrmJi5TA7pC0ZiHOWB/08aFPaTR0bikKrNPJ7bIksYUjZEPIeElV1mC24EuMHX1jj69qJFTHbAbGfbYxgqravKMseUvu1PHh+/DJMy1JlfYioIB8glP6oCYn87nUGHsAZc3QRachBBc0hbwkYyK7aJmpo3k7e95ufcfOetpbaXFBzod5FAUYQBdUaCYq1wkfhSsMlvpucvhIEslx5Tx8FXUoDa1CaFz4S4VXUeZeRNIAlrLC+1i1eZDluuTFunsSFWNiIU9MvRznHtRezy3lPuDpjN2GaFCmLZ5GhByPxEbxixXqEjQiWoVjTIMXGlk602T1b4m4MJFl9HftkdDqaMC5ccw6REc0WN9WKvQ4P6urmH2jfx4UGFQEunY5kis3vbcygDchzXjFCZN1uE/B463RV8edaIljkM+UZ96xTia+46WRwDbrkxJI15wXPvsD9yauecu0e3fPFqciG6R3vf/OfOVruM6S6Hfyff6Gj46r7PvozPQCs9jur+xhGbdt5HFPg3aNZmmIR9tx7MsTgdttzeXF9Q85JI/R5VMiozA17uyOPoap+AxxG5d8=
 sidebar_class_name: "post api-method"
 info_path: docs/openapi/docudevs-api
 custom_edit_url: null
@@ -47,7 +47,7 @@ analyzeDocument
 </Heading>
 
 <ParamsDetails
-  parameters={[{"name":"ocr","in":"query","explode":false,"schema":{"type":["string","null"]}},{"name":"describeFigures","in":"query","explode":false,"schema":{"type":["boolean","null"]}},{"name":"extractFigures","in":"query","explode":false,"schema":{"type":["boolean","null"]}}]}
+  parameters={[{"name":"X-Client-Reference","in":"header","description":"Optional label for finding the jobs this request creates. 1–200 printable ASCII characters without surrounding spaces.","schema":{"type":"string","minLength":1,"maxLength":200}},{"name":"ocr","in":"query","explode":false,"schema":{"type":["string","null"]}},{"name":"describeFigures","in":"query","explode":false,"schema":{"type":["boolean","null"]}},{"name":"extractFigures","in":"query","explode":false,"schema":{"type":["boolean","null"]}}]}
 >
   
 </ParamsDetails>

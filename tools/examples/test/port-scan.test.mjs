@@ -5,7 +5,8 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scanText } from '../../port/scan.mjs';
+import { deflateSync } from 'node:zlib';
+import { addedLineFindings, scanText } from '../../port/scan.mjs';
 
 const SCAN = fileURLToPath(new URL('../../port/scan.mjs', import.meta.url));
 const fence = (body) => `# Title\n\n\`\`\`bash\n${body}\n\`\`\`\n`;
@@ -171,4 +172,21 @@ test('generated flattened docs are checked for forbidden text only', async () =>
   assert.deepEqual(addedLineFindings('flat-docs/a.md', line, ['SECRETVALUE']), ['forbidden literal #1']);
   assert.deepEqual(addedLineFindings('flat-docs/a.md', 'see https://dev.mysql.com/doc', []), []);
   assert.deepEqual(addedLineFindings('docs/a.md', 'see https://dev.mysql.com/doc', []), ['non-API host']);
+});
+
+test('generated API metadata is scanned as bounded, decoded JSON', () => {
+  const page = 'docs/openapi/list-batch-inputs.api.mdx';
+  const inspect = (line) => addedLineFindings(page, line, ['private-marker']);
+  const encode = (description) => 'api: ' + deflateSync(JSON.stringify({
+    method: 'get', path: '/document/batch/{guid}/inputs', description,
+  })).toString('base64');
+  const clean = encode('List inputs');
+  assert.deepEqual(inspect(clean), []);
+  assert.ok(inspect(encode('private-marker')).includes('forbidden literal #1'));
+  assert.ok(inspect(encode('a'.repeat(40))).includes('token-like string'));
+  assert.ok(inspect(encode('https://unlisted.invalid')).includes('non-API host'));
+  assert.ok(inspect('api: invalid').length);
+  assert.ok(inspect(encode('x'.repeat(2 ** 21))).length);
+  assert.ok(inspect(clean + 'AAAA').length);
+  assert.ok(addedLineFindings('docs/core/other.mdx', clean, []).includes('token-like string'));
 });

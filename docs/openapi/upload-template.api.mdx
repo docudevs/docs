@@ -5,7 +5,7 @@ description: "uploadTemplate"
 sidebar_label: "uploadTemplate"
 hide_title: true
 hide_table_of_contents: true
-api: eJyFVMFu1DAQ/RVrTiC53dDCAd8K5dATFZTTag+zyWxjSGzXnqSNIv87spNN024Fpzi2583zmzczAuN9ALWFypZdS4ZhJ8E68sjampsKFHSusVjdUesaZAIJDj22xORT4AgGWwI1fSRoAwoccg0SPD102lMFin1HEkJZU4ugRuDBpZjAXpt7iHE3XabAX2w1pBulNZzoqBHarmHt0PPmYH17ViFnjGc05xNj1hTS3/KSkzwSEgAyKNhrg36AGNcs1ypECWRKW6W4V6AztbsJG51rdJnl2tiSic8Ce8IWJNCTa2xFoA7YBIrxZbakSd4Izpowcb8oipyNQum1S5gnBRAXRSGOQSDXQq2p/A4pdqXSlP5j8fk0wQI9ZRKlNYdGlxzEo+ZaoBFYsu5JeOo1PQrfGYgSPhWX/8fCqtUhaGuEDqIz2KNucN9Qlv5f7wQJLXFtkwWdDZyNxzUo2PB8ZTMm08XsuoPN9dbcpKJc27K7pj6Iq9sbeJ1nObyeiyqctyWFoM19CjgX3zBoCiwecRBskx49eRaD7bw4OiGkk+xFCT35MGF/OL88L5I4iXKLuQRzg8yCrN73gtZiVqYn3rgGdRa58022eH76Fvg5WmXcnYQ6qaO2MI57DPTLNzGm7YeO/ABqu5PQo9dZ9NSvlQ5pXc22PKGxGAre/ZjN+l6AfJvevIlmSDJg06U/kPCHhuNMiKmXasKKfM4/HX2dspzlLnoOfavXozwGXZUlOV5dP3F8miSLbW6//7wDCft5pLS5F/MMmOu2LNV2F2P8Cz0mwa4=
+api: eJzFVM1u2zAMfhVBpw3IX9ftsNy6docAA1p0HTCg6IGxmVidLGmSnNYIDOwd9oZ7kpGy4zhLtmGnnSyZ1Efy40duZYR1kPN7mdusKtFE+TCS1qGHqKxZ5HIuK6ct5HdYOg0R5Ug68FBiRM8Pt9LQhdw+jy+1IoDxLa7Qo8nYVRmyFAg5errlGDKvHCPT7+t0AC00LFGLlfVipUyuzFrEAsWjXQY6qCA8fq0wRJF5pATCRJz9+Pb91WwmnFcmwlKjuPh4uViIrKDMMk5MPKlY2CqKUHlvqxY1OMjoOSUSsgJLkPOtjLXj5EMkqDVZSmU+oFnHQs7P6AbPuxvFa5pRX236dPU5IIeR5DSVR6Is+gp/H6RpHlpnqumdzWv2yKyJTD4dy0pHRRTHKTFSjnOICWOP5jz3JyoMfOv7dqIYBgCyyKUy4GuKPMxy2HMyUMcs0/QraJfaXYsNzmmVJXFMLVEdxxQNoaRo+ExCyclpBTpg0xxGY07Sj+CsCW3uxGmKdiCLQ7kJ7vPuEQUZEDVM5THw2wFLbfjXs7fHAXroNpIgyBUBxVY0AowgDakNUtiNwifhKyMJ683s/O9YkJcqBLIJ0m1lYANKs0AT9X+qk6WHJFkeOGdDTGPGupPT2LlMtyy6JqluZVO/VdTclCtq1xVugri4WRyNWW+86ppKY2NpDgKPBD2YiPcQFM/XE9QiWuZjQ/oSta282CkhsCVpcSTJGlrss8n5ZMbkcMolpBZ0A9IRMqjvIK1erBGf45RcVCK58jpJPJV+L+P+9Tzh0uQUzA7ZttslBPzkddPwbxonUvj8no4b8CqRztspV4HPeSfLozR6QckXt51YXwqKdzK97ieYmmkAXfGNjl+w3u2Ehmep23j/Fv8/7sOTxbZFnVzrfem8EVu/y7aOcdoTe49T22z/6CLL0MWB+9FM867sB+Pm+uMdOS+7pVmmbZO2XKfM/kg6oAXwE/NDZOE=
 sidebar_class_name: "post api-method"
 info_path: docs/openapi/docudevs-api
 custom_edit_url: null
@@ -47,7 +47,7 @@ uploadTemplate
 </Heading>
 
 <ParamsDetails
-  parameters={[{"name":"name","in":"path","required":true,"schema":{"type":"string"}}]}
+  parameters={[{"name":"X-Client-Reference","in":"header","description":"Optional label for finding the jobs this request creates. 1–200 printable ASCII characters without surrounding spaces.","schema":{"type":"string","minLength":1,"maxLength":200}},{"name":"name","in":"path","required":true,"schema":{"type":"string"}}]}
 >
   
 </ParamsDetails>

@@ -5,7 +5,7 @@ description: "streamAgentSessionEvents"
 sidebar_label: "streamAgentSessionEvents"
 hide_title: true
 hide_table_of_contents: true
-api: eJyVVE1v2zAM/SsCTxugOO3Wk28FWgwBdhja7RQEBWuxsVBbckXKbRD4vw+0E6+fw3ayLJKP5NMj9yC4ZSjXgFsKsmBi9jEwbCzEjhKKj2HloASWRNieq9f15HTZUxAGCx0mbEkoKdAeArakAZPXyoEFH6CEDqUGC4kesk/koJSUyQJXNbUI5R5k19GUyYctWLiLqUWBEnL2DobBztjfkWUx5l+sLo74NaGjBG8R138gQ24a2AzDRuvgLgYmVscvJyf6ccRV8p02DSVcU+opLZiCmJEec+jJ0Nh6Yc7DZCgkp1AEIsc3PnRZJg/jQ9VkR2zUvnLWsKBktgaDMw+ZeKL3GdBjTPfcYUWFutJNVWPYkvsXvDn0KgfxLRVgoYpBKMjIBT3JcoRZTG+plx+RPwzDYOHsPVZWocfGOxOTiVkW8W7BVezoUGGVE8cEY/DZe5ROBHo2PmBV6e9tQwqGt0r0GHn6Ttor6hrcmUcfXHw09NSphgpzRU1EZ6Sm+XE4YMd1lEIl8wrlLypuSeqoSt+SjKKWGkpY9qfL8WWWx9FY7mdlDxOfPCrwLo40emmUx4tY5Qvq2Zz/WMHrKmajHlqlrUtx5CJsNaAwl8ieWMwj7oxEU8XQUxKzizkZdwhitTgUBAs9JZ6wT4uvxYmy2EWWFoMWdZzIsXkzdm+OLzH3/6LEWQ+jaroGfVDMnBq1TdysoT8FOy0Onbrj6rBQPp/9A0UbC3Vk0bD9/haZfqVmGPT6IVPaQbneWOgxebxVAtd7cJ717KC8w4bpTYWztuHT1WGnfDZg36/8cIlhp2xhk/UPLNzT7sWuGjaDPW6S/yvio8xThtcbay5Bt9rkcl5V1Mkz29uJ1b016/Tb5U8Yht+Ss/7J
+api: eJyVVEtv2zAM/iuCThvgOM3WU3YK0KIIMBRDup6KoGBsJhZqS64oJQ0C//eRtuOlbbpHLqFF8iP58XHQATakpw8aNmjDiJDIOEt6mWhXo4fAX/NcTzUFj1DNxOquM7reskw60TV4qDCgF6CDtvwhDp0VOyfaWH6oIRQse3yOxiNjBh8x0ZQVWIGeHnTY19hFMnbDlmvnKwj8EqPJddMkA/Z3oDBq44/mV0f8AiFHr98jPvyGtLEs9bJplpIH1Vwpkhh+ubiQvxwp86aWohnwDv0WPXNig2rpUX1NCtvSUzWznSIN0dvUIub0aGwdQ2ehjM3KyKBK9PM8URQgREoU2Fw9R6SO3hOgnfNPVEOGqZjiY1aA3WD+L3iD6yLaYCo8Qa04b5ZSslBT4f6aXsCXkCh27SegC1B7t2HW6I47iDbDb+qIRwo8in5rhB8o1a4wJfZ4ypBa3N/ezm9vUu5B5mzg6G1/OM64zWXUzZc8fjQQDf8SfXmuU3O7hdLkynnlYhi59YgyHt++zCx6cl63zpfn2tw1lbM0FrJMPlecPIPBSprfek7OhF1gXcJe7YzN3U7hSy1znaoFlg5yFQocBuZIVCpj/AblD5vFW1U42b4NhnbReIOmerydjNu+jo/rOj4M29Z0fFK7FWvX0mhCKTxeuSxe4ZbU7Mdcv81iUIpQCW3czpYLuxGHVF0DGZ5YteOSg1PcRt6OoPYuepX3TiSaHAIwPmupw56kX9MLYbF2FCqwktTxSrTFq7Z6dezEUP+rFId5aKeGmeetZ8zoS9F13Dzo7YT9WnbkEhzPWaKnp/eop4ivQMEZidvhsALCe182jTzzgPs9v7O4BW9gJQTybcsNicwtWUNJ+C7DYbb1p0V/5z4rDng28/4R7F7YgjLKF4tPuH91P5slG/fX7f+S+ChyF+HtFR1SkEvbmcx4Hepwonu/sXJLhzm9uf7JE/4LuKk1cA==
 sidebar_class_name: "get api-method"
 info_path: docs/openapi/docudevs-api
 custom_edit_url: null
@@ -62,7 +62,7 @@ streamAgentSessionEvents
 <StatusCodes
   id={undefined}
   label={undefined}
-  responses={{"200":{"description":"Server-sent agent session events. An agent.turn.needs_input event includes turnId, status, and questionId. An agent.workspace.state_changed event includes turnId, status, and workspaceRuntime.","content":{"text/event-stream":{"schema":{"type":"string"}}}},"400":{"description":"Invalid or out-of-scope event cursor"},"404":{"description":"Session is inaccessible or absent"},"410":{"description":"Replay window expired. Reload the session snapshot."}}}
+  responses={{"200":{"description":"Server-sent agent session events. An agent.turn.needs_input event includes turnId, status, and questionId. An agent.workspace.state_changed event includes turnId, status, and workspaceRuntime. An agent.message.snapshot event includes turnId, status, text, generation, and progressSequence; snapshots are provisional while status is RUNNING.","content":{"text/event-stream":{"schema":{"type":"string"}}}},"400":{"description":"Invalid or out-of-scope event cursor"},"404":{"description":"Session is inaccessible or absent"},"410":{"description":"Replay window expired. Reload the session snapshot."}}}
 >
   
 </StatusCodes>

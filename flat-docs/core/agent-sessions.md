@@ -85,17 +85,19 @@ In a case-bound conversation, eligible case write proposals appear as `pendingAc
 
 ## Document workspace workbooks
 
-Where the `document-workspace` kind is available, create a session of that kind and upload value-only XLSX files using the same session file routes. Files that pass validation return `READY`. Use `inputFileIds` to select the files for a turn.
+Where the `document-workspace` kind is available, create a session of that kind and upload static PDFs or XLSX files without macros using the same session file routes. Files that pass validation return `READY`. Use `inputFileIds` to select the files for a turn.
 
 | Upload response | Meaning |
 | --- | --- |
-| `400` | The workbook is malformed, has more than 50,000 cells, expands to more than 16 MiB, or contains formulas, macros, or embedded or external content |
-| `413` | The file is larger than 5 MiB |
-| `415` | The file is not an XLSX workbook |
+| `400` | The file failed validation. PDFs must be static. Workbooks can have up to 128 MiB of expanded data and 64 MiB per expanded entry. Workbooks with macros and damaged or encrypted files are rejected. Formulas, tables and charts are accepted. |
+| `413` | The file is larger than 50 MiB |
+| `415` | The file type is unsupported or the filename and media type disagree |
 
 ## Download workspace results
 
-A completed turn can publish up to five files in value-only XLSX, DOCX or PDF format, with a limit of 5 MiB per file and 15 MiB per turn. For example, one turn can produce an XLSX reconciliation, a DOCX report and a PDF copy. DocuDevs performs format-specific checks and publishes the verified files together with the turn's reply. A correction creates a new revision ID.
+A completed turn can publish up to five files. In workspaces with large file support, the combined limit is 100 MiB per turn. Each PDF, DOCX, CSV or JSON file can be up to 50 MiB. XLSX files can be up to 5 MiB. They can contain formulas, tables and charts, but not macros, external links, data connections or embedded objects. Other workspaces and older sessions allow 5 MiB per file and 15 MiB per turn.
+
+For example, one turn can produce an XLSX reconciliation, a DOCX report and a PDF copy. DocuDevs performs format-specific checks and publishes the verified files together with the turn's reply. A correction creates a new revision ID.
 
 - Use `GET /v1/agent/sessions/{sessionId}/artifacts` to list the session's published `revisions`. To find every file from a turn, match each revision's `turnId` to the completed turn ID and pass each `nextCursor` as `after` until there are no more pages.
 - Each revision has `revisionId`, `turnId`, `name`, `mediaType`, `sizeBytes`, `sha256`, `passedChecks`, `accepted` and a `download` URL. GET the `download` URL with the same session credential. It returns the immutable bytes as an `application/octet-stream` attachment. Use `name` and `mediaType` from the revision to identify the file, and compare its SHA-256 digest with `sha256` to verify the downloaded bytes.

@@ -5,7 +5,7 @@ description: "generateSchema"
 sidebar_label: "generateSchema"
 hide_title: true
 hide_table_of_contents: true
-api: eJydVMty2zAM/BUOznTsJu2hurVNDzk10ySnjA80BdtsKZIhQSUej/69A+oRO3Yznd4ky7tYLIDdA6lNguoRaq9zg45gKcEHjIqMdzc1VLBBx694p7fYKJAQVFQNEkYG7sGpBqEC4xLFrBmW7vGFQIJxUMFTxrgDCfgSrK8RqrWyCSWknq7aA+0CsoRE0bgNSHDZWlh23VJCxKeMib76esd/1d4Ri6z20GRLJqhI87WPzaxWVMheaUPkPshg4repv6ngaz0mUAQVrIxTcQedPOrmHY1nsF0v2kSsj33tJKDTvmZ8tT+pMLR232tTIVijyxDmXhPSLFFE1ZwY2cmj1v6XpTvWTTFj+SEF71Lv4OViUYzEpKMJzHmyHOJysRAjCOThuA6l/EqM/fusNtnUp3PqJCRSlNPZTxijj+9u0/FcSo2JcSmBDFmmfAjWq/rn2ETvzMfF59Peh54HC4x3Qnu3tkZTEs+GtkI5oTSZFkXE1uCziNmx1k+Lq39hU3VjUuInk0R2qlXGqpXFsmPvjQEkNEhbz9cbfKJys7SFCubjrsxHxCyNEOPWvhg4GHHtdb7GNokvtzfwtuD08XogFCF6jSkZt2HAhfiuksFE4lntBHm2psVIYudzFKOKxF/K5UpoMaae+8PF1cWCfWLtjSqrMoTMqFpMjR7JmvaC8IXmwSpT/M7RliUrHhycpIS3LiwlbNmw6hH2+5VK+BBt1/HPfYxx3tUm8RTqKcl+4+58/rXKZlYDnGStiqZMr3rkKNiiqjEWwh7/rb+VWTndV+y5mOvkCPqiNYbDUidnxqWnZbj9cXcPElZDmjYlAEqEDUOYHllk1/0B2iUlUQ==
+api: eJzFVcluGzEM/RVBZ69Ne6hvadKDgQIJsgAFghzoGdpWqpGmWpwYxgD9h/5hv6SkZrEdT4Oil960kNTjI/m0kwFWXs4eZG6zWKAJ8nEgbYkOgrJmnsuZXKHhLd5mayxADmQJDgoM6NhxJw1tyOzr8EIrCjC8wSU6NBmSqTJ0s0bI0dEuR585VXJkOr5KC9BCwwK1WFonlsrkyqxEWKN4sgtPC+WFw+8RfRCZQ4LhR2L668fPd5OJKJ0yARYaxfntxXwusjUhyxiYeFZhbWMQPjpnYx3Vl5CROwHxdSqznQzbksH7QKFWdFMo8wXNKqzlbEo7eGl39F5VDbpslSGXmHEG/g5fQpsrIXVb2uBLqW1OlkvQHk9ffNg/aaLW8rGqiPgm008237JpZk3gktCyiDooIj6MiadimENIwfZhS8dVCwo977pq9qTIAYBu5EIZILDV4CibNzD2+FY1aOUwP+4iuqAesEw8R3z9QpPaXY0NylKrLLXc2FIBw5CsEYoTIinqYWr/GqU6xk3IMB34kuDVDFK9E5FHLXs8CoJ7sHWiRw7KdQjlybPvn2u1iio/rRPh8QFC9L1XSF3t3uym47qkN7qIVMigguaQ98QL5DdtEjUz7ycfT3Nvcm4ooDNB+S4py1BPmwAjaPjUBomTjcJn4aJhrB8mZ38TDfJCec8rGvloYANK82ynHnurDDy1SNPOWlVaH5JC8cjKcdsr49Zj6FsXZZY2EdgQcUmml7jx4vx6fiJV3eVlE5Ckx5KWeJYVchiJz+AVa9QzbEWwTM2GKiy2NjrRovB8kyZ3IOnW17Gno7PRhHli7AWkVmlEpkUtukSPYHV9EUiAxqUGlfiOTqcmSxwcjORAvmaB+mDNhJHVbrcAj/dOVxUf1zLG6p4rz1XIOyX7htt+/duAjoxGspJtwKlUvdkDS0HzBfQGfJVTN0X/84PoJbbOvPef2+dOX0Rtd1HnMUzitLfoE/K903mWYXlI5omQMLldu19f3d6R8aL5L4okcUmkmzbrllyGqvoN8tHIdQ==
 sidebar_class_name: "post api-method"
 info_path: docs/openapi/docudevs-api
 custom_edit_url: null
@@ -47,7 +47,7 @@ generateSchema
 </Heading>
 
 <ParamsDetails
-  parameters={[{"name":"instructionsText","in":"query","explode":false,"schema":{"type":["string","null"]}}]}
+  parameters={[{"name":"X-Client-Reference","in":"header","description":"Optional label for finding the jobs this request creates. 1–200 printable ASCII characters without surrounding spaces.","schema":{"type":"string","minLength":1,"maxLength":200}},{"name":"instructionsText","in":"query","explode":false,"schema":{"type":["string","null"]}}]}
 >
   
 </ParamsDetails>

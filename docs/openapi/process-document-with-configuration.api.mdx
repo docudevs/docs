@@ -5,7 +5,7 @@ description: "processDocumentWithConfiguration"
 sidebar_label: "processDocumentWithConfiguration"
 hide_title: true
 hide_table_of_contents: true
-api: eJy9VMFuEzEQ/RVrTiCZJrTlwN4qyqESolEBcYhycO1J1q1ju/Zs2rDaf0fj7KZpEhUhJE6W7PGbN2/mTQukFhmqKZigmyV6gpmEEDEpssFfGaggpqAx58s+4Kel+lPwc7toNkEgIaqklkiYGKoFr5YIFSwaa0CC9QyiqAYJCR8am9BARalBCVnXuFRQtUDryH8yJesX0HVyC6N3k33lu3/HNBjRm3ztB6yHBtMaJOBTdMEgVHPl8hGw6YAmwTfOwazrZkwhx+AzZg48HY/5MJh1srEo9GcRxel4LAYYkFw0cTeqFlSMzuoSNbrLjNbu0IqJu0V2k7tIfli5hEyKmnz0CVMK6dUKdzWeDm3tEWcSyJJjyB/RBWVuhiK6jn+ej88P1Zhs1LB+Ie7CrXhUWfhAYh4ab8Q8JEG1zSKkhfL212bICtTHQ6gvuFB6LYzNUZGuBU+Ls5qyeLRUC6pR6CYl9CS0s3ykpqB9GJ+9SkyZpc2ZW6ND40whqHSRoaAycRf0Pc/VXzYbJCyR6lDcFTIVB1ENFYwGG456jFHLcncjLubdCyeM2gNjdGWa56E0s28Kk7jEVRYXkyvYJ7p9HKiK+CzAxeTqRHxW2WIm8ajWggKru8JEYh2aJAaumV+MIgUSVpjyBvv9ydnJmIXmCpeqjG3vvj7Jc1ZWSOxL9ILqdm4Jn2gUnbKliU1yxQRFvZ0lJoccIKHqB/ZQQn483C4zCTU3pZpC296qjD+S6zq+3iwJ3nDGZnXr2A/9nrjH9d5aWSnXMGHgBbFSyfKH45/3Kt16H97c9L57K0AeV6C/VH69m3MgVErnvfcfcx4q2s06CTUqg6kIsIm70Boj7SAcLDpWbmuUyfW379B1vwHL8VWH
+api: eJzFVcFu2zAM/RVBpw1Ik3TtDsutaHcIUKxFu2IDihwYmYnVKpInyWmzwMD+YX+4Lxkp20laZx2GAdvJliU9ko+Pz2sZYR7k6FZmTpULtFFOetIV6CFqZ8eZHMnCO4UhnDUHPumYnzo70/OyPiR7sgAPC4zoGWotLS3o4ueDU6PpxsEVztCjVUhHtaWdHCFDT6sMg/K6SDAjeZFewAgDUzRi5ryYaZtpOxcxR3HnpoFedBAev5QYolAeIWLoi8Mf376/GQ5F4bWNMDUoTq5Px2OhcspMcWLigfJ2ZRSh9N6VNWoogErrUyJB5bgAOVrLuCo4+RAJak47C23P0c5jLkeHtILHdkXxqqq3qXZe6qytrwA60JOcpvZIJEZf4q+D7MKoXWo/8Le/x8ywQJuFC9tiEXt+RQt8LIzL6MgMTNgDdrulwZbGyElVTTiFUDgbMPBBYoEfTxv5O8kI7lULQ+BUdGTtERAUhdEqnRrcBUZb76RFwKTNqOvYifJu5VRHhFiGvVtI3fcvVrjL8W3b1gaRqo86Goa8Ieogu2qLqCq+eTw87rJxWbPBgiMJiwcIwrpI8iYVJpEnTTs/B6u/1iOVoN51oc5xDmolMk3KjSoXrBaiK9byTlOiSN/EpVBp9oQvE9rb4dGLiUG20PRGrVGuNFlKEFSioZ09YZy6Z139YbN5hpBmL3mJCzH5BQ+QHLSmM2gwBmumuxpwMQdPJmGw7gxGldQ8c6mZTVM4iTNcBnFyOe7Yy2azTVUUWwLoQl+8h6DZVx5gJaJjdpekNrFypRdtroF3MohA+LQbauzD/lF/yERzhQtIsm2mrwmyjcoMiecUPUl1o9uIj0SOAZ2aWHqThiCxt2PZvTYGvY0awXYp5M2uu5Cic24K4a3XUwh4401V8efaJNjPSW7sqdnGJ+5x9cxWlmBKTliyQSzBa76w//KzSjezL19dNXP3WhDiXgaaj2BXuzHbhFLp7Hv/MGaX0WpCl5o/3J8R8B//f3srryvc+xvf9pvors+dKIVF3NnrWDlrY2MFlxfXH8lNfgJZtvir
 sidebar_class_name: "post api-method"
 info_path: docs/openapi/docudevs-api
 custom_edit_url: null
@@ -47,7 +47,7 @@ processDocumentWithConfiguration
 </Heading>
 
 <ParamsDetails
-  parameters={[{"name":"guid","in":"path","required":true,"schema":{"type":"string"}},{"name":"configurationName","in":"path","required":true,"schema":{"type":"string"}},{"name":"dependsOn","in":"query","explode":false,"schema":{"type":["string","null"]}}]}
+  parameters={[{"name":"X-Client-Reference","in":"header","description":"Optional label for finding the jobs this request creates. 1–200 printable ASCII characters without surrounding spaces.","schema":{"type":"string","minLength":1,"maxLength":200}},{"name":"guid","in":"path","required":true,"schema":{"type":"string"}},{"name":"configurationName","in":"path","required":true,"schema":{"type":"string"}},{"name":"dependsOn","in":"query","explode":false,"schema":{"type":["string","null"]}}]}
 >
   
 </ParamsDetails>

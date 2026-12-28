@@ -5,7 +5,7 @@ description: "uploadBatchLookupFile"
 sidebar_label: "uploadBatchLookupFile"
 hide_title: true
 hide_table_of_contents: true
-api: eJyNVE1v2zAM/SsGTxug1Fl3861bN6DAgBVbdwpyYCwm1mpLqkRnNQz994Gyk7ofA3ayLOqRj0+PGoHxEKHawA65bmCrwHkKyMbZGw0V9L51qD9J8Jtz973/aloCBR4DdsQUBDyCxY6ggkNvNCgwFirwyA0oCPTQm0AaKg49KYh1Qx1CNQIPXjCRg7EHSGk7HabIn5we5ETtLJNlWXZ9y8Zj4HLvQrfSyDnHUzYfhDgbivK3F5avaigQMDJUsDMWwwApLRluJtw2KSBbOy2YRbKZzt2UE71vTZ2VKl3NxKvIgbADBfToW6cJqj22kVJ6XkV0yBvROxsnvpfrtXw0xToYLzn/pX1xuV4XJyyopUZLRr+jpFgKhFobCWF7+0yql9cw0f0PJqCgI26c2MS7yNkV3EAFpXZ135HlMruqHMUXqWwzdLWfsMbuXa5vWOSFa1f313SMxdXtDbwkcA5ez5kLH1xNMRp7EMBF8QWjocjFHxwKdkXt7JECF4PrQ3GiEyWSraPgSCFOuT9cfLxYQ1K5iQ6zbLOfp76L3HgxdV7MrT/jd1aR6ZFL36KxkrAPbbZmVmUDJxqg5mlTUM0Ts5Rmq6AROasNjOMOI/0KbUqy/dBTGKDabBUcMRjciXCbEbSJstaz4V6RO3sE3v2Ybfi+APU26XkT7SAqYdvLHyi4p+E04UkmpCHUFHL9KfR5qrLK8/EEfWtykzqBruqaPC+OvzKxvAtnn91+/3kn8s0PRJenLE/1fK3nZbXZppT+AkLZsOA=
+api: eJylVVFvEzEM/itRnkBq18LGA33bGEiTkJjG4KXag5v4etlyyS3JdZTq/jt27lqua4dAvLRpHNufP9tfNzLBMsrZXC4gqVLejaSvMUAy3l1pOZNNbT3oCzZ+9v6hqT8Zi3IkawhQYcLAzhvp6Ae9XjZGk9E4OteQSjoHfGxMQIqVQoMjGVWJFcjZRqZ1zT4xBeOWsm1HuzChcclUeB6SKUClW37YR31sMKzph8aogqkZJ93edA4iYB0woku5AJG8UL6qCfFMJPyRhA/0pMCATuH4PnpnTygW/qAiNSUuwMYjEOdbjCPpGmuZJHRNxQaOmovcC8ovwFr/BAuL38E2GP/0uG3vOp4wpguv15xZeZeoDj5WjU2G+E6TwodqrCFlbL9R1oF7lgxn2ciCG3RA70iyM1BAuTAOiEMifNCceed313Jtymv2GQTr4dx2MaGurVGZ44lXCdOYsiBUB1y27X4WHoF8EWvvYof37XTKX/sNPTp2gp6KrS/lGnA0RMSs7hMEWhs2gb3eo+r5BGa0Z9OzQzwZibj3C/EEUTifROEbp+kziFSaSJO1BGd+ZgQyR3l/GKUrRTCpQoHjMAs6leCWqAUUtE4i76GgliqMkWDRi6VxkWO+m56+hAx0Zeg5zbzyjdUZIahMO+HDjNx69ZC7/hdUE7u03aVnCah9THnjaZ9ncqK9aiqifZKRTja88+3EZtdx0fkaV/hMsEk8P/KSfC5xFcX59dXB8u6Ml33kYfXkcCI+QqSOJeJ+3e20W1ETxdo3QWzhRLbk3RhJssYu9puT05Mpc8dFVJDnoheZrm7R8dd3pi99D99uTHh9J7UFkxvcBJt3L7Myl1sY5N0p6UjOejUcUkOLXjKd5LHZLCDit2Dblq87YWMt1SaybuidHj2Dsxv7/5S9o2U94PpFAV6xkpFVsl6tIBiG+Y+QX930YvBavAShvwS3HubcQsuktqxTJYLGkPN3pg9dlvEzuMf0k/9sOqdzpbBOg+cHUsLV7pbh+svXW+5xL9NV1rqsrf3s7Y6zOQl7+wttqZM1
 sidebar_class_name: "post api-method"
 info_path: docs/openapi/docudevs-api
 custom_edit_url: null
@@ -47,7 +47,7 @@ uploadBatchLookupFile
 </Heading>
 
 <ParamsDetails
-  parameters={[{"name":"guid","in":"path","required":true,"schema":{"type":"string"}}]}
+  parameters={[{"name":"guid","in":"path","required":true,"schema":{"type":"string"}},{"name":"runtimeArtifactType","in":"query","description":"Runtime representation to compile: text or reference-jsonl.","explode":false,"schema":{"type":["string","null"],"enum":["text","reference-jsonl"],"allowableValues":["text","reference-jsonl"]}}]}
 >
   
 </ParamsDetails>
@@ -62,7 +62,7 @@ uploadBatchLookupFile
 <StatusCodes
   id={undefined}
   label={undefined}
-  responses={{"200":{"description":"uploadBatchLookupFile 200 response","content":{"application/json":{"schema":{"additionalProperties":{"type":"string"}}}}}}}
+  responses={{"200":{"description":"uploadBatchLookupFile 200 response","content":{"application/json":{"schema":{"additionalProperties":{"type":"string"}}}}},"404":{"description":"Batch job was not found for this organization"},"409":{"description":"Lookup file cannot be changed after batch processing begins"},"503":{"description":"Batch admission could not acquire the job lock"}}}
 >
   
 </StatusCodes>

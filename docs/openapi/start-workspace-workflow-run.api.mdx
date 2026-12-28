@@ -1,0 +1,71 @@
+---
+id: start-workspace-workflow-run
+title: "startWorkspaceWorkflowRun"
+description: "Run an instructions-only revision against two XLSX files, or a skill-backed revision against one to ten supported inputs."
+sidebar_label: "startWorkspaceWorkflowRun"
+hide_title: true
+hide_table_of_contents: true
+api: eJzFVdtu2zgQ/RWCT1tAjhM7cbd+6zYtEGAXWyRdtIDhh7E0srmhRJYXu4Khf+8MZcdy4rZBgaJ5cCiScztz5nArAyy9nM4kLLEOg41x96U2Gy/nmSzQ507ZoEwtp/I21gJqoWofXMx50w9MrRvhcK08fQpYAp+KsDHi0993n0SpNPpMGCdA+Hul9WAB+T0WT01MjSIYEbAWPlprXKBbqrYx+DOZSWPRAYe8KSgTH8CFj5Spt5Djx13KlB/dtOCgwoCOi9rKmj7IYl8WmWdScTUWworWDj9H5ZC8UlGYSZ+vsAI53crQWEyxnKqXdLM0roJAOzGqQrbtvDNGH/4yRcMWuakp/8BLsFarPGU8/N8zfNuea+u4nqDQ89cei15QRY6W6PpRaWs8ki1liN7vgPhhkpnMtaKU/iEb6u8pm5bxIJjfUatuCt+7AM5Bw3AFrPxzEGn7cM6ehH4UKDsU3i+KYA0qaOwI97TJHeSPo3Hz0oa3RMsO19H5iP+dIHGeo2V+ES8d5maN5EMsGtFlLKouZXFzTZn9bFPjczvUo+Zzrv9SttBghXii13RUgtLR4RtT4OF8dvBVR63l/DEHei3uEOln9BDvCIQeAU6OeJtaf3n+6kRz96qivIjEtYVWftX1OaxQbPbuBGiHUDRiBZ6UqVBlSRSgzofoOEAmSUFWhqXGGiJb1qnFVA7XF8Okk8MHnRxuD7m3QyqSy2F23B7E4e0XqKzG42E/P2qOHJfw51U5uRxcvbx4Obi8mowGi3GZD0b5q8m4nEyghIk8Mc+HDhyP8ex5Hudp/kuTerqD/drk8RrXXrx+fyMfvwIPh7yoGDQifs6F1Es2OBNvwdMQBLGBhiWdBogGLIjGRCeKnZHnkwICkH867RCRF2fjs3MmG6NeQeL4TsCT5IsHQog9I0Sn+kc59pT4tz5auxkK+CUMrSYTLi06ndQiEWom1xd0MVGqNwVMoenRk5V4RZOxYjqS2Xa7AI//Od22vE1Mc/QEzWi5BqdgwX2k169QntdEkxK0x+/g9MftbmpfiG9lvn8Wan4U1qAjf9HyHpvjF7ZlUq1owEiTOIvuwpsu1uADuzk4eCKqbba3eJ10+rt3571Rff/v3Qe6vNi9xlVSKulgw/jRb0rWpNo7iea9rdRQLyN1gM47n/z3FSaEJTw=
+sidebar_class_name: "post api-method"
+info_path: docs/openapi/docudevs-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"startWorkspaceWorkflowRun"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/v1/agent/workflows/{workflowId}/runs"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Run an instructions-only revision against two XLSX files, or a skill-backed revision against one to ten supported inputs.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"workflowId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={{"content":{"application/json":{"schema":{"properties":{"revision":{"type":"integer","format":"int32"},"sessionId":{"type":"string","format":"uuid"},"clientMessageId":{"type":"string"},"inputFileIds":{"type":"array","items":{"type":"string","format":"uuid"}}},"required":["clientMessageId","inputFileIds","revision","sessionId"],"title":"RunWorkspaceWorkflowRequest"}}},"required":true}}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"202":{"description":"Run accepted or recovered by client message ID","content":{"application/json":{"schema":{"properties":{"runId":{"type":"string","format":"uuid"},"workflowId":{"type":"string","format":"uuid"},"revision":{"type":"integer","format":"int32"},"sessionId":{"type":"string","format":"uuid"},"status":{"type":"string"},"failureCode":{"type":["string","null"]}},"required":["revision","runId","sessionId","status","workflowId"],"title":"WorkspaceWorkflowRun"}}}},"409":{"description":"Revision is unpublished or the workspace already has a different turn"}}}
+>
+  
+</StatusCodes>
+
+
+      

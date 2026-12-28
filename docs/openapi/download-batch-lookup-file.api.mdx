@@ -5,7 +5,7 @@ description: "downloadBatchLookupFile"
 sidebar_label: "downloadBatchLookupFile"
 hide_title: true
 hide_table_of_contents: true
-api: eJyNkk9v00AQxb/K6p1AWuJQbr4VpaBKHBCCU5TDxJ7ES+3d7e44xbL83dE4TlQolfDFf57f+DfPb4TQMaPcYk9SNdhZhMiJxAV/X6NEHZ58G6j+qPKXEB76+Mm1DItIiToWTmof4aljlDj2roaF8ygRSRpYJH7sXeIapaSeLXLVcEcoR8gQ1ZMlOX/ENO305RyDz5xVv1mv9VRzrpKLyvQ6kblZr83FDYsqeGEv6qcYW1fNOxU/sw4ZX4WwOITUkaDE3nlKAyY97P9BwKJjaYImd2SZU5IGJYo6VH3HXoo552LUnKainZ3vDmer84cwEzlpFWkTqn7Dp2xuv97jb4KruFkmm5hCxTk7f1TDytxRdpzFPNFgJJgq+BMnMUPok7ngZFVqEoLFiVM+z36/+rBaY7KIIUtHc2DL/70sbubNzXl1s+z+B+E1WeFfUsSWnNeRfWpVO+eyxQUEdmmgRbl06Hk4O4smZFHHOO4p84/UTpM+fuw5DSi3O4sTJUd7jW47onZZr2uUB2ozv4C79gNvvi0FfWtg/w29PCQ/aE7U9noHiwceLp2fdpNFw1Rzmr9/lm6riqM8M73oopb+2pnPd98xTb8BIO06xw==
+api: eJyNU01v2zAM/SsCTxvgxdnWy3zrkG4osMOwj1OQA2MziVpbUiU6nWH4v4+0naBtVmAn06Ie9fge2QPjPkGxhi1yeYBNBj5QRLbe3VZQQOUfXe2x+qzpb97ft+GLrQkyCBixIaao8B6c/Mj9fWsrSVoncUA+SBzpobWRpBrHljJI5YEahKIH7oJiEkfr9jAMG72cgneJkuY/LJf6qSiV0Qbl9DojI5fNCS2vlt4xOVY8hlDbcuwpv0tapH+VRAY7HxsUHGytw9gJrWHI4Gp5dUllpGDu/Nb4aOqRitkpl0dMxnk2O9+6Ckb4p0v4T/YiyzOgFdL7aLkzlaepRjM+YjkZURsrZAQl9F+iSDsCOnh1ck88uiaeFJBXvmwb0Scffc979W3IJyrvdhPUup0fFbJcq0QrwazomMz191t4yeCcXM2VTYi+pJREVQUszA0mS4lFnM6wN2LQkSKbzrfRnOgkzYw9ZiDZNNV+v/i4WKqMwSducDRwnrdT42byYmrdzL0/Y3h2mukP56FGmVEp2cZac5MuazgREfS0ERkU80w/FUcm9SBcFNH3W0z0O9bDoMcPLcnQFGsJjxgtblU62Y/KJo3FiR3WiS7InecV3vyYF+atkVf/SXo+RNepTli3+ifhPXWnHRw2cu9AWFEc359S12VJgZ+ALnZDl/A8M19vfsmw/QXAIW0A
 sidebar_class_name: "get api-method"
 info_path: docs/openapi/docudevs-api
 custom_edit_url: null
@@ -62,7 +62,7 @@ downloadBatchLookupFile
 <StatusCodes
   id={undefined}
   label={undefined}
-  responses={{"200":{"description":"downloadBatchLookupFile 200 response","content":{"application/json":{"schema":{"type":"string","format":"binary"}}}}}}
+  responses={{"200":{"description":"downloadBatchLookupFile 200 response","content":{"application/json":{"schema":{"type":"string","format":"binary"}}}},"404":{"description":"Batch job or lookup file was not found"},"409":{"description":"Stored lookup file integrity does not match its metadata"}}}
 >
   
 </StatusCodes>

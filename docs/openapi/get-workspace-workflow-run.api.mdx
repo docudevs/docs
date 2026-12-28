@@ -1,0 +1,71 @@
+---
+id: get-workspace-workflow-run
+title: "getWorkspaceWorkflowRun"
+description: "Read the current status of a reviewed workflow run."
+sidebar_label: "getWorkspaceWorkflowRun"
+hide_title: true
+hide_table_of_contents: true
+api: eJy9VE1v2zAM/SuCThvgxUl7y61Yi6G3IdjQQ5ADa9O2VsdS9eHMMPzfR9qO7azrVgzDcolMPVLkeyRb6SF3cruXkGPlP5y0fcpKfXLyEMkUXWKV8UpXcit3CKnwBYokWEtY4Tz44ITOBAiLtcITpuIcQNhQrWQktUELHOE+pRg5+gcCOAMJPozIXagIZ8DCET1aTqaVFX0Q/hyNnCOpOAsDvqCzxeegLFJMbwNG0iUFHkFuW+kbw57OW1XlhMy0PYInSwgqlV0XTcEpw38Y98DOzujKoWP81XrNf5ccvlK/ILA4e1PsRFeeGGZ/MKZUSc9g/M1xkHaRlLHMr1fDk0NBf841WvL6Fjir69Tw+AhWlGGOdokm0/UVw4kBNyr+huBDG72E0lUGqgwWP+oU5/v9HKsKZSkPXbfUbT9nG00SzxlN712QQOJ55Ut+/Zf92fEvktSghR77uO9Z6pmtjOtN3E9PPE1P3M7Bu5iyIEufS9f3W6b7csYXb3USbrF24ubzvfx56qZLPhx57EjzhMupcnZYiTtwpL8XJ2iE14J6p6aWEI0OVqSjk+ObFDxQfLodtJSb1fVqzTwb7fwRennH2aACxcSEOFMhhlm9yLCdu/UvV8Qou8fvPjYl0DhSSsGWfYP3FO9lvSFgT/JCOBZxe7EimGk2DrqTqgVVxv5t+wgOv9qy69j8HNA2ZKdjDVbBIwtBaydVjs8kcQalw9+U+m43dtx78VoJoxGqhlmHMvAXHZ+wuVxtvJP+48sDOd2BgAUJRkPMpQ93N0mCxi+8XuwfXnTTHHy6+0Kz8QPj0Sg+
+sidebar_class_name: "get api-method"
+info_path: docs/openapi/docudevs-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"getWorkspaceWorkflowRun"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/v1/agent/workflows/{workflowId}/runs/{runId}"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Read the current status of a reviewed workflow run.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"workflowId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}},{"name":"runId","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}]}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={undefined}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"200":{"description":"getWorkspaceWorkflowRun 200 response","content":{"application/json":{"schema":{"properties":{"runId":{"type":"string","format":"uuid"},"workflowId":{"type":"string","format":"uuid"},"revision":{"type":"integer","format":"int32"},"sessionId":{"type":"string","format":"uuid"},"status":{"type":"string"},"failureCode":{"type":["string","null"]}},"required":["revision","runId","sessionId","status","workflowId"],"title":"WorkspaceWorkflowRun"}}}}}}
+>
+  
+</StatusCodes>
+
+
+      
