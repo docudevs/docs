@@ -888,6 +888,12 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "openapi/preview-batch-selection",
+          label: "Preview a pilot or the remaining inputs of a draft batch",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
           id: "openapi/upload-batch-document",
           label: "uploadBatchDocument",
           className: "api-method post",

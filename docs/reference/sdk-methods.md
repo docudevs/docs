@@ -434,6 +434,10 @@ command = client.build_upload_command_pipeline(
 
 ## Batch Processing
 
+### Review a selection
+
+In SDK builds with selection preview support, `preview_batch_selection(batch_guid, revision=..., configuration_name=..., indices=...)` returns the ordered scope, exclusions, retry count and recipe fingerprint. To review a remainder, supply `pilot_job_guid` in place of `indices`. Pass the reviewed fingerprint as `expected_recipe_fingerprint` to `start_batch_selection(...)` with a stable `idempotency_key`. For an ordinary draft, `process_batch(...)` and `process_batch_with_configuration(...)` accept `expected_revision` to guard the input count. See [pilot review](../core/batch-processing.md#review-a-pilot-before-processing-the-rest).
+
 ### submit_and_process_batch
 
 Upload and process multiple documents as a batch.

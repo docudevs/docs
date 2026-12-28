@@ -3854,6 +3854,16 @@ paths:
         required: true
         schema:
           type: string
+      - name: expectedRevision
+        in: query
+        description: Reject processing if the batch document count differs from this
+          reviewed revision
+        explode: false
+        schema:
+          type:
+          - integer
+          - "null"
+          format: int32
       requestBody:
         content:
           application/json:
@@ -3895,6 +3905,16 @@ paths:
           type:
           - boolean
           - "null"
+      - name: expectedRevision
+        in: query
+        description: Reject processing if the batch document count differs from this
+          reviewed revision
+        explode: false
+        schema:
+          type:
+          - integer
+          - "null"
+          format: int32
       responses:
         "404":
           description: Batch job or configuration was not found
@@ -3939,7 +3959,8 @@ paths:
       summary: Run a pilot or the remaining inputs of a draft batch
       description: Provide a saved configuration and the reviewed revision. Select
         1–100 ordered distinct indices or a finished pilot job to skip its successes.
-        Retry with the same key and request to recover the child job.
+        Pass the preview fingerprint to guard the recipe. Retry with the same key
+        and request to recover the child job.
       operationId: startBatchSelection
       parameters:
       - name: X-Client-Reference
@@ -3981,6 +4002,41 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/BatchCreateResponse"
+  /document/batch/{guid}/selections/preview:
+    post:
+      tags:
+      - batch
+      summary: Preview a pilot or the remaining inputs of a draft batch
+      description: "Returns ordered source indices, pilot exclusions and a recipe\
+        \ fingerprint without starting a job."
+      operationId: previewBatchSelection
+      parameters:
+      - name: guid
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BatchSelectionRequest"
+        required: true
+      responses:
+        "400":
+          description: Invalid selection
+        "404":
+          description: Source batch or configuration not found
+        "409":
+          description: "Stale, incompatible or empty selection"
+        "503":
+          description: Batch admission lock unavailable
+        "200":
+          description: previewBatchSelection 200 response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BatchSelectionPreview"
   /document/batch/{guid}/upload:
     post:
       tags:
@@ -9820,6 +9876,34 @@ components:
       - jobGuid
       - scheduled
       - status
+    BatchSelectionPreview:
+      properties:
+        revision:
+          type: integer
+          format: int32
+        indices:
+          type: array
+          items:
+            type: integer
+            format: int32
+        recipeFingerprint:
+          type: string
+        retryCount:
+          type: integer
+          format: int32
+          description: Selected inputs that belonged to the pilot and did not complete
+            successfully
+        excludedIndices:
+          type: array
+          items:
+            type: integer
+            format: int32
+      required:
+      - excludedIndices
+      - indices
+      - recipeFingerprint
+      - retryCount
+      - revision
     BatchSelectionRequest:
       properties:
         revision:
@@ -9838,6 +9922,12 @@ components:
           type:
           - string
           - "null"
+        expectedRecipeFingerprint:
+          type:
+          - string
+          - "null"
+          description: Recipe fingerprint returned by the selection preview
+          pattern: "[0-9a-f]{64}"
       required:
       - configurationName
       - revision

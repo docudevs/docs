@@ -212,6 +212,12 @@ To see which uploads succeeded, request `GET /document/batch/{guid}/inputs`. Eac
 
 Keep the source batch in `CREATED` state. Check that the input inventory is complete and save its revision. To inspect an original, request `GET /document/batch/{guid}/inputs/{index}`. The API checks the stored size and SHA-256 digest and returns up to 50 MiB as an attachment.
 
+On self-managed installations, upgrade every API replica before relying on review checks. An older replica can ignore the optional guards.
+
+To check a selection before starting work, send the same selection body to `POST /document/batch/{guid}/selections/preview` without an idempotency key. Review the ordered source indices, excluded successful inputs and retry count. Pass the returned `recipeFingerprint` as `expectedRecipeFingerprint` when you submit. A changed recipe or inventory returns HTTP 409. Refresh the review before approving a change. A pilot created before fingerprint support may require a new pilot. Confirm the extra processing cost first.
+
+The fingerprint covers the resolved extraction settings and mapping snapshot. It cannot freeze data that external services read later. For ordinary processing, both process routes accept the optional `expectedRevision` query parameter to check the input count only.
+
 Send `POST /document/batch/{guid}/selections` with a fresh `Idempotency-Key`, the inventory `revision`, a saved `configurationName` and **one** choice of scope.
 
 | Scope | Request field | Processing order |
@@ -240,3 +246,4 @@ Delete selected jobs before deleting the source. Selected drafts become eligible
 - **Concurrency**: Set `maxConcurrency` between 3 and 8 for optimal throughput. Lower it for very large files.
 - **Validation**: Ensure all documents in a batch are of the same type (e.g., all invoices) so they share the same schema.
 - **Error Handling**: Batch jobs continue even if individual documents fail. A failed or missing document is `null` in the results list, and an empty row in CSV or Excel. Check each entry for `null`; the `status` and `error` of each document are in `documents` of `GET /job/result/{guid}`. See [Result Formats](https://docs.docudevs.ai/docs/core/result-formats#batch-results).
+- **Documents without a result**: DocuDevs checks unfinished batches every few minutes. A document that never reports back ends with the error `No result arrived in time` after the whole batch has been inactive for 24 hours. The batch can then finish with the documents that succeeded.

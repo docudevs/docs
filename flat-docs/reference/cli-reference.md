@@ -191,6 +191,8 @@ docudevs wait 550e8400-e29b-41d4-a716-446655440000
 
 ## Batch Processing
 
+In CLI builds with preview support, use `batch select` with `--preview` and the same scope as the proposed selection. Before submitting, remove `--preview` and provide `--expected-recipe-fingerprint` and `--idempotency-key`. Use `batch start --expected-revision` to guard the number of inputs in an ordinary draft. See [pilot review](../core/batch-processing.md#review-a-pilot-before-processing-the-rest).
+
 Upload and process multiple documents as one batch job.
 
 ### `batch process`

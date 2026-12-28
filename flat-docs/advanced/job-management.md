@@ -49,12 +49,14 @@ Any status that is not terminal means the job is still running: keep polling unt
 | `status` | Only jobs with exactly this status, for example `COMPLETED` or `ERROR`. |
 | `createdAtFrom` | Only jobs created on or after this date, written `YYYY-MM-DD`. |
 | `createdAtTo` | Only jobs created on or before this date, written `YYYY-MM-DD`. |
+| `isBatch` | `true` for batches only, `false` for everything else. |
+| `clientReference` | Only jobs with exactly this [client reference](#label-jobs-with-a-client-reference). |
 
 Without `sort` the oldest jobs come first. Use `sort=createdAt,desc` for the newest first. Write `desc` in lower case. Write dates as `YYYY-MM-DD`; other forms do not filter.
 
 The response has `content`, the jobs of the page, and `totalSize` and `totalPages`, the counts over all jobs that match the filters. Each job is the same object that `GET /job/status/{guid}` returns, with fields such as `guid`, `status`, `jobType`, `createdAt`, `updatedAt` and `error`. Timestamps are UTC.
 
-The example walks through all pages of the completed jobs created since a date, newest first. The Python SDK and the Java client have no method for this route, so it is called over HTTP.
+The example walks through all pages of the completed jobs created since a date, newest first. It calls the route over HTTP. The SDKs have `list_jobs` (Python) and `listJobs` (Java) for the same route.
 
 **cURL**
 
@@ -79,6 +81,23 @@ while true; do
   fi
 done
 ```
+
+### Label jobs with a client reference
+
+Jobs belong to your organization, not to a user or a process. To find the jobs of one run, one user or one integration again, send the header `X-Client-Reference` with the requests that create them:
+
+```http
+X-Client-Reference: invoice-run-42
+```
+
+Then list them with `GET /job/list?clientReference=invoice-run-42`.
+
+- The value is 1 to 200 printable ASCII characters without spaces at the start or end. Any other value returns `400` before work starts.
+- The job returns it as `clientReference`. The label is set when the job is created and does not change.
+- A batch made from a selection of another batch keeps the label of its source, unless the request has its own header.
+- The label is for searching only. It does not limit who can see the job, and it does not prevent duplicate work: use `Idempotency-Key` where a route supports it.
+
+In the SDKs, set the reference once on the client. See [SDK Methods](https://docs.docudevs.ai/docs/reference/sdk-methods#docudevsclient).
 
 ### Processing parameters of a job
 

@@ -1,0 +1,68 @@
+---
+id: preview-batch-selection
+title: "Preview a pilot or the remaining inputs of a draft batch"
+description: "Returns ordered source indices, pilot exclusions and a recipe fingerprint without starting a job."
+sidebar_label: "Preview a pilot or the remaining inputs of a draft batch"
+hide_title: true
+hide_table_of_contents: true
+api: eJy9Vk1v2zgQ/SsET1tAib1NdoH61jbdRfbQBk57MnKgxZHFhiK5JOVEEPTfd4aSLH8laIFFc3Aocb745s2jWh7FJvDFiq9FzEv+kHEJIffKRWUNX/AlxNqbwKyX4EGyYGufA1NGqhxCxpzSNjJ4znUd0CMwYSQTzEOuHLBCmQ1455WJ7EnF0taRhSh8xPdo9d2uL3nGrQMvKN+txIzOw1bB0weq5x405KmSjDvhRQURPJXbcoMPaL2plcRNRbU6EUtce/i3VlgrX0RfQ8ZDXkIl+KLlsXHkEyIWtOFd99AbQ4gfrGzIIrcmgom0FM5plae6Zt8DgdHuhXKeqo4KAj1RyUH1NkMSPDLg2bGewvpKxP7V1VveZZSlUJu6P/TndJCT4uhMCeNpb8WF96LBkKbWmnqlIlThh5JivNSqf+z6b4JsL+iQcYyKlvDsEHaQy9TFv6YmvuJ2SpwTBvjEJSTRumGxBBbG7rKh56nLEVtMAVbzi3fionho/7zuUv1TX1dnEMymJmAtUUVNgByyaNk3G6N1xzRJL4JDBveIv53P6d/hmc5Sk6EpG3159osodEKOHTd+ihP+5Q7vMREb55uPtj7YfjHuMRN6pLDtyrg6Bmy9iGwN2mJSyaJNXOh1hMRDKskMrnNbOY3zzkKd40lDgTRreGInio0Eeft/QHDEq+PYE9DnsDpA5kcIeDfwvEuJr89x7NZshUYIdsPBk+X1qeV9L8VJuFGf2cFMJAgLLEz2/u/O+EehIcOuENLotNZAYaBysTlM/8f86tQ9nYwJWalAh2ba5o+sNmIrlBYYK/ELBbu0SdVtiP14l/g0kzavK5ySWap+1pKMd7Nd0jCbFIEGZzmp9KdnQbw4HJn5WU2dJGo3LfybeTT2ybCvyIwFS4TJkoAd6+Pk/IoaHqh1YRPlhsbf4AlvYBvY+7vbk5HYbd4MOKACWiI53YvocMk+iYDCgLemaGhE8HRb1ArWYM/ZCF6gHSmiwPi420PBf7+8upxTRQR5JZKgDJflQD+8eftxw27T7HkUJGUo9TChtkAT6UURe3Yd1793T/6SD4RhjCM8x5nTWCsdr/Y6qWhi1IqPoKD5WPNi+DiYaEVdHoiFM1oSJ9G1bdciwDevu45eI9U8fgyscLkVXiUu0xeHVIHWyI1C6ACvYPLbcpCUN+yl6kfFMqRXOPE1PeHyEZrxq6ajq7gEgbim/P3Wxz7LBRF4z/Xkqumy0eM9yqeLr9o+7E3q3Zf7rwTi8EVUWUk+XtAs0m8q07oeT5pCetdyLcymFhuy7WPS338/jqEP
+sidebar_class_name: "post api-method"
+info_path: docs/openapi/docudevs-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Preview a pilot or the remaining inputs of a draft batch"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"post"}
+  path={"/document/batch/{guid}/selections/preview"}
+  context={"endpoint"}
+>
+
+</MethodEndpoint>
+
+
+
+Returns ordered source indices, pilot exclusions and a recipe fingerprint without starting a job.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+  children={"Request"}
+>
+</Heading>
+
+<ParamsDetails
+  parameters={[{"name":"guid","in":"path","required":true,"schema":{"type":"string"}}]}
+>
+
+</ParamsDetails>
+
+<RequestSchema
+  title={"Body"}
+  body={{"content":{"application/json":{"schema":{"properties":{"revision":{"type":"integer","format":"int32"},"configurationName":{"type":"string"},"indices":{"type":["array","null"],"items":{"type":"integer","format":"int32"}},"pilotJobGuid":{"type":["string","null"]},"expectedRecipeFingerprint":{"type":["string","null"],"description":"Recipe fingerprint returned by the selection preview","pattern":"[0-9a-f]{64}"}},"required":["configurationName","revision"],"title":"BatchSelectionRequest"}}},"required":true}}
+>
+
+</RequestSchema>
+
+<StatusCodes
+  id={undefined}
+  label={undefined}
+  responses={{"200":{"description":"previewBatchSelection 200 response","content":{"application/json":{"schema":{"properties":{"revision":{"type":"integer","format":"int32"},"indices":{"type":"array","items":{"type":"integer","format":"int32"}},"recipeFingerprint":{"type":"string"},"retryCount":{"type":"integer","format":"int32","description":"Selected inputs that belonged to the pilot and did not complete successfully"},"excludedIndices":{"type":"array","items":{"type":"integer","format":"int32"}}},"required":["excludedIndices","indices","recipeFingerprint","retryCount","revision"],"title":"BatchSelectionPreview"}}}},"400":{"description":"Invalid selection"},"404":{"description":"Source batch or configuration not found"},"409":{"description":"Stale, incompatible or empty selection"},"503":{"description":"Batch admission lock unavailable"}}}
+>
+
+</StatusCodes>
