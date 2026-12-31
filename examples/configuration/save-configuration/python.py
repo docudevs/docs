@@ -23,7 +23,7 @@ async def main():
         schema=json_schema(Invoice),
         ocr="PREMIUM",
         llm="HIGH",
-        extraction_mode="STEPS",
+        extraction_mode="SIMPLE",
         barcodes=True,
     )
 

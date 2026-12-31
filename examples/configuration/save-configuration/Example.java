@@ -30,7 +30,7 @@ public class Example {
             .schema(schema)
             .ocr("PREMIUM")
             .llm("HIGH")
-            .extractionMode("STEPS")
+            .extractionMode("SIMPLE")
             .barcodes(true)
             .build();
 

@@ -24,6 +24,8 @@ Named configurations allow you to define a set of processing parameters once and
 
 To create or update a configuration, you define the processing parameters (OCR, LLM, Prompt, Schema) and save them under a unique name. The `schema` is passed as a JSON string.
 
+Use `SIMPLE` when the prompt is plain prose, as in this example. A batch submission using `STEPS` must provide valid JSON instructions in the prompt.
+
 <Example name="configuration/save-configuration" />
 
 ### Listing Configurations

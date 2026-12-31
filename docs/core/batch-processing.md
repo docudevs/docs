@@ -28,7 +28,7 @@ Choose batches when:
 
 ## Step-by-Step Guide
 
-The example creates a batch with a concurrency limit of three, uploads three invoices, starts processing with a prompt and a schema, waits for the batch to finish and prints the result for each document. The results list follows the upload order; a document that failed or has no stored result is `null` in the list (see [Best Practices](#best-practices) and [Result Formats](/docs/core/result-formats#batch-results)).
+The example creates a batch with a concurrency limit of three, uploads three invoices, starts processing with a plain prose prompt and a schema in `SIMPLE` mode, waits for the batch to finish and prints the result for each document. A batch submission using `STEPS` must provide valid JSON instructions in the prompt. The results list follows the upload order. A document that failed or has no stored result is `null` in the list (see [Best Practices](#best-practices) and [Result Formats](/docs/core/result-formats#batch-results)).
 
 <Example name="quick-start/batch-process" />
 
