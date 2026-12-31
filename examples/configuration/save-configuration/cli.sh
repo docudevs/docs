@@ -8,7 +8,7 @@ cat > config.json <<'EOF'
   "schema": "{\"type\": \"object\", \"properties\": {\"vendor_name\": {\"type\": \"string\"}, \"invoice_number\": {\"type\": \"string\"}, \"total_amount\": {\"type\": \"number\"}, \"date\": {\"type\": \"string\", \"format\": \"date\"}}, \"required\": [\"vendor_name\", \"total_amount\"]}",
   "ocr": "PREMIUM",
   "llm": "HIGH",
-  "extractionMode": "STEPS",
+  "extractionMode": "SIMPLE",
   "barcodes": true
 }
 EOF

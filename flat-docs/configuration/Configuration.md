@@ -25,6 +25,8 @@ Named configurations allow you to define a set of processing parameters once and
 
 To create or update a configuration, you define the processing parameters (OCR, LLM, Prompt, Schema) and save them under a unique name. The `schema` is passed as a JSON string.
 
+Use `SIMPLE` when the prompt is plain prose, as in this example. A batch submission using `STEPS` must provide valid JSON instructions in the prompt.
+
 **cURL**
 
 ```bash
@@ -36,7 +38,7 @@ curl -s -S -f -X POST "https://api.docudevs.ai/configuration/invoice-config" \
     "schema": "{\"type\": \"object\", \"properties\": {\"vendor_name\": {\"type\": \"string\"}, \"invoice_number\": {\"type\": \"string\"}, \"total_amount\": {\"type\": \"number\"}, \"date\": {\"type\": \"string\", \"format\": \"date\"}}, \"required\": [\"vendor_name\", \"total_amount\"]}",
     "ocr": "PREMIUM",
     "llm": "HIGH",
-    "extractionMode": "STEPS",
+    "extractionMode": "SIMPLE",
     "barcodes": true
   }' | jq .
 ```
@@ -69,7 +71,7 @@ async def main():
         schema=json_schema(Invoice),
         ocr="PREMIUM",
         llm="HIGH",
-        extraction_mode="STEPS",
+        extraction_mode="SIMPLE",
         barcodes=True,
     )
 
@@ -113,7 +115,7 @@ public class Example {
             .schema(schema)
             .ocr("PREMIUM")
             .llm("HIGH")
-            .extractionMode("STEPS")
+            .extractionMode("SIMPLE")
             .barcodes(true)
             .build();
 
@@ -132,7 +134,7 @@ cat > config.json <<'EOF'
   "schema": "{\"type\": \"object\", \"properties\": {\"vendor_name\": {\"type\": \"string\"}, \"invoice_number\": {\"type\": \"string\"}, \"total_amount\": {\"type\": \"number\"}, \"date\": {\"type\": \"string\", \"format\": \"date\"}}, \"required\": [\"vendor_name\", \"total_amount\"]}",
   "ocr": "PREMIUM",
   "llm": "HIGH",
-  "extractionMode": "STEPS",
+  "extractionMode": "SIMPLE",
   "barcodes": true
 }
 EOF

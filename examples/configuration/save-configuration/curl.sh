@@ -10,7 +10,7 @@ curl -s -S -f -X POST "https://api.docudevs.ai/configuration/invoice-config" \
     "schema": "{\"type\": \"object\", \"properties\": {\"vendor_name\": {\"type\": \"string\"}, \"invoice_number\": {\"type\": \"string\"}, \"total_amount\": {\"type\": \"number\"}, \"date\": {\"type\": \"string\", \"format\": \"date\"}}, \"required\": [\"vendor_name\", \"total_amount\"]}",
     "ocr": "PREMIUM",
     "llm": "HIGH",
-    "extractionMode": "STEPS",
+    "extractionMode": "SIMPLE",
     "barcodes": true
   }' | jq .
 # docs:end
